@@ -9,6 +9,7 @@ import { ArrowLeft, ChevronDown } from 'lucide-react';
 import { DemoButton } from '@/components/site/DemoButton';
 import { Empty } from '@/components/ui/Empty';
 import { ErrorNote } from '@/components/ui/ErrorNote';
+import { Popover } from '@/components/ui/Popover';
 import { api } from '@/lib/api/client';
 import type { ApiError } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
@@ -104,9 +105,9 @@ export function RoundShell({ roundId, children }: { roundId: string; children: R
     { href: `${base}/compare`, label: 'Compare two timetables' },
     { href: `${base}/history`, label: 'Earlier timetables' },
   ];
-  const inView = views.some((view) => pathname === view.href);
+  const here = views.find((view) => pathname === view.href);
   const navItems = [
-    { href: base, label: 'Timetable', active: pathname === base || inView },
+    { href: base, label: 'Timetable', active: pathname === base || here !== undefined },
     { href: `${base}/people`, label: 'People', active: pathname === `${base}/people` },
     {
       href: `${base}/notices`,
@@ -222,22 +223,46 @@ export function RoundShell({ roundId, children }: { roundId: string; children: R
 
       {round ? (
         <div className={styles.subHeader}>
-          {inView ? (
+          {here ? (
             <nav className={styles.views} aria-label="Timetable views">
               <Link href={base} className={styles.view}>
                 <ArrowLeft size={16} aria-hidden="true" />
-                Back to the timetable
+                <span>
+                  Back<span className={styles.backTo}> to the timetable</span>
+                </span>
               </Link>
-              {views.map((view) => (
-                <Link
-                  key={view.href}
-                  href={view.href}
-                  aria-current={pathname === view.href ? 'page' : undefined}
-                  className={`${styles.view} ${pathname === view.href ? styles.viewActive : ''}`}
+              <div className={styles.viewLinks}>
+                {views.map((view) => (
+                  <Link
+                    key={view.href}
+                    href={view.href}
+                    aria-current={pathname === view.href ? 'page' : undefined}
+                    className={`${styles.view} ${pathname === view.href ? styles.viewActive : ''}`}
+                  >
+                    {view.label}
+                  </Link>
+                ))}
+              </div>
+              <div className={styles.viewMenu}>
+                <Popover
+                  label={
+                    <>
+                      {here.label}
+                      <ChevronDown size={16} aria-hidden="true" />
+                    </>
+                  }
                 >
-                  {view.label}
-                </Link>
-              ))}
+                  {views.map((view) => (
+                    <Link
+                      key={view.href}
+                      href={view.href}
+                      aria-current={pathname === view.href ? 'page' : undefined}
+                    >
+                      {view.label}
+                    </Link>
+                  ))}
+                </Popover>
+              </div>
             </nav>
           ) : null}
           {round.live_timetable_id === null ? <RoundSteps roundId={roundId} /> : null}

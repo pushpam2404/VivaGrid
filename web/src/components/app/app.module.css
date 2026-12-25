@@ -232,10 +232,13 @@
 
 /* Links between the views that belong to the timetable */
 
-.views {
+.views,
+.viewLinks {
   display: flex;
-  flex-wrap: wrap;
   gap: 4px 24px;
+}
+
+.views {
   width: min(100%, 1680px);
   margin: 0 auto;
   padding: 4px var(--gutter) 0;
@@ -250,6 +253,12 @@
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
+}
+
+.viewMenu {
+  display: none;
+  --btn-secondary-ink: var(--sheet);
+  --btn-hover: color-mix(in srgb, var(--sheet) 14%, transparent);
 }
 
 .view:hover,
@@ -274,6 +283,28 @@
 }
 
 @media (max-width: 767px) {
+  .views {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .view {
+    min-height: 44px;
+  }
+
+  .viewLinks {
+    display: none;
+  }
+
+  .viewMenu {
+    display: block;
+  }
+
+  .backTo {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
   .shell {
     --gutter: 16px;
     --main-pad-top: 16px;
