@@ -19,7 +19,7 @@ export interface Message {
 }
 
 export function invitationLine(roundName: string): string {
-  return `You're part of ${roundName}. Use your private page to mark when you're free and to see your viva times.`;
+  return `You’re part of ${roundName}. Use your private page to mark when you’re free and to see your viva times.`;
 }
 
 function words(names: MessageNames) {
@@ -58,11 +58,11 @@ export function examinerLine(move: Move, id: number, names: MessageNames): strin
   if (after?.examiner_ids.includes(id)) {
     const now = `${where(after)} with ${other(after, id)}`;
     if (!wasIn || !before) {
-      return `You're examining ${student} on ${now}.`;
+      return `You’re examining ${student} on ${now}.`;
     }
-    return `${student}'s viva has changed. It is now on ${now}. Before, it was on ${where(before)} with ${other(before, id)}.`;
+    return `${student}’s viva has changed. It is now on ${now}. Before, it was on ${where(before)} with ${other(before, id)}.`;
   }
-  return before && wasIn ? `You're no longer examining ${student} on ${day(before)}.` : null;
+  return before && wasIn ? `You’re no longer examining ${student} on ${day(before)}.` : null;
 }
 
 /** One message per person in the before or after of a change, students first. */

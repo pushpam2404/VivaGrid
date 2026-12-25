@@ -299,7 +299,7 @@ export function CreateRoundDialog({ open, onClose, onCreated }: CreateRoundDialo
                 checked={requireSubject}
                 onChange={(event) => setRequireSubject(event.target.checked)}
               />
-              <span>Require examiners to match the student&apos;s subject</span>
+              <span>Require examiners to match the student’s subject</span>
             </label>
 
             <label className={`${styles.fullSpan} ${styles.checkboxRow}`}>

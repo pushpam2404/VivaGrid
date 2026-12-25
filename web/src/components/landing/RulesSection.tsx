@@ -7,15 +7,15 @@ const RULES = [
   'The guide never examines their own student',
   'Everyone and the room is free at that time',
   'No examiner goes over their daily limit',
-  "At least one examiner covers the student's subject, unless you switch this off",
+  "At least one examiner covers the student’s subject, unless you switch this off",
   'Only active people and rooms are used',
 ];
 
 const REASONS = [
-  { title: 'No availability', detail: "The student hasn't said when they're free." },
+  { title: 'No availability', detail: "The student hasn’t said when they’re free." },
   {
     title: 'No suitable examiner',
-    detail: "Only the student's own guide covers the subject, or nobody does.",
+    detail: "Only the student’s own guide covers the subject, or nobody does.",
   },
   {
     title: 'No shared free time',
@@ -47,7 +47,7 @@ export function RulesSection() {
       <div>
         <h2 className={styles.title}>No slot? It says why.</h2>
         <p className={styles.lead}>
-          If a student can&apos;t be booked without breaking a rule, you see which of these it is.
+          If a student can’t be booked without breaking a rule, you see which of these it is.
         </p>
         <dl className={styles.reasonList}>
           {REASONS.map((reason) => (

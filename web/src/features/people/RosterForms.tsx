@@ -267,7 +267,7 @@ export function ExaminerDialog({
             <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} error={fields.name} />
           </div>
           <Field label="Subjects" value={subjects} onChange={(e) => setSubjects(e.target.value)} required error={fields.subjects} hint="Separate subjects with commas or |." placeholder="Databases, Machine Learning" />
-          <Field label="Most vivas in a day" type="number" min={0} max={20} value={dailyLimit} onChange={(e) => setDailyLimit(e.target.value)} error={fields.daily_limit} hint={`Leave blank to use this round's ${defaultDailyLimit}.`} />
+          <Field label="Most vivas in a day" type="number" min={0} max={20} value={dailyLimit} onChange={(e) => setDailyLimit(e.target.value)} error={fields.daily_limit} hint={`Leave blank to use this round’s ${defaultDailyLimit}.`} />
           <ContactFields email={email} phone={phone} setEmail={setEmail} setPhone={setPhone} fields={fields} />
         </>
       )}

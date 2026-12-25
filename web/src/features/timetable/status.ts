@@ -29,7 +29,7 @@ function describeAbsence(change: RepairChange, people: People): string {
   }
   const names = { student: people.students, examiner: people.examiners, room: people.rooms };
   const who = names[change.kind].get(change.id)?.name ?? 'Someone';
-  const verb = change.kind === 'room' ? "can't be used" : "can't make it";
+  const verb = change.kind === 'room' ? "can’t be used" : "can’t make it";
   if (change.slot_ids === 'all') {
     return `${who} ${verb} at any time in this round.`;
   }
@@ -97,7 +97,7 @@ export function describeTimetable(
       : {
           tone: 'calm',
           title: 'Every student has a slot.',
-          detail: "It's still a draft. Publish it when it looks right.",
+          detail: "It’s still a draft. Publish it when it looks right.",
         };
   }
 

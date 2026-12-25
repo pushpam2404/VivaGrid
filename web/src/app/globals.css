@@ -36,8 +36,8 @@
   --viva-top: #17573d;
   --viva-front: #06261a;
   --viva-side: #0d3b2a;
-  --block-depth: 8px;
-  --block-h: 60px;
+  --block-depth: 0.5rem;
+  --block-h: 3.75rem;
   --block-gap: 16px;
   --socket: #d6e4d6;
 
@@ -50,9 +50,10 @@
   --space-7: 48px;
   --space-8: 64px;
 
-  --font-display: var(--font-face), "Noto Sans", system-ui, sans-serif;
-  --font-ui: var(--font-face), "Noto Sans", system-ui, sans-serif;
-  --font-data: var(--font-face), "Noto Sans", system-ui, sans-serif;
+  --font-display: var(--font-slab), Georgia, serif;
+  --font-ui: var(--font-sign), "Arial Narrow", sans-serif;
+  --font-data: var(--font-sign), "Arial Narrow", sans-serif;
+  --track-head: -0.02em;
 
   --r-sheet: 0px;
   --r-cell: 2px;
@@ -76,6 +77,8 @@
 }
 
 html {
+  /* The whole interface grows with the window: 16px at 1440, 20px at 2560. */
+  font-size: clamp(100%, 0.35vw + 69%, 125%);
   overflow-x: clip;
   scroll-padding-top: 64px;
   -webkit-font-smoothing: antialiased;
@@ -88,7 +91,7 @@ body {
   background-color: var(--desk);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.45;
   font-variant-numeric: tabular-nums lining-nums;
 }
@@ -123,6 +126,12 @@ dt,
 dd,
 figure {
   margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
 }
 
 a {

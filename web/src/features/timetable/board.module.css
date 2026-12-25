@@ -30,13 +30,13 @@
   align-items: center;
   gap: 8px;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 
 .picker select {
   max-width: 220px;
   min-height: 40px;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 
 .reviewFilter {
@@ -55,7 +55,7 @@
   gap: 12px;
   min-height: 32px;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 
 .hintStrong {
@@ -65,7 +65,7 @@
 
 .body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 19vw, 480px);
   gap: 32px;
   align-items: start;
   margin-top: 4px;
@@ -87,7 +87,7 @@
 }
 
 .corner {
-  width: 72px;
+  width: 4.75rem;
 }
 
 .room {
@@ -96,9 +96,10 @@
   z-index: 3;
   padding: 6px 0 8px;
   background: var(--desk);
-  font-size: 1.125rem;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
   text-align: left;
 }
 
@@ -109,17 +110,19 @@
 
 .room span {
   margin-left: 4px;
+  font-family: var(--font-ui);
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   letter-spacing: 0;
 }
 
 .time {
   padding: 0;
-  font-size: 1.125rem;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
   line-height: var(--block-h);
   text-align: left;
   vertical-align: top;
@@ -159,7 +162,7 @@
 .was {
   padding: 0 14px;
   color: var(--ink-deep);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.4;
 }
 
@@ -171,7 +174,7 @@
 }
 
 .was span {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -182,7 +185,7 @@
   border: 2px dashed var(--ink);
   background: var(--sheet);
   color: var(--ink);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   text-align: left;
   cursor: pointer;
@@ -191,7 +194,7 @@
 .target span {
   display: block;
   color: var(--ink-soft);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 
@@ -234,6 +237,13 @@
 
 .railToggle {
   display: none;
+}
+
+@media (min-width: 1600px) {
+  .body {
+    --block-name: 1.1875rem;
+    --block-detail: 0.9375rem;
+  }
 }
 
 @media (max-width: 1279px) {

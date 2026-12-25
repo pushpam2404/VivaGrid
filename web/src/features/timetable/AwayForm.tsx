@@ -68,7 +68,7 @@ export function AwayForm({
   return (
     <form
       className={styles.form}
-      aria-label="Who can't make it"
+      aria-label="Who can’t make it"
       onSubmit={(event) => {
         event.preventDefault();
         submit();
@@ -115,7 +115,7 @@ export function AwayForm({
           value={withdrawn ? 'withdrawn' : 'away'}
           onChange={(event) => setWithdrawn(event.target.value === 'withdrawn')}
         >
-          <option value="away">can&apos;t make it</option>
+          <option value="away">can’t make it</option>
           <option value="withdrawn">has withdrawn</option>
         </Select>
       ) : null}

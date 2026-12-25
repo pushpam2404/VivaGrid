@@ -49,7 +49,7 @@ export function CantMakeDialog({
     <Dialog
       open={booking !== null}
       onClose={handleClose}
-      title="I can't make this"
+      title="I can’t make this"
       footer={
         <>
           <Button variant="quiet" onClick={handleClose} disabled={busy}>

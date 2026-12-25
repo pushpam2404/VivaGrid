@@ -92,7 +92,7 @@
   font-size: var(--block-name, 1rem);
   font-weight: 600;
   line-height: 1.25;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 
 .detail,

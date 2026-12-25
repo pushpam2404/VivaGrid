@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
-  width: min(100%, 1680px);
+  width: 100%;
   min-height: 60px;
   margin: 0 auto;
   padding: 12px var(--gutter) 0;
@@ -12,7 +12,7 @@
 .step {
   border-top: 6px solid rgb(251 253 250 / 22%);
   color: #b9d3c3;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 500;
 }
 

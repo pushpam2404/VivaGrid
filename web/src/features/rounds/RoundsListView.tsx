@@ -69,7 +69,7 @@ function getRoundsBand({
     };
   }
   if (hasError) {
-    return { tone: 'broken', title: "Couldn't load your rounds.", detail: 'Nothing was changed.' };
+    return { tone: 'broken', title: "Couldn’t load your rounds.", detail: 'Nothing was changed.' };
   }
   if (totalCount === 0) {
     return {

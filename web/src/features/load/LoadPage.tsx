@@ -34,9 +34,9 @@ export function LoadPage({ roundId }: { roundId: string }) {
   if (!round || !examiners || !timetablesQuery.data) {
     return (
       <>
-        <PageTitle title="Each examiner's share" />
+        <PageTitle title="Each examiner’s share" />
         <div className={styles.content}>
-          {loadError ? <ErrorNote error={toError(loadError)} /> : <Waiting label="Loading examiners' vivas." />}
+          {loadError ? <ErrorNote error={toError(loadError)} /> : <Waiting label="Loading examiners’ vivas." />}
         </div>
       </>
     );
@@ -89,7 +89,7 @@ export function LoadPage({ roundId }: { roundId: string }) {
 
   const { title, detail, over } = timetable
     ? headline(rows, days)
-    : { title: "Each examiner's share", detail: '', over: false };
+    : { title: "Each examiner’s share", detail: '', over: false };
 
   return (
     <>
@@ -115,7 +115,7 @@ export function LoadPage({ roundId }: { roundId: string }) {
         </div>
 
         {timetableQuery.error ? <ErrorNote error={toError(timetableQuery.error)} /> : null}
-        {!timetable && !timetableQuery.error ? <Waiting label="Loading examiners' vivas." /> : null}
+        {!timetable && !timetableQuery.error ? <Waiting label="Loading examiners’ vivas." /> : null}
         {timetable ? (
           <>
             <ShareTable rows={rows} days={days} />

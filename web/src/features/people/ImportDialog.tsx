@@ -28,7 +28,7 @@ const FILES: Record<ImportKind, { label: string; columns: string; optional?: str
     label: 'Students',
     columns: 'code, name, subject, guide_code',
     optional: 'email, phone',
-    note: "guide_code is their guide's examiner code, so import examiners first.",
+    note: "guide_code is their guide’s examiner code, so import examiners first.",
   },
   rooms: { label: 'Rooms', columns: 'code, name', note: 'One room on each line.' },
   availability: {

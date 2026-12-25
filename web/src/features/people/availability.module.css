@@ -3,7 +3,7 @@
   table-layout: fixed;
   border-spacing: 4px;
   border-collapse: separate;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums lining-nums;
   user-select: none;
 }
@@ -54,7 +54,7 @@
 
 .hint {
   margin-bottom: var(--space-3);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--ink-soft);
 }
 

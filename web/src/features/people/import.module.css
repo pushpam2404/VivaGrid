@@ -8,7 +8,7 @@
 
 .need {
   gap: var(--space-1);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--ink-soft);
   overflow-wrap: anywhere;
 }
@@ -37,12 +37,12 @@
   padding: var(--space-2);
   border: 1px solid var(--rule-strong);
   border-radius: var(--r-control);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 400;
 }
 
 .limit {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 400;
   color: var(--ink-soft);
 }
@@ -58,7 +58,7 @@
 }
 
 .issueTitle {
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 600;
 }
 
@@ -75,6 +75,6 @@
   flex-direction: column;
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--rule);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   overflow-wrap: anywhere;
 }

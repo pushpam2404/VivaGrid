@@ -294,7 +294,7 @@ export function PrivatePageView() {
       <PrivateShell>
         <StatusBand
           tone="broken"
-          title="Couldn't load your page."
+          title="Couldn’t load your page."
           detail="Try again in a moment."
           actions={
             <Button

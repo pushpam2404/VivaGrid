@@ -12,13 +12,13 @@
   justify-content: space-between;
   gap: 8px 32px;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 
 .soft {
   max-width: 70ch;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
 }
 
@@ -37,7 +37,7 @@
 
 .table thead th {
   color: var(--ink-soft);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   vertical-align: bottom;
 }
@@ -173,7 +173,7 @@
   .dayOver::before {
     content: attr(data-day) ': ';
     color: var(--ink-soft);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
   }
 
   .axis {

@@ -101,7 +101,7 @@ export function RoundShell({ roundId, children }: { roundId: string; children: R
 
   const base = `/rounds/${roundId}`;
   const views = [
-    { href: `${base}/load`, label: "Each examiner's share" },
+    { href: `${base}/load`, label: "Each examiner’s share" },
     { href: `${base}/compare`, label: 'Compare two timetables' },
     { href: `${base}/history`, label: 'Earlier timetables' },
   ];

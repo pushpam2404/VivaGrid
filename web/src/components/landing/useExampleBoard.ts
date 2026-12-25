@@ -35,7 +35,7 @@ const FIRST_DAY: Day = {
   status: {
     tone: 'calm',
     title: `This example day has ${START.length} bookings.`,
-    detail: "Say an examiner can't make it.",
+    detail: "Say an examiner can’t make it.",
   },
 };
 
@@ -116,7 +116,7 @@ export function useExampleBoard() {
     const status: Status = {
       tone: 'changes',
       title: `${countOf(changes)} ${board.length - changes} stay put.`,
-      detail: `${examiner} can't make it.`,
+      detail: `${examiner} can’t make it.`,
     };
     show({ board, before: day.board, away: examiner, status }, null, true);
   }
@@ -137,7 +137,7 @@ export function useExampleBoard() {
     if ('clash' in result) {
       const status: Status = {
         tone: 'broken',
-        title: `${result.clash} can't be in two rooms at ${TIMES[result.time]}.`,
+        title: `${result.clash} can’t be in two rooms at ${TIMES[result.time]}.`,
         detail: `${name} went back.`,
       };
       show({ ...day, status }, carriedId);

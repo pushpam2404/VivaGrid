@@ -55,7 +55,7 @@ export function WaitingRail({
         </Button>
       </div>
       {unscheduled.length === 0 ? (
-        <p className={styles.quiet}>Students who can&apos;t be placed would wait here.</p>
+        <p className={styles.quiet}>Students who can’t be placed would wait here.</p>
       ) : null}
 
       <ul className={styles.list}>

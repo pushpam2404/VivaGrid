@@ -59,7 +59,7 @@ export function SignInForm() {
       }
     >
       <StatusBand
-        title={alreadySignedIn ? "You're already signed in." : 'Coordinator sign in.'}
+        title={alreadySignedIn ? "You’re already signed in." : 'Coordinator sign in.'}
         detail={
           alreadySignedIn
             ? 'Open your rounds to keep working on a timetable.'

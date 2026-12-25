@@ -11,7 +11,7 @@
 .next h2 {
   font-size: 1.5rem;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-head);
   line-height: 1.15;
 }
 
@@ -25,14 +25,14 @@
 .nextRoom {
   font-size: 1.5rem;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-head);
   line-height: 1.1;
 }
 
 .nextRoom span {
   display: block;
   color: var(--ink-soft);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: 0;
 }
@@ -73,9 +73,9 @@
 }
 
 .slot h3 {
-  font-size: 1.125rem;
+  font-size: 1.1875rem;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
 }
 
 .slot ul {
@@ -88,13 +88,13 @@
   grid-template-columns: 48px minmax(0, 1fr);
   gap: 12px;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 
 .slot strong {
   display: block;
   color: var(--ink);
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 600;
 }
 
@@ -116,5 +116,5 @@
 
 .quiet {
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }

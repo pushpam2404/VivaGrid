@@ -30,7 +30,7 @@ export interface TimetableStatusProps {
   solvingElapsed: number;
   actionBusy: boolean;
   publishBlocked: boolean;
-  /** The "who can't make it" form, while that question is open. */
+  /** The "who can’t make it" form, while that question is open. */
   awayForm: ReactNode;
   onAskWho: () => void;
   onShowConflict: () => void;
@@ -102,7 +102,7 @@ export function TimetableStatus({
     const isRepair = solvingKind !== 'generate';
     return (
       <StatusBand
-        title={isRepair ? "Who can't make it?" : 'Making a new timetable.'}
+        title={isRepair ? "Who can’t make it?" : 'Making a new timetable.'}
         detail={
           <span role="status">
             {!solvingKind
@@ -155,13 +155,13 @@ export function TimetableStatus({
             </>
           ) : (
             <Button variant="primary" onClick={onAskWho}>
-              Someone can&apos;t make it
+              Someone can’t make it
             </Button>
           )}
           <Popover label="More">
             {isDraft ? (
               <button type="button" onClick={onAskWho}>
-                {isReview ? "Someone else can't make it" : "Someone can't make it"}
+                {isReview ? "Someone else can’t make it" : "Someone can’t make it"}
               </button>
             ) : null}
             <button type="button" onClick={onMakeNew}>
@@ -180,7 +180,7 @@ export function TimetableStatus({
                 Export the published calendar
               </a>
             ) : null}
-            <Link href={`${base}/load`}>Each examiner&apos;s share</Link>
+            <Link href={`${base}/load`}>Each examiner’s share</Link>
             <Link href={`${base}/compare`}>Compare two timetables</Link>
             <Link href={`${base}/history`}>Earlier timetables</Link>
           </Popover>

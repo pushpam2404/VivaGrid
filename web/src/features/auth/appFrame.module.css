@@ -16,7 +16,7 @@
 }
 
 .headerInner {
-  width: min(100%, 1680px);
+  width: 100%;
   min-height: var(--app-header-h);
   margin: 0 auto;
   padding: 0 var(--gutter);
@@ -35,16 +35,16 @@
 
 .brand {
   font-family: var(--font-data);
-  font-size: 1.125rem;
+  font-size: 1.1875rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   text-decoration: none;
   color: var(--sheet);
   white-space: nowrap;
 }
 
 .context {
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: #b9d3c3;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -65,7 +65,7 @@
   padding: 0 8px;
   border-radius: var(--r-control);
   color: var(--sheet);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
@@ -81,7 +81,7 @@
 
 .main {
   flex: 1;
-  width: min(100%, 1680px);
+  width: 100%;
   margin: 0 auto;
   padding: var(--main-pad-top) var(--gutter) 48px;
   display: flex;
@@ -90,7 +90,7 @@
 }
 
 .footer {
-  width: min(100%, 1680px);
+  width: 100%;
   margin: 0 auto;
   padding: 0 var(--gutter) 20px;
   display: flex;
@@ -98,7 +98,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--ink-soft);
 }
 

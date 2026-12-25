@@ -49,7 +49,7 @@ export function useSendEmails(
         message:
           result.created === 0
             ? 'Everyone with an email already has an invitation.'
-            : `Wrote ${result.created} invitation${result.created === 1 ? '' : 's'}. Send them when you're ready.`,
+            : `Wrote ${result.created} invitation${result.created === 1 ? '' : 's'}. Send them when you’re ready.`,
       });
     } catch (error_) {
       fail(error_);

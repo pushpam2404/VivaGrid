@@ -41,7 +41,7 @@
   gap: 8px;
   color: var(--ink);
   font-size: 1.5rem;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 
 .first {
@@ -84,7 +84,7 @@
 
 .goal strong {
   display: block;
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 600;
 }
 
@@ -105,7 +105,7 @@
   margin-bottom: 8px;
   font-size: 1.5rem;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-head);
 }
 
 .changesScroll {
@@ -120,7 +120,7 @@
 .changes th {
   padding: 8px 24px 8px 0;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   text-align: left;
 }
@@ -142,7 +142,7 @@
 
 .dialogMuted {
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 
 .optionList {

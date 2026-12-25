@@ -79,7 +79,7 @@ export function MessagePreview({ round, heading, note }: { round: RoundDetail; h
     <section className={styles.section} aria-labelledby="messages-heading">
       <h2 id="messages-heading">{heading}</h2>
       <p className={styles.soft}>{note}</p>
-      {messages.length === 0 ? <p>The latest publish changed nobody&apos;s viva, so it wrote no messages.</p> : null}
+      {messages.length === 0 ? <p>The latest publish changed nobody’s viva, so it wrote no messages.</p> : null}
       <div className={styles.list}>
         {shown.map((message, index) => (
           <details key={message.key} className={styles.message} open={index === 0}>

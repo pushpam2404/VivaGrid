@@ -39,7 +39,7 @@
   background: var(--marker-wash);
   box-shadow: inset 0 0 0 2px var(--marker-front);
   color: var(--ink-deep);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 
 /* The same coral trace as the board, run from the old place down to the new one. */
@@ -63,7 +63,7 @@
   margin-bottom: 8px;
   font-size: 1.5rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 
 .differences table,
@@ -86,7 +86,7 @@
 .differences thead th,
 .measures thead th {
   color: var(--ink-soft);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -97,7 +97,7 @@
 .differences td span {
   display: block;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 
 .differences tbody th {

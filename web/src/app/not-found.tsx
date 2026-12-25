@@ -14,7 +14,7 @@ export default function NotFound() {
       }
     >
       <StatusBand
-        title="This page isn't here."
+        title="This page isn’t here."
         detail="The address may be wrong, or the link may have ended."
         actions={
           <>

@@ -11,8 +11,8 @@ import { formatIstDateTime } from '@/lib/time';
 import styles from './notices.module.css';
 
 function sentence(request: RoundRequest): string {
-  const whose = request.kind === 'student' ? 'their viva' : `${request.student_name}'s viva`;
-  return `${request.person_name} can't make ${whose} on ${formatIstDateTime(request.start_at)}.`;
+  const whose = request.kind === 'student' ? 'their viva' : `${request.student_name}’s viva`;
+  return `${request.person_name} can’t make ${whose} on ${formatIstDateTime(request.start_at)}.`;
 }
 
 const ANSWERS: Record<string, string> = { declined: 'Declined', closed: 'Resolved' };
@@ -38,7 +38,7 @@ export function Requests({
     try {
       await api<RoundRequest>(`/rounds/${roundId}/requests/${request.id}/decline`, { method: 'POST' });
       await refresh();
-      push({ message: `Declined ${request.person_name}'s request. The booking stays.` });
+      push({ message: `Declined ${request.person_name}’s request. The booking stays.` });
     } catch (error_) {
       setError(toError(error_));
     } finally {
@@ -51,7 +51,7 @@ export function Requests({
       <section id="requests" className={styles.section}>
         <h2>Nobody has asked to move</h2>
         <p className={styles.soft}>
-          When a student or examiner says they can&apos;t make a viva, it shows up here.
+          When a student or examiner says they can’t make a viva, it shows up here.
         </p>
       </section>
     );

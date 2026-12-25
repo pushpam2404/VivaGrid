@@ -40,7 +40,7 @@ export function HeroSection() {
       <h1 className={styles.headline}>
         Viva timetables for college departments.{' '}
         <span className={styles.promise}>
-          When someone can&apos;t make it, only what has to move, moves.
+          When someone can’t make it, only what has to move, moves.
         </span>
       </h1>
 
@@ -59,7 +59,7 @@ export function HeroSection() {
                     variant={index === 0 ? 'primary' : 'secondary'}
                     onClick={() => day.markAway(examiner)}
                   >
-                    {examiner} can&apos;t make it
+                    {examiner} can’t make it
                   </Button>
                 ))}
             {day.changedFromStart ? (
@@ -161,7 +161,7 @@ export function HeroSection() {
         <p className={styles.caption}>
           {byKeyboard
             ? 'Arrow keys choose a place, Enter drops it, Escape cancels.'
-            : "Made-up names, worked out in your browser. You can drag bookings too. Try the demo for a full round of your own; it's deleted after 24 hours."}
+            : "Made-up names, worked out in your browser. You can drag bookings too. Try the demo for a full round of your own; it’s deleted after 24 hours."}
         </p>
         <span className="sr-only" aria-live="polite">
           {byKeyboard && target ? `${TIMES[target.time]}, ${ROOMS[target.room]}` : ''}

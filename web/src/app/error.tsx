@@ -24,7 +24,7 @@ export default function GlobalError({
       <StatusBand
         tone="broken"
         title="Something stopped this page."
-        detail="Your saved timetables weren't changed."
+        detail="Your saved timetables weren’t changed."
         actions={
           <>
             <Button variant="primary" onClick={reset}>

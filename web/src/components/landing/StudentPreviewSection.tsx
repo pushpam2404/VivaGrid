@@ -15,15 +15,15 @@ export function StudentPreviewSection() {
     <section className={styles.student}>
       <div className={styles.studentCopy}>
         <h2 className={styles.title}>
-          If Nair can&apos;t make it, {firstName} gets a message. People who stay put don&apos;t.
+          If Nair can’t make it, {firstName} gets a message. People who stay put don’t.
         </h2>
         <p className={styles.lead}>
-          The message links to a private page like this one. There&apos;s no account or password. A
-          student can add the viva to their calendar there, or say they can&apos;t make it.
+          The message links to a private page like this one. There’s no account or password. A
+          student can add the viva to their calendar there, or say they can’t make it.
         </p>
       </div>
 
-      <div className={styles.page} role="group" aria-label="Example of a student's private page">
+      <div className={styles.page} role="group" aria-label="Example of a student’s private page">
         <p className={styles.pagePerson}>
           {now.student} <span>{now.id}</span>
         </p>

@@ -98,7 +98,7 @@ export function PeoplePage({ roundId }: { roundId: string }) {
         {loadError ? (
           <StatusBand
             tone="broken"
-            title="People and rooms didn't load."
+            title="People and rooms didn’t load."
             detail="Nothing has changed."
             actions={
               <Button

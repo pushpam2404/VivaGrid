@@ -71,7 +71,7 @@ export function BookingCell({
         <>
           {hasConflict ? <OctagonAlert size={16} aria-label="Conflict" /> : null}
           {booking.pinned ? <Pin size={16} aria-label="Pinned" /> : null}
-          {cannotMove ? <Lock size={16} aria-label="Can't move any more" /> : null}
+          {cannotMove ? <Lock size={16} aria-label="Can’t move any more" /> : null}
         </>
       }
       state={blockState(hasConflict, Boolean(move), quiet)}

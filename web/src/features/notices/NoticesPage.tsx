@@ -140,7 +140,7 @@ export function NoticesPage({ roundId }: { roundId: string }) {
 
         {failed > 0 ? (
           <section className={styles.section} aria-labelledby="failed-heading">
-            <h2 id="failed-heading">{plural(failed)} didn&apos;t go</h2>
+            <h2 id="failed-heading">{plural(failed)} didn’t go</h2>
             <ul className={styles.rows}>
               {emails.failed.map((item, index) => (
                 <li key={`${item.name}-${index}`} className={styles.failed}>
@@ -171,7 +171,7 @@ export function NoticesPage({ roundId }: { roundId: string }) {
               {emails.no_email.length} {emails.no_email.length === 1 ? 'person has' : 'people have'} no email address
             </h2>
             <p className={styles.soft}>
-              They won&apos;t be emailed. <Link href={`/rounds/${roundId}/people?links=1`}>Send them their private link.</Link>
+              They won’t be emailed. <Link href={`/rounds/${roundId}/people?links=1`}>Send them their private link.</Link>
             </p>
             <p className={styles.names}>{emails.no_email.join(', ')}</p>
           </section>
@@ -180,7 +180,7 @@ export function NoticesPage({ roundId }: { roundId: string }) {
         <section className={styles.section} aria-labelledby="invite-heading">
           <h2 id="invite-heading">Invitations</h2>
           <p className={styles.soft}>
-            An invitation asks someone to mark when they&apos;re free.
+            An invitation asks someone to mark when they’re free.
             {blocked
               ? ''
               : ' Write one for everyone with an email address who hasn’t had one. Nothing is sent until you press Send.'}

@@ -221,10 +221,10 @@ export function PrivateBookings({
 
         <div className={styles.requestStatusRow}>
           {openRequestSlotIds.has(firstBooking.slot_id) ? (
-            <Chip tone="marked">You told the coordinator you can&apos;t make this</Chip>
+            <Chip tone="marked">You told the coordinator you can’t make this</Chip>
           ) : (
             <Button variant="secondary" onClick={() => onCantMake(firstBooking)}>
-              I can&apos;t make this
+              I can’t make this
             </Button>
           )}
         </div>
@@ -329,7 +329,7 @@ export function PrivateBookings({
                           size="compact"
                           onClick={() => onCantMake(booking)}
                         >
-                          I can&apos;t make this
+                          I can’t make this
                         </Button>
                       )}
                     </div>

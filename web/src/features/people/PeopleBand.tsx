@@ -55,7 +55,7 @@ export function PeopleBand({
               ? 'Start with your examiners.'
               : `Add ${step.more} more ${plural(step.more, 'examiner')}.`
           }
-          detail="Each viva needs two, and a student's guide can't be one of them."
+          detail="Each viva needs two, and a student’s guide can’t be one of them."
           actions={primary('Add an examiner', () => onStep('examiners'))}
         />
       );
@@ -81,7 +81,7 @@ export function PeopleBand({
       return (
         <StatusBand
           title={`${many} ${plural(many, 'student has', 'students have')} a subject no examiner covers.`}
-          detail="Change the student's subject, or add it to an examiner."
+          detail="Change the student’s subject, or add it to an examiner."
           actions={primary('Change a subject', () => onSubject(first.id))}
         />
       );
@@ -90,8 +90,8 @@ export function PeopleBand({
       const many = step.people.length;
       return (
         <StatusBand
-          title={`${many} ${plural(many, "person hasn't", "people haven't")} said when they're free.`}
-          detail="They'll be left out of the timetable until they do."
+          title={`${many} ${plural(many, "person hasn’t", "people haven’t")} said when they’re free.`}
+          detail="They’ll be left out of the timetable until they do."
           actions={primary('Add their free times', () => onTimes(step.people[0]))}
         />
       );

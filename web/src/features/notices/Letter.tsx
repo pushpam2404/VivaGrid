@@ -11,7 +11,7 @@ export function Letter({ subject, name, lines }: { subject: string; name: string
       <p className={styles.letterFoot}>
         Your private page: (their own link)
         <br />
-        This link is only for you, so please don&apos;t forward it.
+        This link is only for you, so please don’t forward it.
       </p>
     </div>
   );

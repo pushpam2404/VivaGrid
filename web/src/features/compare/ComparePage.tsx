@@ -95,7 +95,7 @@ export function ComparePage({ roundId }: { roundId: string }) {
             description={
               none
                 ? 'Once there are two, the differences between them show up here.'
-                : "Say someone can't make it, or make a new timetable. Then you can compare it with this one."
+                : "Say someone can’t make it, or make a new timetable. Then you can compare it with this one."
             }
             actions={<ButtonLink href={`/rounds/${roundId}`}>Go to the timetable</ButtonLink>}
           />
