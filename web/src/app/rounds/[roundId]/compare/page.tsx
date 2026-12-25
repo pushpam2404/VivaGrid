@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import { ComparePage } from '@/features/compare/ComparePage';
 
+export const metadata = { title: "Compare two timetables · VivaGrid" };
+
 async function CompareRouteInner({
   params,
 }: {
