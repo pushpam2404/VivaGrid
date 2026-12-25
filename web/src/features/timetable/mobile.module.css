@@ -100,7 +100,7 @@
 
 .slot em {
   display: block;
-  color: var(--marker-front);
+  color: color-mix(in srgb, var(--marker-front) 84%, black);
   font-style: normal;
   font-weight: 600;
 }

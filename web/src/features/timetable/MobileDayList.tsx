@@ -126,7 +126,7 @@ export function MobileDayList({
             : [];
         })}
       </ol>
-      <p className={styles.quiet}>All times IST. To change anything, open this on a larger screen.</p>
+      <p className={styles.quiet}>All times IST. To place someone by hand, open this on a larger screen.</p>
     </div>
   );
 }

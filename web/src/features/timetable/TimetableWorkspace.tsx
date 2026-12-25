@@ -1,8 +1,6 @@
 'use client';
 
-import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { StatusBand } from '@/components/app/StatusBand';
 import { Button, ErrorNote, Waiting } from '@/components/ui';
 import {
   useEmails,
@@ -16,11 +14,11 @@ import {
 import type { RepairChange, Unscheduled } from '@/lib/api/types';
 import { formatIstDayKey } from '@/lib/time';
 import { AwayForm } from './AwayForm';
-import { BoardControls } from './BoardControls';
+import { BoardControls, ReviewFilter } from './BoardControls';
 import { ChangesTable } from './ChangesTable';
-import { GoalChoice } from './GoalChoice';
 import { InspectorPanel } from './InspectorPanel';
 import { MakeDialog } from './MakeDialog';
+import { FirstTimetable, MissingPeople } from './BeforeTimetable';
 import { MobileDayList } from './MobileDayList';
 import { OptionPickerDialog } from './OptionPickerDialog';
 import { PublishDialog } from './PublishDialog';
@@ -202,42 +200,25 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
 
   if (activeStudents.length === 0 || activeExaminers.length === 0 || activeRooms.length === 0) {
     return (
-      <StatusBand
-        title="Start with the people and rooms."
-        detail="The timetable is made from them."
-        actions={
-          <Link href={`/rounds/${roundId}/people`}>
-            <Button variant="primary">Add people and rooms</Button>
-          </Link>
-        }
+      <MissingPeople
+        roundId={roundId}
+        students={activeStudents.length}
+        examiners={activeExaminers.length}
+        rooms={activeRooms.length}
       />
     );
   }
 
   if (!timetable) {
-    const solving = actions.solvingKind === 'generate';
     return (
-      <>
-        <StatusBand
-          title="Ready to make the timetable."
-          detail="Every student gets a time, a room and two examiners."
-        />
+      <FirstTimetable
+        goal={actions.activeGoal}
+        solving={actions.solvingKind === 'generate'}
+        onGoalChange={actions.setActiveGoal}
+        onMake={() => void actions.handleGenerate(actions.activeGoal)}
+      >
         {problems}
-        <div className={styles.first}>
-          <GoalChoice value={actions.activeGoal} onChange={actions.setActiveGoal} />
-          <Button
-            variant="primary"
-            size="large"
-            busy={solving}
-            onClick={() => void actions.handleGenerate(actions.activeGoal)}
-          >
-            {solving ? 'Making it, up to 10 seconds' : 'Make a timetable'}
-          </Button>
-          <p className={styles.dialogMuted}>
-            Nobody sees it until you publish, and you can make another.
-          </p>
-        </div>
-      </>
+      </FirstTimetable>
     );
   }
 
@@ -264,6 +245,22 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
   function closeAsk() {
     setAsking(false);
     requestAnimationFrame(() => document.querySelector('h1')?.focus());
+  }
+
+  function showConflict() {
+    const studentId = timetable?.conflicts[0]?.student_id;
+    const booking = timetable?.bookings.find((item) => item.student_id === studentId);
+    const slot = booking && slotsMap.get(booking.slot_id);
+    if (!booking || !slot) {return;}
+    setSelectedDayKey(formatIstDayKey(slot.start_at));
+    setSelectedStudentId(booking.student_id);
+    requestAnimationFrame(() => {
+      const block = areaRef.current?.querySelector<HTMLElement>(
+        `[data-block="${booking.student_id}"]`,
+      );
+      block?.focus({ preventScroll: true });
+      block?.scrollIntoView({ block: 'center' });
+    });
   }
 
   async function repair(change: RepairChange) {
@@ -316,6 +313,7 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
           ) : null
         }
         onAskWho={() => setAsking(true)}
+        onShowConflict={showConflict}
         onCancelAsk={closeAsk}
         onMakeNew={() => setMakeOpen(true)}
         onDiscardDraft={() => void actions.handleDiscardDraft()}
@@ -331,9 +329,6 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
           people={people}
           highlight={highlight}
           onHighlightChange={setHighlight}
-          isReview={isReview}
-          filter={previewFilter}
-          onFilterChange={setPreviewFilter}
           railLabel={
             selectedBooking ? 'Booking details' : `No slot yet (${timetable.unscheduled.length})`
           }
@@ -366,6 +361,7 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
                 : 'Select a booking for its details. All times IST.'}
             </span>
           )}
+          {isReview ? <ReviewFilter filter={previewFilter} onChange={setPreviewFilter} /> : null}
         </div>
 
         <div className={boardStyles.body}>

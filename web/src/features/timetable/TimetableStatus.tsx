@@ -33,6 +33,7 @@ export interface TimetableStatusProps {
   /** The "who can't make it" form, while that question is open. */
   awayForm: ReactNode;
   onAskWho: () => void;
+  onShowConflict: () => void;
   onCancelAsk: () => void;
   onMakeNew: () => void;
   onDiscardDraft: () => void;
@@ -46,11 +47,10 @@ function proofSentence({ metrics }: Timetable): string {
 }
 
 function MoveSentence({ timetable, people }: { timetable: Timetable; people: People }) {
-  const shown = timetable.moves.slice(0, 2);
-  const rest = timetable.moves.length - shown.length;
+  const rest = timetable.moves.length - 2;
   return (
     <ul className={styles.moves}>
-      {shown.map(({ student_id, before, after }) => {
+      {timetable.moves.map(({ student_id, before, after }) => {
         const samePlace =
           before?.slot_id === after?.slot_id && before?.room_id === after?.room_id;
         return (
@@ -65,7 +65,7 @@ function MoveSentence({ timetable, people }: { timetable: Timetable; people: Peo
         );
       })}
       {rest > 0 ? (
-        <li>
+        <li className={styles.rest}>
           <a href="#changes">and {rest} more</a>
         </li>
       ) : null}
@@ -86,6 +86,7 @@ export function TimetableStatus({
   publishBlocked,
   awayForm,
   onAskWho,
+  onShowConflict,
   onCancelAsk,
   onMakeNew,
   onDiscardDraft,
@@ -139,8 +140,13 @@ export function TimetableStatus({
                   Go back
                 </Button>
               ) : null}
+              {tone === 'broken' ? (
+                <Button variant="primary" onClick={onShowConflict}>
+                  Show the first one
+                </Button>
+              ) : null}
               <Button
-                variant="primary"
+                variant={tone === 'broken' ? 'secondary' : 'primary'}
                 disabled={actionBusy || publishBlocked}
                 onClick={onOpenPublish}
               >

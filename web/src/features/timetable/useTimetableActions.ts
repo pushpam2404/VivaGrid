@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useSWRConfig } from 'swr';
 import { useToast } from '@/components/ui';
@@ -56,6 +57,7 @@ export function useTimetableActions({
   onAnnounce,
 }: UseTimetableActionsParams) {
   const { mutate } = useSWRConfig();
+  const router = useRouter();
   const { push: pushToast } = useToast();
 
   const [activeGoal, setActiveGoal] = useState<Goal>('fairest');
@@ -232,7 +234,9 @@ export function useTimetableActions({
         mutate(apiKeys.conflicts(roundId)),
       ]);
       pushToast({
-        message: 'Published. The messages are written and ready to send.',
+        message: 'Published. The messages are written.',
+        actionLabel: 'See the messages',
+        onAction: () => router.push(`/rounds/${roundId}/notices`),
       });
     } catch (error) {
       handleApiFailure(error);

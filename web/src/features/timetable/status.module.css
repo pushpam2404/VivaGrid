@@ -29,6 +29,12 @@
   list-style: none;
 }
 
+@media (min-width: 768px) {
+  .moves > li:nth-child(n + 3):not(.rest) {
+    display: none;
+  }
+}
+
 .about {
   margin-left: auto;
 }
@@ -77,8 +83,30 @@
 }
 
 @media (max-width: 767px) {
-  .actions,
-  .about {
+  .about,
+  .rest {
     display: none;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .moves {
+    display: grid;
+    gap: 4px;
+  }
+
+  .form > span:first-child,
+  .form > button {
+    width: 100%;
+  }
+
+  .form > span:has(select[aria-label='Day']) {
+    flex: 1 1 80%;
+  }
+
+  .form > button {
+    margin: 4px 0 0;
   }
 }

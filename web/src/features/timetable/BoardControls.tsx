@@ -11,9 +11,6 @@ export interface BoardControlsProps {
   people: People;
   highlight: string;
   onHighlightChange: (value: string) => void;
-  isReview: boolean;
-  filter: PreviewFilter;
-  onFilterChange: (filter: PreviewFilter) => void;
   railLabel: string;
   railOpen: boolean;
   onToggleRail: () => void;
@@ -36,9 +33,6 @@ export function BoardControls({
   people,
   highlight,
   onHighlightChange,
-  isReview,
-  filter,
-  onFilterChange,
   railLabel,
   railOpen,
   onToggleRail,
@@ -47,24 +41,6 @@ export function BoardControls({
     <div className={styles.controls}>
       <Tabs ariaLabel="Round days" value={dayKey} onChange={onDayChange} items={days} />
       <div className={styles.pickers}>
-        {isReview ? (
-          <label className={styles.picker}>
-            Show
-            <Select
-              value={filter}
-              onChange={(event) => {
-                const chosen = FILTERS.find((item) => item.value === event.target.value);
-                onFilterChange(chosen?.value ?? 'all');
-              }}
-            >
-              {FILTERS.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.label}
-                </option>
-              ))}
-            </Select>
-          </label>
-        ) : null}
         <label className={styles.picker}>
           Find
           <Select value={highlight} onChange={(event) => onHighlightChange(event.target.value)}>
@@ -97,5 +73,31 @@ export function BoardControls({
         </Button>
       </div>
     </div>
+  );
+}
+
+export interface ReviewFilterProps {
+  filter: PreviewFilter;
+  onChange: (filter: PreviewFilter) => void;
+}
+
+export function ReviewFilter({ filter, onChange }: ReviewFilterProps) {
+  return (
+    <label className={`${styles.picker} ${styles.reviewFilter}`}>
+      Show
+      <Select
+        value={filter}
+        onChange={(event) => {
+          const chosen = FILTERS.find((item) => item.value === event.target.value);
+          onChange(chosen?.value ?? 'all');
+        }}
+      >
+        {FILTERS.map((item) => (
+          <option key={item.value} value={item.value}>
+            {item.label}
+          </option>
+        ))}
+      </Select>
+    </label>
   );
 }
