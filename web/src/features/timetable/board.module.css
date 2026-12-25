@@ -102,6 +102,11 @@
   text-align: left;
 }
 
+/* A sideways-scrolling board would push its sticky room names over the first row. */
+.scroller[data-wide] .room {
+  position: static;
+}
+
 .room span {
   margin-left: 4px;
   color: var(--ink-soft);

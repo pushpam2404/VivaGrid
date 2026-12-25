@@ -22,11 +22,6 @@
   display: none;
 }
 
-/* A sideways-scrolling board would otherwise push its sticky room names over the first row. */
-.wide [data-wide] th[scope='col'] {
-  position: static;
-}
-
 .pairs {
   display: flex;
   flex-direction: column;
