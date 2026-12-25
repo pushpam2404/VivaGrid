@@ -92,9 +92,9 @@ export function RoundShell({ roundId, children }: { roundId: string; children: R
   const failedEmails = emailStatus?.failed.length ?? 0;
   const messagesCount = openRequests + waitingEmails + failedEmails;
   const messagesMeaning = [
-    waitingEmails > 0 ? `${waitingEmails} not sent yet` : '',
-    failedEmails > 0 ? `${failedEmails} failed to send` : '',
-    openRequests > 0 ? `${openRequests} to answer` : '',
+    waitingEmails > 0 ? `${waitingEmails} ${waitingEmails === 1 ? 'email' : 'emails'} not sent yet` : '',
+    failedEmails > 0 ? `${failedEmails} ${failedEmails === 1 ? 'email' : 'emails'} failed to send` : '',
+    openRequests > 0 ? `${openRequests} ${openRequests === 1 ? 'request' : 'requests'} to answer` : '',
   ]
     .filter(Boolean)
     .join(', ');
