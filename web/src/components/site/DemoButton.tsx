@@ -17,7 +17,6 @@ export interface DemoButtonProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
   inlineStatus?: boolean;
-  onError?: (error: ApiError | null) => void;
 }
 
 export function DemoButton({
@@ -25,7 +24,6 @@ export function DemoButton({
   variant = 'primary',
   size = 'default',
   inlineStatus = false,
-  onError,
 }: DemoButtonProps) {
   const router = useRouter();
   const toast = useToast();
@@ -45,7 +43,6 @@ export function DemoButton({
     setBusy(true);
     setShowWaiting(false);
     setError(null);
-    onError?.(null);
     try {
       const result = await api<DemoOut>('/demo', { method: 'POST' });
       router.push(`/rounds/${result.round_id}`);
@@ -55,7 +52,6 @@ export function DemoButton({
           ? error_
           : new ApiError(0, 'DEMO_FAILED', 'Could not start the demo round.');
       setError(apiErr);
-      onError?.(apiErr);
       if (!inlineStatus) {
         toast.push({ message: apiErr.message, tone: 'correction', durationMs: 7000 });
       }

@@ -1,191 +1,171 @@
 'use client';
 
-import { DemoButton } from '@/components/site/DemoButton';
+import { Button } from '@/components/ui/Button';
+import { VivaBlock } from '@/components/ui/VivaBlock';
+import { changedBetween, placeOf, ROOMS, TIMES } from './exampleBoard';
+import type { ExampleBooking } from './exampleBoard';
 import styles from './hero.module.css';
-import { ROOMS, SLOTS, useHeroBoard } from './useHeroBoard';
+import { useBlockMove } from './useBlockMove';
+import { useExampleBoard } from './useExampleBoard';
+
+const CAN_BE_AWAY = ['Nair', 'Iyer'];
+
+function whatWas(was: ExampleBooking, now: ExampleBooking) {
+  if (was.time !== now.time) {
+    return `was ${TIMES[was.time]}`;
+  }
+  if (was.room !== now.room) {
+    return `was ${ROOMS[was.room]}`;
+  }
+  return `was with ${was.examiners.find((name) => !now.examiners.includes(name))}`;
+}
+
+function whereNow(was: ExampleBooking, now: ExampleBooking) {
+  return was.time === now.time ? `now ${ROOMS[now.room]}` : `now ${TIMES[now.time]}`;
+}
 
 export function HeroSection() {
-  const {
-    slots,
-    visibleSlotIndices,
-    visibleRoomIndices,
-    draggingId,
-    activeDropKey,
-    hoveredReducedKey,
-    kbPickedKey,
-    announcement,
-    viewportRef,
-    boardRef,
-    gridWrapRef,
-    registerBlockRef,
-    handleLayerPointerLeave,
-    handleCellPointerEnter,
-    handleCellPointerDown,
-    handleCellPointerMove,
-    handleCellPointerUp,
-    handleCellPointerCancel,
-    handleCellKeyDown,
-  } = useHeroBoard();
+  const day = useExampleBoard();
+  const { heldId, target, byKeyboard, propsFor } = useBlockMove(day.boardRef, day.drop);
 
-  const visibleSlotSet = new Set(visibleSlotIndices);
-  const visibleRoomSet = new Set(visibleRoomIndices);
-
-  const visibleBookings = Object.entries(slots).filter(([key, item]) => {
-    if (!item) {
-      return false;
-    }
-    const [sStr, rStr] = key.split('-');
-    return visibleSlotSet.has(Number(sStr)) && visibleRoomSet.has(Number(rStr));
-  });
+  const changes = new Map(
+    changedBetween(day.before, day.board).map((change) => [change.now.id, change]),
+  );
+  const leftCells = [...changes.values()].filter(
+    ({ was }) => !day.board.some((now) => now.time === was.time && now.room === was.room),
+  );
 
   return (
-    <section className={styles.heroSection}>
-      <div className={styles.heroInner}>
-        <div className={styles.heroCopy}>
-          <h1 className={styles.headline}>
-            <span className={styles.headlineLineOne}>Viva timetables</span>
-            <span className={styles.headlineLineTwo}>that hold up.</span>
-          </h1>
-          <p className={styles.lead}>
-            VivaGrid gives every student a slot, two examiners and a room. If someone can&apos;t be
-            placed, it tells you why. If someone drops out, it moves as few bookings as it can.
+    <section className={styles.hero}>
+      <h1 className={styles.headline}>
+        Viva timetables for college departments.{' '}
+        <span className={styles.promise}>
+          When someone can&apos;t make it, only what has to move, moves.
+        </span>
+      </h1>
+
+      <div className={styles.frame}>
+        <div className={`${styles.status} ${styles[day.status.tone]}`}>
+          <p className={styles.sentence} role="status">
+            {day.status.title} <span className={styles.detail}>{day.status.detail}</span>
           </p>
-          <div className={styles.heroActions}>
-            <DemoButton size="large" inlineStatus />
-          </div>
-        </div>
-
-        <div className={styles.stageColumn}>
-          <div className="sr-only" aria-live="polite">
-            {announcement}
-          </div>
-
-          <div ref={viewportRef} className={styles.stageViewport}>
-            <div
-              ref={boardRef}
-              className={styles.boardPlane}
-              aria-label="Timetable grid showing bookings that can be lifted and rearranged"
-            >
-              <div className={styles.boardHeader}>
-                <span>IST</span>
-                {visibleRoomIndices.map((roomIdx) => (
-                  <span key={ROOMS[roomIdx]}>{ROOMS[roomIdx]}</span>
+          <div ref={day.controlsRef} className={styles.controls}>
+            {day.away
+              ? null
+              : CAN_BE_AWAY.map((examiner, index) => (
+                  <Button
+                    key={examiner}
+                    size="large"
+                    variant={index === 0 ? 'primary' : 'secondary'}
+                    onClick={() => day.markAway(examiner)}
+                  >
+                    {examiner} can&apos;t make it
+                  </Button>
                 ))}
-              </div>
-
-              <div ref={gridWrapRef} className={styles.boardGridWrap}>
-                <div className={styles.boardRooms}>
-                  {visibleSlotIndices.map((slotIdx) => {
-                    const slot = SLOTS[slotIdx];
-                    return (
-                      <div key={slot} className={styles.boardRow}>
-                        <span className={styles.slotLabel}>{slot}</span>
-                        {visibleRoomIndices.map((roomIdx) => {
-                          const key = `${slotIdx}-${roomIdx}`;
-                          const isDrop = activeDropKey === key && (draggingId || kbPickedKey);
-                          return (
-                            <div
-                              key={key}
-                              data-socket={key}
-                              className={[styles.slotSocket, isDrop ? styles.slotSocketDrop : '']
-                                .filter(Boolean)
-                                .join(' ')}
-                            />
-                          );
-                        })}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className={styles.blocksLayer}>
-                  {visibleBookings.map(([slotKey, item]) => {
-                    if (!item) {
-                      return null;
-                    }
-                    const isReducedHover = hoveredReducedKey === slotKey;
-                    return (
-                      <div
-                        key={item.id}
-                        ref={registerBlockRef(item.id, 'slotEl')}
-                        data-block={slotKey}
-                        data-booking-id={item.id}
-                        className={[
-                          styles.blockSlotTransform,
-                          isReducedHover ? styles.blockReducedHover : '',
-                        ]
-                          .filter(Boolean)
-                          .join(' ')}
-                      >
-                        <div
-                          ref={registerBlockRef(item.id, 'shadowEl')}
-                          className={styles.blockShadow}
-                          aria-hidden="true"
-                        />
-                        <div ref={registerBlockRef(item.id, 'raiseEl')} className={styles.blockRaiseWrap}>
-                          <div className={styles.blockFaceFront} aria-hidden="true" />
-                          <div className={styles.blockFaceLeft} aria-hidden="true" />
-                          <div className={styles.blockFaceRight} aria-hidden="true" />
-                          <div className={styles.blockFaceBack} aria-hidden="true" />
-                          <div className={styles.blockFaceTop}>
-                            <span className={styles.blockStudent}>{item.student}</span>
-                            <span className={styles.blockExaminers}>{item.examiners}</span>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div
-                  className={[styles.hitLayer, draggingId ? styles.hitLayerDragging : '']
-                    .filter(Boolean)
-                    .join(' ')}
-                  onPointerLeave={handleLayerPointerLeave}
-                >
-                  {visibleSlotIndices.map((slotIdx) => {
-                    const slot = SLOTS[slotIdx];
-                    return (
-                      <div key={slot} className={styles.boardRow}>
-                        <span className={styles.hitTimeSpacer} />
-                        {visibleRoomIndices.map((roomIdx) => {
-                          const hitKey = `${slotIdx}-${roomIdx}`;
-                          const occ = slots[hitKey];
-                          const label = occ
-                            ? `${occ.student}, ${occ.examiners}, ${ROOMS[roomIdx]} at ${slot}. Press Enter to move.`
-                            : `${ROOMS[roomIdx]} at ${slot}, empty`;
-
-                          return (
-                            <div key={hitKey} className={styles.hitCellWrap}>
-                              <button
-                                type="button"
-                                data-hit={hitKey}
-                                aria-label={label}
-                                tabIndex={occ || kbPickedKey ? 0 : -1}
-                                className={[
-                                  styles.hitCell,
-                                  occ ? styles.hitCellOccupied : '',
-                                ]
-                                  .filter(Boolean)
-                                  .join(' ')}
-                                onPointerEnter={(event) => handleCellPointerEnter(hitKey, event)}
-                                onPointerDown={(event) => handleCellPointerDown(hitKey, event)}
-                                onPointerMove={(event) => handleCellPointerMove(hitKey, event)}
-                                onPointerUp={(event) => handleCellPointerUp(hitKey, event)}
-                                onPointerCancel={handleCellPointerCancel}
-                                onKeyDown={(event) => handleCellKeyDown(hitKey, event)}
-                              />
-                            </div>
-                          );
-                        })}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+            {day.changedFromStart ? (
+              <Button
+                size="large"
+                variant={day.away ? 'primary' : 'quiet'}
+                onClick={day.putBack}
+              >
+                Put everything back
+              </Button>
+            ) : null}
           </div>
         </div>
+
+        <div className={styles.stage}>
+          <div
+            ref={day.boardRef}
+            className={styles.board}
+            role="group"
+            aria-label="Example day, times by rooms"
+          >
+            {TIMES.map((time, index) => (
+              <span key={time} className={styles.time} style={{ '--t': index }}>
+                {time}
+              </span>
+            ))}
+            {ROOMS.map((room, index) => (
+              <span key={room} className={styles.room} style={{ '--r': index }}>
+                {room}
+              </span>
+            ))}
+            {TIMES.flatMap((time, t) =>
+              ROOMS.map((room, r) => (
+                <span
+                  key={`${time} ${room}`}
+                  data-cell={`${t}-${r}`}
+                  className={styles.socket}
+                  style={{ '--t': t, '--r': r }}
+                />
+              )),
+            )}
+            {leftCells.map(({ was, now }) => (
+              <span
+                key={`left ${was.id}`}
+                className={styles.left}
+                style={{ '--t': was.time, '--r': was.room }}
+              >
+                <s>
+                  {was.student.split(' ')[0]}
+                  <span className={styles.surname}> {was.student.split(' ')[1]}</span>
+                </s>
+                <span>{whereNow(was, now)}</span>
+              </span>
+            ))}
+            {day.board.map((booking) => {
+              const change = changes.get(booking.id);
+              const note = change ? whatWas(change.was, change.now) : undefined;
+              const [first, surname] = booking.student.split(' ');
+              const place = `${TIMES[booking.time]}, ${ROOMS[booking.room]}`;
+              return (
+                <div
+                  key={booking.id}
+                  className={`${styles.place} ${heldId === booking.id ? styles.held : ''}`}
+                  style={{ '--t': booking.time, '--r': booking.room }}
+                >
+                  <VivaBlock
+                    {...propsFor(booking)}
+                    data-block={booking.id}
+                    data-place={placeOf(booking)}
+                    className={styles.block}
+                    state={change ? 'moved' : 'still'}
+                    name={
+                      <>
+                        {first}
+                        <span className={styles.surname}> {surname}</span>
+                      </>
+                    }
+                    detail={
+                      <>
+                        {booking.examiners.join(', ')}
+                        <span className="sr-only">, {place}. Press Enter to move.</span>
+                      </>
+                    }
+                    note={note}
+                  />
+                </div>
+              );
+            })}
+            {target ? (
+              <span
+                className={`${styles.target} ${byKeyboard ? styles.keyTarget : ''}`}
+                style={{ '--t': target.time, '--r': target.room }}
+              />
+            ) : null}
+          </div>
+          <div ref={day.layerRef} className={styles.flights} aria-hidden="true" />
+        </div>
+
+        <p className={styles.caption}>
+          {byKeyboard
+            ? 'Arrow keys choose a place, Enter drops it, Escape cancels.'
+            : "Made-up names, worked out in your browser. You can drag bookings too. Try the demo for a full round of your own; it's deleted after 24 hours."}
+        </p>
+        <span className="sr-only" aria-live="polite">
+          {byKeyboard && target ? `${TIMES[target.time]}, ${ROOMS[target.room]}` : ''}
+        </span>
       </div>
     </section>
   );

@@ -1,851 +1,233 @@
-.section {
-  border-bottom: 1px solid var(--rule);
-  background-color: var(--desk);
-}
-
-.sectionSheet {
-  border-bottom: 1px solid var(--rule);
-  background-color: var(--sheet);
-}
-
-.sectionInk {
-  background-color: var(--ink);
-  color: var(--sheet);
-  border-bottom: 1px solid rgb(252 253 253 / 0.16);
-}
-
-.sectionInner {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 104px var(--gutter);
-}
-
-.sectionHead {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-bottom: 48px;
-}
-
-.sectionTitle {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4.4vw, 4.5rem);
-  font-weight: 600;
-  line-height: 0.94;
-  letter-spacing: -0.045em;
-  color: var(--ink);
-  overflow-wrap: break-word;
-  min-width: 0;
-}
-
-.sectionLead {
-  max-width: 52ch;
-  font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
-  font-weight: 400;
-  line-height: 1.45;
-  color: var(--ink-soft);
-  text-wrap: pretty;
-}
-
-/* Section 2: True Pinned Scroll Repair Scene */
-
-.repairDesktop {
-  background-color: var(--sheet);
-  border-bottom: 1px solid var(--rule);
-  height: 290vh;
-  position: relative;
-}
-
-.repairPinnedViewport {
-  position: sticky;
-  top: var(--header-h);
-  height: calc(100vh - var(--header-h));
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-}
-
-.repairPinnedViewport:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: -4px;
-}
-
-.repairProgressTrack {
-  width: 100%;
-  height: 4px;
-  background-color: var(--rule);
-  flex-shrink: 0;
-}
-
-.repairProgressBar {
-  width: 100%;
-  height: 100%;
-  background-color: var(--marker);
-  transform-origin: left center;
-  transition: transform 80ms linear;
-}
-
-.repairStageInner {
-  flex: 1;
-  width: 100%;
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 24px var(--gutter) 28px;
+.student,
+.first,
+.rules {
   display: grid;
-  grid-template-columns: minmax(260px, 0.35fr) minmax(0, 0.65fr);
-  gap: 40px;
-  align-items: center;
-  min-height: 0;
+  gap: 40px 80px;
+  padding: 104px 40px;
 }
 
-.repairStepStage {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  min-width: 0;
-}
-
-.repairStepHeadline {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 4rem);
+.title {
+  max-width: 20ch;
+  font-size: clamp(1.75rem, 3.1vw, 3.25rem);
   font-weight: 600;
-  line-height: 0.94;
-  letter-spacing: -0.045em;
-  color: var(--ink);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 
-.repairStepProse {
-  max-width: 34ch;
-  font-size: 1.1875rem;
-  font-weight: 400;
-  line-height: 1.48;
+.lead {
+  max-width: 48ch;
+  margin-top: 20px;
+  font-size: 1.125rem;
+  line-height: 1.5;
   color: var(--ink-soft);
 }
 
-.pinnedSheet {
-  width: 100%;
-  min-height: 66vh;
-  background-color: var(--sheet);
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--r-sheet);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.miniGrid {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 72px repeat(3, minmax(0, 1fr));
-  grid-template-rows: auto repeat(4, minmax(112px, 1fr));
-}
-
-.miniHeaderCell {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--rule);
-  border-left: 1px solid var(--rule);
-  font-family: var(--font-data);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--ink-soft);
-}
-
-.miniHeaderCorner {
-  padding: 12px;
-  border-bottom: 1px solid var(--rule);
-  font-family: var(--font-data);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--ink-soft);
-  text-align: right;
-}
-
-.miniTimeCell {
-  padding: 16px 12px;
-  border-bottom: 1px solid var(--rule);
-  font-family: var(--font-data);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--ink-soft);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  display: flex;
+/* One change, seen by the person it happens to. Coral means change here too. */
+.student {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  justify-content: flex-end;
+  background: var(--marker);
+  color: var(--ink-deep);
 }
 
-.miniRow:last-child .miniTimeCell,
-.miniRow:last-child .miniSlotCell {
-  border-bottom: 0;
+.student .lead {
+  color: #4a2412;
 }
 
-.miniSlotCell {
-  padding: 12px 16px;
-  min-height: 112px;
-  border-bottom: 1px solid var(--rule);
-  border-left: 1px solid var(--rule);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  transition: opacity 220ms var(--ease), background-color 220ms var(--ease);
+.page {
+  padding: 36px 40px 40px;
+  background: var(--sheet);
 }
 
-.miniCellQuiet {
-  opacity: 0.52;
-}
-
-.miniCellConflict {
-  background-color: var(--correction-wash);
-  box-shadow: inset 0 0 0 1.5px var(--correction);
-}
-
-.miniCellDotted {
-  box-shadow: inset 0 0 0 1.5px var(--ink);
-  border-style: dashed;
-}
-
-.miniStudent {
-  font-family: var(--font-data);
-  font-size: 1rem;
+.pagePerson {
+  font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.02em;
-  line-height: 1.2;
-  color: var(--ink);
+}
+
+.pagePerson span {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.pageTime {
+  margin-top: 28px;
+  font-size: clamp(4rem, 8vw, 8rem);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
-}
-
-.miniStudentStruck {
-  text-decoration: line-through;
-  color: var(--ink-soft);
-}
-
-.miniMeta {
-  font-family: var(--font-data);
-  font-size: 0.875rem;
-  font-weight: 400;
-  line-height: 1.25;
-  color: var(--ink-soft);
-}
-
-.miniStateLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-  font-family: var(--font-data);
-  font-size: 0.875rem;
-  font-weight: 500;
   color: var(--ink);
 }
 
-.miniStateConflict {
-  color: var(--correction-text);
-}
-
-.miniStateMuted {
-  color: var(--ink-soft);
-}
-
-.repairMobile {
-  display: none;
-}
-
-/* Section 3: Reasons */
-
-.reasonsInner {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 112px var(--gutter);
-  display: flex;
-  flex-direction: column;
-  gap: 48px;
-}
-
-.reasonsDisplay {
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 4.8vw, 4.75rem);
-  font-weight: 600;
-  line-height: 0.94;
-  letter-spacing: -0.045em;
-  color: var(--sheet);
-  max-width: 18ch;
-}
-
-.reasonsList {
-  margin: 0;
-  border-top: 1px solid rgb(252 253 253 / 0.24);
-}
-
-.reasonsRow {
-  display: grid;
-  grid-template-columns: minmax(240px, 0.44fr) minmax(0, 0.56fr);
-  gap: 32px;
-  align-items: baseline;
-  padding: 24px 0;
-  border-bottom: 1px solid rgb(252 253 253 / 0.2);
-}
-
-.reasonsTitle {
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2vw, 2rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
-  color: var(--sheet);
-}
-
-.reasonsDetail {
-  margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 400;
-  line-height: 1.45;
-  color: rgb(252 253 253 / 0.84);
-}
-
-/* Section 4: Rules (Two-column ruled list) */
-
-.rulesGridList {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 48px;
-  border-top: 1px solid var(--rule-strong);
-}
-
-.ruleGridItem {
-  padding: 20px 0;
-  border-bottom: 1px solid var(--rule);
-}
-
-.ruleText {
-  display: block;
-  font-size: 1.125rem;
-  font-weight: 400;
-  color: var(--ink);
-}
-
-/* Section 5: Solver Benchmark */
-
-.solverTop {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 20px 40px;
-  margin-bottom: 48px;
-}
-
-.benchSheet {
-  position: relative;
-  background-color: var(--sheet);
-  border: 1px solid var(--rule-strong);
-  margin-bottom: 48px;
-}
-
-.benchHeaderRow {
-  display: grid;
-  grid-template-columns: 180px minmax(0, 1fr) 120px 160px;
-  gap: 16px;
-  padding: 12px 20px;
-  border-bottom: 1px solid var(--rule-strong);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--ink-soft);
-}
-
-.benchRow {
-  display: grid;
-  grid-template-columns: 180px minmax(0, 1fr) 120px 160px;
-  gap: 16px;
-  align-items: center;
-  padding: 20px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.benchRow:last-child {
-  border-bottom: 0;
-}
-
-.benchSize {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.benchStudents {
-  font-family: var(--font-data);
+.pagePlace {
+  margin-top: 16px;
   font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
 }
 
-.benchPlaced {
-  font-size: 0.875rem;
-  font-weight: 400;
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
+.pageChange {
+  margin: 32px 0 0;
 }
 
-.benchTrack {
-  position: relative;
-  width: 100%;
-  height: 24px;
-  background-color: var(--desk);
-  border-radius: var(--r-cell);
-}
-
-.benchLimitLine {
-  position: absolute;
-  top: -8px;
-  bottom: -8px;
-  left: 80%;
-  width: 2px;
-  background-color: var(--ink);
-  z-index: 2;
-}
-
-.benchLimitTag {
-  position: absolute;
-  top: -24px;
-  right: 0;
-  transform: translateX(50%);
-  font-family: var(--font-data);
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--sheet);
-  background-color: var(--ink);
-  padding: 4px 8px;
-  border-radius: var(--r-cell);
-  white-space: nowrap;
-}
-
-.benchBar {
-  height: 100%;
-  border-radius: var(--r-cell);
-  background-color: var(--ink);
-}
-
-.benchBarCapped {
-  background-color: var(--ink-soft);
-}
-
-.benchTime {
-  font-family: var(--font-data);
-  font-size: 2rem;
-  font-weight: 600;
-  line-height: 1;
-  text-align: right;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.benchStatus {
-  font-size: 0.9375rem;
-  font-weight: 400;
-  color: var(--ink-soft);
-}
-
-.goalsRow {
+.pageChange div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 24px;
-  border-top: 1px solid var(--rule-strong);
-  border-bottom: 1px solid var(--rule-strong);
+  grid-template-columns: 72px minmax(0, 1fr);
+  padding: 12px 16px;
 }
 
-.goalCol {
-  padding: 24px 24px 24px 0;
-  border-right: 1px solid var(--rule);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.goalCol:last-child {
-  border-right: 0;
-  padding-right: 0;
-}
-
-.goalName {
-  font-family: var(--font-data);
-  font-size: 1.375rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.goalDesc {
-  font-size: 0.9375rem;
-  font-weight: 400;
+.pageChange dt {
   color: var(--ink-soft);
 }
 
-/* Section 6: Student Page */
-
-.studentSection {
-  background-color: var(--desk);
-  position: relative;
+.pageChange dd {
+  margin: 0;
 }
 
-.studentInner {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 104px var(--gutter);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
-  gap: 56px;
+.pageNow {
+  background: var(--marker-wash);
+}
+
+.pageNow dt,
+.pageNow dd {
+  font-weight: 600;
+  color: var(--ink-deep);
+}
+
+.first {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   align-items: start;
+  background: var(--sheet);
 }
 
-.studentCopyCol {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.goals,
+.reasonList {
+  margin: 36px 0 0;
 }
 
-.phoneSheet {
-  justify-self: end;
-  width: 100%;
-  max-width: 480px;
-  background-color: var(--sheet);
-  border: 1px solid var(--ink);
-  box-shadow: var(--float);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.goals div + div {
+  margin-top: 16px;
 }
 
-.phoneTop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.phoneBrand {
-  font-family: var(--font-data);
-  font-size: 1.25rem;
+.goals dt,
+.reasonList dt {
+  font-size: 1.125rem;
   font-weight: 600;
-  letter-spacing: -0.025em;
-  color: var(--ink);
 }
 
-.phoneRound {
-  font-size: 0.875rem;
-  font-weight: 400;
+.goals dd,
+.reasonList dd {
+  margin: 2px 0 0;
   color: var(--ink-soft);
 }
 
-.phonePersonSection {
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--rule);
+.timings {
+  width: 100%;
+  border-spacing: 0;
 }
 
-.phonePerson {
-  font-family: var(--font-data);
-  font-size: 1.5rem;
+.timings caption {
+  padding-bottom: 24px;
+  text-align: left;
+  color: var(--ink-soft);
+}
+
+.timings tbody tr {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 6px 16px;
+}
+
+.timings tbody tr + tr {
+  margin-top: 26px;
+}
+
+.timings tbody th {
+  font-size: 1.125rem;
   font-weight: 600;
-  line-height: 1.15;
-  color: var(--ink);
+  text-align: left;
+}
+
+.timings td {
+  padding: 0;
+}
+
+.timingResult {
+  color: var(--ink-soft);
+}
+
+.timingBar {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+.timingBar span {
+  display: block;
+  min-width: max-content;
+  padding: 12px 14px;
+  background: var(--viva-top);
+  color: var(--sheet);
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-.phoneBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.rules {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: var(--desk);
 }
 
-.phoneBlock + .phoneBlock {
-  padding-top: 16px;
+.ruleList {
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ruleList li,
+.reasonList div {
+  padding: 13px 0;
   border-top: 1px solid var(--rule);
 }
 
-.phoneSectionTitle {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--ink-soft);
-}
-
-.phoneVivaDay {
-  font-family: var(--font-display);
-  font-size: 2.25rem;
-  font-weight: 600;
-  line-height: 0.96;
-  letter-spacing: -0.025em;
-  color: var(--ink);
-}
-
-.phoneVivaTime {
-  font-family: var(--font-data);
+.ruleList li {
   font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
 }
 
-.phoneDetails {
-  margin: 4px 0 0;
-  display: grid;
-  grid-template-columns: 80px minmax(0, 1fr);
-  gap: 4px 12px;
-  align-items: baseline;
-  font-size: 0.9375rem;
-}
-
-.phoneDetailLabel {
-  font-weight: 500;
-  color: var(--ink-soft);
-}
-
-.phoneDetailValue {
-  margin: 0;
-  font-weight: 400;
-  color: var(--ink);
-}
-
-.phoneActions {
-  margin-top: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.phoneActionCell {
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--r-control);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--ink);
-  background-color: var(--sheet);
-}
-
-.phoneCalendarNote {
-  margin-top: 4px;
-  font-size: 0.8125rem;
-  font-weight: 400;
-  line-height: 1.45;
-  color: var(--ink-soft);
-}
-
-.phoneNoticeList {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.phoneBefore,
-.phoneAfter {
-  display: grid;
-  grid-template-columns: 80px minmax(0, 1fr);
-  gap: 4px 12px;
-  align-items: baseline;
-  padding: 8px 12px;
-  margin-inline: -12px;
-  font-size: 0.9375rem;
-}
-
-.phoneBefore {
-  border: 1px dashed var(--rule-strong);
-}
-
-.phoneBeforeValue {
-  margin: 0;
-  font-weight: 400;
-  color: var(--ink-soft);
-  text-decoration: line-through;
-  font-variant-numeric: tabular-nums;
-}
-
-.phoneAfterValue {
-  margin: 0;
-  font-weight: 600;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Section 7: Closing */
-
-.closingSection {
-  background-color: var(--ink);
-  color: var(--sheet);
-}
-
-.closingInner {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 104px var(--gutter) 64px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 28px;
-}
-
-.closingHeadline {
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 4.8vw, 4.75rem);
-  font-weight: 600;
-  line-height: 0.94;
-  letter-spacing: -0.045em;
-  max-width: 16ch;
-  color: var(--sheet);
-}
-
-.closingLead {
-  max-width: 46ch;
-  font-size: 1.1875rem;
-  font-weight: 400;
-  color: rgb(252 253 253 / 0.82);
+@media (max-width: 1099px) {
+  .student,
+  .first,
+  .rules {
+    gap: 40px 48px;
+    padding-inline: 24px;
+  }
 }
 
 @media (max-width: 960px) {
-  .sectionInner,
-  .reasonsInner {
-    padding: 64px 16px;
+  .student,
+  .first,
+  .rules {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 64px 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  .student,
+  .first,
+  .rules {
+    padding: 56px 18px;
   }
 
-  .repairDesktop {
-    display: none;
+  .page {
+    padding: 24px 20px;
   }
 
-  .repairMobile {
-    display: block;
-    background-color: var(--sheet);
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .repairMobileHead {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    margin-bottom: 36px;
-  }
-
-  .repairMobileList {
-    display: flex;
-    flex-direction: column;
-    gap: 44px;
-  }
-
-  .repairMobileStep {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .pinnedSheet {
-    min-height: 0;
-  }
-
-  .miniGrid {
-    grid-template-columns: 50px repeat(3, minmax(0, 1fr));
-    grid-template-rows: auto repeat(4, minmax(80px, auto));
-  }
-
-  .miniHeaderCell,
-  .miniHeaderCorner,
-  .miniTimeCell,
-  .miniSlotCell {
-    padding: 8px;
-    min-height: 80px;
-  }
-
-  .miniHeaderCell,
-  .miniHeaderCorner {
-    min-height: 0;
-  }
-
-  .miniStudent {
-    font-size: 0.75rem;
-  }
-
-  .miniMeta,
-  .miniStateLabel {
-    font-size: 0.6875rem;
-  }
-
-  .reasonsRow {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    padding: 20px 0;
-  }
-
-  .rulesGridList {
-    grid-template-columns: 1fr;
-  }
-
-  .benchHeaderRow {
-    display: none;
-  }
-
-  .benchRow {
-    grid-template-columns: 1fr auto;
-    gap: 12px;
-    padding: 16px;
-  }
-
-  .benchSize {
-    grid-column: 1;
-  }
-
-  .benchTime {
-    grid-column: 2;
-    font-size: 1.5rem;
-  }
-
-  .benchTrack {
-    grid-column: 1 / -1;
-    margin-top: 16px;
-  }
-
-  .benchStatus {
-    grid-column: 1 / -1;
-    font-size: 0.875rem;
-  }
-
-  .goalsRow {
-    grid-template-columns: 1fr;
-  }
-
-  .goalCol,
-  .goalCol:last-child {
-    padding: 20px 0;
-    border-right: 0;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .goalCol:last-child {
-    border-bottom: 0;
-  }
-
-  .studentInner {
-    grid-template-columns: 1fr;
-    padding: 64px 16px;
-    gap: 28px;
-  }
-
-  .phoneSheet {
-    justify-self: stretch;
-    max-width: none;
-    padding: 20px;
-  }
-
-  .closingInner {
-    padding: 64px 16px 40px;
+  .pageChange div {
+    grid-template-columns: 60px minmax(0, 1fr);
+    padding: 12px;
+    margin-inline: -12px;
   }
 }

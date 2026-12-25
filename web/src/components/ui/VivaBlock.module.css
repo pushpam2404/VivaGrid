@@ -63,7 +63,7 @@
   flex-direction: column;
   justify-content: center;
   height: 100%;
-  padding: 0 14px;
+  padding: 0 var(--block-pad, 14px);
   overflow: hidden;
   background: var(--face-top);
   transition: background-color 160ms var(--ease-out);
@@ -89,7 +89,7 @@
 }
 
 .name {
-  font-size: 1rem;
+  font-size: var(--block-name, 1rem);
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.01em;
@@ -97,7 +97,7 @@
 
 .detail,
 .note {
-  font-size: 0.8125rem;
+  font-size: var(--block-detail, 0.8125rem);
   line-height: 1.25;
 }
 
