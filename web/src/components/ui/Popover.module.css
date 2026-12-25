@@ -1,0 +1,65 @@
+.wrap {
+  position: relative;
+}
+
+.wrap button {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  width: max-content;
+  min-width: 240px;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 8px;
+  border-radius: var(--r-pop);
+  background: var(--sheet);
+  box-shadow: 0 14px 32px -8px rgb(6 38 26 / 50%);
+  color: var(--ink);
+  transform-origin: top right;
+  animation: open-panel 140ms var(--ease-out);
+}
+
+.start {
+  right: auto;
+  left: 0;
+  transform-origin: top left;
+}
+
+.panel :is(a, button) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.panel :is(a, button):hover {
+  background: var(--desk);
+}
+
+.panel :is(a, button):focus-visible {
+  outline-color: var(--ink);
+  outline-offset: -2px;
+}
+
+@keyframes open-panel {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}

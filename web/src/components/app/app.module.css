@@ -13,7 +13,6 @@
   min-height: var(--app-header-h);
   background-color: var(--ink);
   color: var(--sheet);
-  border-bottom: 4px solid var(--marker);
 }
 
 .headerInner {
@@ -118,8 +117,7 @@
 .nav {
   display: flex;
   align-items: stretch;
-  gap: 20px;
-  overflow-x: auto;
+  gap: 28px;
 }
 
 .navItem {
@@ -128,10 +126,10 @@
   gap: 5px;
   min-height: var(--app-header-h);
   padding: 0 2px;
-  border-bottom: 2px solid transparent;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: color-mix(in srgb, var(--sheet) 76%, transparent);
+  border-block: 4px solid transparent;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #b9d3c3;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -142,7 +140,6 @@
 
 .navItemActive {
   color: var(--sheet);
-  font-weight: 600;
   border-bottom-color: var(--marker);
 }
 
@@ -174,33 +171,11 @@
   background-color: color-mix(in srgb, var(--sheet) 12%, transparent);
 }
 
-.menuToggle {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--r-control);
-  background-color: var(--sheet);
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.mobileNav {
-  display: none;
-}
-
 .demoStrip {
-  min-height: 32px;
-  padding: 6px var(--gutter);
-  background-color: var(--ink);
-  color: var(--sheet);
+  padding: 5px var(--gutter);
+  background-color: var(--ink-deep);
+  color: #b9d3c3;
   font-size: 0.8125rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -209,7 +184,7 @@
   flex: 1;
   width: min(100%, 1680px);
   margin: 0 auto;
-  padding: 24px var(--gutter) 32px;
+  padding: var(--main-pad-top) var(--gutter) 32px;
   display: flex;
   flex-direction: column;
 }
@@ -224,46 +199,6 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-.pageTitleRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  padding: 20px 24px;
-  border-bottom: 1px solid var(--rule);
-  background: var(--sheet);
-}
-
-.pageTitleMain {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.pageTitle {
-  font-family: var(--font-data);
-  font-size: clamp(1.75rem, 2.2vw, 2.5rem);
-  font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-}
-
-.pageTitleSub {
-  font-size: 0.875rem;
-  color: var(--ink-soft);
-}
-
-.pageTitleActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
 }
 
 .footer {
@@ -295,69 +230,86 @@
   text-underline-offset: 4px;
 }
 
-@media (max-width: 960px) {
+/* Links between the views that belong to the timetable */
+
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  width: min(100%, 1680px);
+  margin: 0 auto;
+  padding: 4px var(--gutter) 0;
+}
+
+.view {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  color: #b9d3c3;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.view:hover,
+.viewActive {
+  color: var(--sheet);
+}
+
+.viewActive {
+  text-decoration: underline;
+  text-decoration-color: var(--marker);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.header :focus-visible,
+.subHeader :focus-visible {
+  outline-color: var(--sheet);
+}
+
+.subHeader {
+  background: var(--ink);
+}
+
+@media (max-width: 767px) {
+  .shell {
+    --gutter: 16px;
+    --main-pad-top: 16px;
+  }
+
   .headerInner {
-    gap: 12px;
-    padding: 0 12px;
+    flex-wrap: wrap;
+    gap: 0 12px;
   }
 
-  .header {
-    position: sticky;
-  }
-
-  .roundSwitchWrap {
+  .left {
     flex: 1 1 0;
+    min-height: 48px;
   }
 
   .roundButton {
     max-width: 100%;
-  }
-
-  .right {
-    flex-shrink: 0;
+    min-height: 44px;
   }
 
   .nav {
-    display: none;
+    order: 3;
+    justify-content: space-between;
+    width: 100%;
   }
 
-  .menuToggle {
-    display: inline-flex;
-  }
-
-  .mobileNav {
-    display: flex;
-    flex-direction: column;
-    padding: 8px 12px 12px;
-    background-color: var(--ink-deep);
-    border-top: 1px solid color-mix(in srgb, var(--sheet) 20%, transparent);
-    border-bottom: 1px solid color-mix(in srgb, var(--sheet) 20%, transparent);
-  }
-
-  .mobileNavItem {
-    min-height: 48px;
-    padding: 12px 4px;
-    border-bottom: 1px solid color-mix(in srgb, var(--sheet) 20%, transparent);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--sheet);
-    text-decoration: none;
-  }
-
-  .mobileNavItemActive {
-    font-weight: 600;
+  .navItem {
+    min-height: 44px;
   }
 
   .main {
-    padding: 12px 12px 20px;
-  }
-
-  .footer {
-    padding: 0 12px 16px;
+    padding-bottom: 20px;
   }
 }
 
-@media (min-width: 961px) {
+@media (min-width: 768px) {
   .headerInner {
     width: min(100%, 1680px);
   }

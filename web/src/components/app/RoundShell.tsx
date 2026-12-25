@@ -5,13 +5,14 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import useSWR from 'swr';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { ArrowLeft, ChevronDown } from 'lucide-react';
 import { DemoButton } from '@/components/site/DemoButton';
 import { Empty } from '@/components/ui/Empty';
 import { ErrorNote } from '@/components/ui/ErrorNote';
 import { api } from '@/lib/api/client';
 import type { ApiError } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
+import { RoundSteps } from './RoundSteps';
 import styles from './app.module.css';
 
 type RoundDetail = components['schemas']['RoundDetail'];
@@ -30,7 +31,6 @@ function formatCountdown(expiresAt: string, nowMs: number): string {
 export function RoundShell({ roundId, children }: { roundId: string; children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [nowMs, setNowMs] = useState<number | null>(null);
   const switcherRef = useRef<HTMLDivElement>(null);
@@ -90,15 +90,20 @@ export function RoundShell({ roundId, children }: { roundId: string; children: R
   const pendingEmails = (emailStatus?.waiting ?? 0) + (emailStatus?.failed.length ?? 0);
   const noticesCount = openRequests + pendingEmails;
 
+  const base = `/rounds/${roundId}`;
+  const views = [
+    { href: `${base}/load`, label: "Each examiner's share" },
+    { href: `${base}/compare`, label: 'Compare two timetables' },
+    { href: `${base}/history`, label: 'Earlier timetables' },
+  ];
+  const inView = views.some((view) => pathname === view.href);
   const navItems = [
-    { href: `/rounds/${roundId}`, label: 'Timetable', exact: true },
-    { href: `/rounds/${roundId}/people`, label: 'People and rooms' },
-    { href: `/rounds/${roundId}/load`, label: 'Load' },
-    { href: `/rounds/${roundId}/compare`, label: 'Compare' },
-    { href: `/rounds/${roundId}/history`, label: 'History' },
+    { href: base, label: 'Timetable', active: pathname === base || inView },
+    { href: `${base}/people`, label: 'People', active: pathname === `${base}/people` },
     {
-      href: `/rounds/${roundId}/notices`,
-      label: 'Notices',
+      href: `${base}/notices`,
+      label: 'Messages',
+      active: pathname === `${base}/notices`,
       count: noticesCount > 0 ? noticesCount : undefined,
     },
   ];
@@ -165,25 +170,19 @@ export function RoundShell({ roundId, children }: { roundId: string; children: R
           </div>
 
           <nav className={styles.nav} aria-label="Round navigation">
-            {navItems.map((item) => {
-              const active = item.exact
-                ? pathname === item.href
-                : pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={[styles.navItem, active ? styles.navItemActive : '']
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  <span>{item.label}</span>
-                  {item.count !== undefined ? (
-                    <span className={styles.navCount}>({item.count})</span>
-                  ) : null}
-                </Link>
-              );
-            })}
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={item.active ? 'page' : undefined}
+                className={`${styles.navItem} ${item.active ? styles.navItemActive : ''}`}
+              >
+                {item.label}
+                {item.count !== undefined ? (
+                  <span className={styles.navCount}>{item.count}</span>
+                ) : null}
+              </Link>
+            ))}
           </nav>
 
           <div className={styles.right}>
@@ -196,45 +195,8 @@ export function RoundShell({ roundId, children }: { roundId: string; children: R
             >
               Sign out
             </button>
-            <button
-              type="button"
-              className={styles.menuToggle}
-              aria-expanded={menuOpen}
-              aria-controls="round-mobile-nav"
-              aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              {menuOpen ? (
-                <X size={16} strokeWidth={1.5} aria-hidden="true" />
-              ) : (
-                <Menu size={16} strokeWidth={1.5} aria-hidden="true" />
-              )}
-            </button>
           </div>
         </div>
-
-        {menuOpen ? (
-          <nav id="round-mobile-nav" className={styles.mobileNav} aria-label="Round navigation">
-            {navItems.map((item) => {
-              const active = item.exact
-                ? pathname === item.href
-                : pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={[styles.mobileNavItem, active ? styles.mobileNavItemActive : '']
-                    .filter(Boolean)
-                    .join(' ')}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {item.label}
-                  {item.count !== undefined ? ` (${item.count})` : ''}
-                </Link>
-              );
-            })}
-          </nav>
-        ) : null}
       </header>
 
       {round?.is_demo && round.expires_at ? (
@@ -242,6 +204,30 @@ export function RoundShell({ roundId, children }: { roundId: string; children: R
           {nowMs !== null
             ? `This is a demo round with fictional data. It is deleted in ${formatCountdown(round.expires_at, nowMs)}.`
             : 'This is a demo round with fictional data. Demos last 24 hours.'}
+        </div>
+      ) : null}
+
+      {round ? (
+        <div className={styles.subHeader}>
+          {inView ? (
+            <nav className={styles.views} aria-label="Timetable views">
+              <Link href={base} className={styles.view}>
+                <ArrowLeft size={16} aria-hidden="true" />
+                Back to the timetable
+              </Link>
+              {views.map((view) => (
+                <Link
+                  key={view.href}
+                  href={view.href}
+                  aria-current={pathname === view.href ? 'page' : undefined}
+                  className={`${styles.view} ${pathname === view.href ? styles.viewActive : ''}`}
+                >
+                  {view.label}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
+          {round.live_timetable_id === null ? <RoundSteps roundId={roundId} /> : null}
         </div>
       ) : null}
 

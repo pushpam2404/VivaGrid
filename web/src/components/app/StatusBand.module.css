@@ -1,0 +1,106 @@
+/* Full-bleed colour that says the state of the round before any word is read. */
+.band {
+  --band: var(--ink);
+  --band-ink: var(--sheet);
+  --band-soft: #b9d3c3;
+  --btn-primary-bg: var(--marker);
+  --btn-primary-ink: var(--ink-deep);
+  --btn-primary-edge: var(--marker-front);
+  --btn-secondary-bg: transparent;
+  --btn-secondary-ink: var(--band-ink);
+  --btn-secondary-border: color-mix(in srgb, var(--band-ink) 55%, transparent);
+  --btn-hover: color-mix(in srgb, var(--band-ink) 14%, transparent);
+  --focus-ring: var(--band-ink);
+  position: relative;
+  z-index: 10;
+  margin-top: calc(var(--main-pad-top) * -1);
+  margin-bottom: 14px;
+  padding: 20px 0 12px;
+  color: var(--band-ink);
+}
+
+.band::before {
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background: var(--band);
+  content: '';
+  transition: background-color 240ms var(--ease-out);
+}
+
+.changes {
+  --band: var(--marker);
+  --band-ink: var(--ink-deep);
+  --band-soft: #4a2412;
+  --btn-primary-bg: var(--ink);
+  --btn-primary-ink: var(--sheet);
+  --btn-primary-edge: var(--ink-deep);
+}
+
+.broken {
+  --band: var(--correction);
+  --band-ink: #fff;
+  --band-soft: #fbdfe9;
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 40px;
+}
+
+.title,
+.detail {
+  min-height: 1.15em;
+  font-size: 2.125rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.detail {
+  color: var(--band-soft);
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: var(--band-ink);
+}
+
+@media (max-width: 1279px) {
+  .title,
+  .detail {
+    font-size: 1.75rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .band {
+    padding: 20px 0 14px;
+  }
+
+  .top {
+    flex-direction: column;
+  }
+
+  .title,
+  .detail {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+}
+
+.title:focus {
+  outline: none;
+}

@@ -31,9 +31,16 @@
   --surface-raised: #ffffff;
   --surface-muted: #eff5ee;
   --focus-ring: #b84e24;
-  --block-depth: 5px;
-  --shadow-block: 0 5px 0 var(--block-front), 0 8px 14px -8px rgb(6 38 26 / 42%);
-  --shadow-block-raised: 0 10px 0 var(--block-front), 0 16px 26px -10px rgb(6 38 26 / 40%);
+
+  /* A booking on the board: solid green, seen from the front-left. */
+  --viva-top: #17573d;
+  --viva-front: #06261a;
+  --viva-side: #0d3b2a;
+  --block-depth: 8px;
+  --block-h: 60px;
+  --block-gap: 16px;
+  --socket: #d6e4d6;
+
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -53,10 +60,12 @@
   --r-pop: 6px;
   --float: 0 10px 28px -8px color-mix(in srgb, var(--ink) 28%, transparent), 0 0 0 1px var(--rule-strong);
   --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   --header-h: 64px;
-  --app-header-h: 48px;
+  --app-header-h: 52px;
   --gutter: 24px;
+  --main-pad-top: 24px;
   --measure: none;
 }
 

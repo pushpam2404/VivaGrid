@@ -7,6 +7,8 @@ export interface TabItem {
   id: string;
   label: string;
   count?: number;
+  /** A short flag on the tab, such as "2 change". */
+  note?: string;
 }
 
 export interface TabsProps {
@@ -54,15 +56,25 @@ export function Tabs({ items, value, onChange, ariaLabel }: TabsProps) {
             type="button"
             role="tab"
             aria-selected={active}
-            aria-label={item.count === undefined ? item.label : `${item.label} (${item.count} bookings)`}
+            data-tab={item.id}
+            aria-label={
+              [
+                item.label,
+                item.count === undefined ? '' : `${item.count} bookings`,
+                item.note,
+              ]
+                .filter(Boolean)
+                .join(', ')
+            }
             tabIndex={active ? 0 : -1}
             className={[styles.tab, active ? styles.tabActive : ''].filter(Boolean).join(' ')}
             onClick={() => onChange(item.id)}
           >
             <span>{item.label}</span>
             {item.count !== undefined ? (
-              <span className={styles.tabCount}>({item.count})</span>
+              <span className={styles.tabCount}>{item.count}</span>
             ) : null}
+            {item.note ? <span className={styles.tabNote}>{item.note}</span> : null}
           </button>
         );
       })}

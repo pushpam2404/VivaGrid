@@ -10,6 +10,8 @@ export { ErrorNote } from './ErrorNote';
 export type { ErrorLike, ErrorNoteProps } from './ErrorNote';
 export { Field, FieldShell, TextareaField } from './Field';
 export type { FieldProps, TextareaFieldProps } from './Field';
+export { Popover } from './Popover';
+export type { PopoverProps } from './Popover';
 export { Select } from './Select';
 export type { SelectProps } from './Select';
 export { Tabs } from './Tabs';

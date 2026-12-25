@@ -36,37 +36,41 @@
   cursor: not-allowed;
 }
 
+/* A coloured surface such as StatusBand sets the --btn-* values for its own buttons. */
 .buttonPrimary {
-  background-color: var(--marker);
-  border-color: var(--marker-front);
-  color: var(--ink);
-  box-shadow: 0 3px 0 var(--marker-front);
+  background-color: var(--btn-primary-bg, var(--marker));
+  color: var(--btn-primary-ink, var(--ink-deep));
+  box-shadow: 0 4px 0 var(--btn-primary-edge, var(--marker-front));
 }
 
 .buttonPrimary:hover:not(:disabled) {
-  background-color: var(--marker-wash);
-  box-shadow: 0 4px 0 var(--marker-front);
+  box-shadow: 0 5px 0 var(--btn-primary-edge, var(--marker-front));
+}
+
+.buttonPrimary:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--btn-primary-edge, var(--marker-front));
+  transform: translateY(3px);
 }
 
 .buttonSecondary {
-  background-color: var(--surface-raised);
-  border-color: var(--rule-strong);
-  color: var(--ink);
+  background-color: var(--btn-secondary-bg, var(--surface-raised));
+  border-color: var(--btn-secondary-border, var(--rule-strong));
+  color: var(--btn-secondary-ink, var(--ink));
 }
 
 .buttonSecondary:hover:not(:disabled) {
-  background-color: var(--desk);
-  border-color: var(--ink);
+  background-color: var(--btn-hover, var(--desk));
+  border-color: var(--btn-secondary-ink, var(--ink));
 }
 
 .buttonQuiet {
   background-color: transparent;
   border-color: transparent;
-  color: var(--ink);
+  color: var(--btn-secondary-ink, var(--ink));
 }
 
 .buttonQuiet:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--ink) 6%, transparent);
+  background-color: var(--btn-hover, color-mix(in srgb, var(--ink) 6%, transparent));
 }
 
 .buttonDanger {
@@ -144,7 +148,7 @@
 
 .controlInvalid {
   border-color: var(--correction);
-  box-shadow: inset 3px 0 0 var(--correction);
+  box-shadow: inset 0 0 0 1px var(--correction);
 }
 
 .textarea {
@@ -187,27 +191,26 @@
 .tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
-  border-bottom: 1px solid var(--rule);
+  gap: 4px var(--tab-gap, 28px);
 }
 
 .tab {
-  position: relative;
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 2px;
+  align-items: baseline;
+  gap: 8px;
+  min-width: var(--tab-min, 0);
+  min-height: 44px;
+  padding: 8px 0 6px;
   border: 0;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  border-bottom: 4px solid transparent;
   background: transparent;
   color: var(--ink-soft);
-  font-family: var(--font-ui);
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 120ms var(--ease), border-color 120ms var(--ease);
+  transition: color 120ms var(--ease-out), border-color 120ms var(--ease-out);
 }
 
 .tab:hover {
@@ -216,13 +219,21 @@
 
 .tabActive {
   color: var(--ink);
-  font-weight: 500;
   border-bottom-color: var(--ink);
 }
 
 .tabCount {
-  font-family: var(--font-data);
-  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.tabNote {
+  padding: 1px 7px;
+  background: var(--marker);
+  color: var(--ink-deep);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
 }
 
 /* Chip */
@@ -338,17 +349,15 @@
   gap: 12px;
   padding: 12px 14px;
   border-radius: var(--r-sheet);
-  border-left: 4px solid var(--ink);
-  background-color: var(--sheet);
-  color: var(--ink);
-  box-shadow: var(--float);
+  background-color: var(--ink-deep);
+  color: var(--sheet);
+  box-shadow: 0 10px 28px -8px rgb(6 38 26 / 45%);
   font-size: 0.875rem;
 }
 
 .toastCorrection {
-  border-left-color: var(--correction);
-  background-color: var(--correction-wash);
-  color: var(--correction-text);
+  background-color: var(--correction);
+  color: #fff;
 }
 
 .toastMessage {
@@ -378,7 +387,6 @@
   padding: 12px 14px;
   border: 1px solid var(--correction);
   border-radius: var(--r-sheet);
-  border-left-width: 4px;
   background-color: var(--correction-wash);
   color: var(--correction-text);
   font-size: 0.875rem;
@@ -429,9 +437,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 14px;
-  padding: 40px clamp(20px, 4vw, 56px);
-  border-left: 5px solid var(--marker);
-  background-color: var(--sheet);
+  padding: 40px 0;
 }
 
 .emptyTitle {
@@ -460,18 +466,15 @@
   flex-direction: column;
   justify-content: center;
   gap: 8px;
-  padding: 24px;
-  border: 1px solid var(--rule-strong);
-  border-top: 4px solid var(--ink);
-  background-color: var(--sheet);
+  padding: 24px 0;
   color: var(--ink);
 }
 
 .waiting::before {
   width: 54px;
-  height: 8px;
+  height: 12px;
   background: var(--marker);
-  box-shadow: 6px 4px 0 var(--marker-front);
+  box-shadow: 0 5px 0 var(--marker-front);
   content: '';
   animation: waiting-block 850ms var(--ease) infinite alternate;
 }

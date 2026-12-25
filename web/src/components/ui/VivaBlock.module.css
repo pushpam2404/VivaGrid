@@ -1,71 +1,184 @@
+/* A solid block seen from the front-left: a top face plus a front and a right
+   wall, mitred at the corner. Lifting slides it up along the same axis the walls
+   run on, so the shadow left on the board shows how high it is. */
 .block {
-  position: relative;
-  isolation: isolate;
-  transform: translateY(calc(var(--lift, 0px) * -1));
-  transition:
-    transform 170ms cubic-bezier(0.2, 0, 0, 1),
-    box-shadow 170ms cubic-bezier(0.2, 0, 0, 1),
-    border-color 130ms ease,
-    background-color 130ms ease;
-  box-shadow:
-    inset -4px 0 0 var(--block-right),
-    inset 0 -3px 0 color-mix(in srgb, var(--ink-deep) 9%, transparent),
-    0 5px 0 var(--block-front),
-    0 8px 14px -8px rgb(6 38 26 / 42%);
-}
-
-.block:hover:not(:disabled),
-.block:focus-visible {
-  --lift: 3px;
-  box-shadow:
-    inset -4px 0 0 var(--block-right),
-    inset 0 -3px 0 color-mix(in srgb, var(--ink-deep) 9%, transparent),
-    0 10px 0 var(--block-front),
-    0 16px 26px -10px rgb(6 38 26 / 40%);
-}
-
-.block:active:not(:disabled) {
+  --depth: var(--block-depth);
   --lift: 0px;
-  box-shadow: 0 2px 0 var(--block-front), 0 3px 8px -6px rgb(6 38 26 / 42%);
-  transition-duration: 70ms;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--block-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--face-ink);
+  text-align: left;
+}
+
+.body,
+.shadow {
+  position: absolute;
+  inset: 0;
+}
+
+.body {
+  transform: translate(calc(var(--lift) * -1), calc(var(--lift) * -1));
+  transition: transform 160ms var(--ease-out);
+}
+
+.body::before,
+.body::after {
+  position: absolute;
+  content: '';
+}
+
+.body::before {
+  top: 0;
+  left: 100%;
+  width: var(--depth);
+  height: 100%;
+  background: var(--face-side);
+  transform: skewY(45deg);
+  transform-origin: 0 0;
+}
+
+.body::after {
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: var(--depth);
+  background: var(--face-front);
+  transform: skewX(45deg);
+  transform-origin: 0 0;
+}
+
+.shadow {
+  background: rgb(6 38 26 / 34%);
+  filter: blur(5px);
+  transform: translate(var(--depth), calc(var(--depth) + 2px));
+}
+
+.face {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding: 0 14px;
+  overflow: hidden;
+  background: var(--face-top);
+  transition: background-color 160ms var(--ease-out);
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nameRow svg {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.name,
+.detail,
+.note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.detail,
+.note {
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+.detail {
+  opacity: 0.88;
+}
+
+.note {
+  font-weight: 600;
+}
+
+.pressable {
+  cursor: pointer;
+}
+
+.pressable:active {
+  --lift: -4px;
+}
+
+.pressable:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .pressable:hover:not(:active, .fixed) {
+    --lift: 3px;
+  }
 }
 
 .still {
-  background-color: var(--block-top);
-  color: var(--block-ink-front);
+  --face-top: var(--viva-top);
+  --face-front: var(--viva-front);
+  --face-side: var(--viva-side);
+  --face-ink: var(--sheet);
 }
 
 .moved {
-  background-color: var(--marker-wash);
-  color: var(--ink-deep);
-  box-shadow:
-    inset -4px 0 0 var(--marker),
-    inset 0 -3px 0 color-mix(in srgb, var(--marker-front) 10%, transparent),
-    0 5px 0 var(--marker-front),
-    0 8px 14px -8px rgb(6 38 26 / 42%);
+  --face-top: var(--marker);
+  --face-front: var(--marker-front);
+  --face-side: var(--marker-right);
+  --face-ink: var(--ink-deep);
 }
 
 .conflict {
-  background-color: var(--correction-wash);
-  color: var(--correction-text);
-  box-shadow:
-    inset -4px 0 0 var(--correction),
-    inset 0 -3px 0 color-mix(in srgb, var(--correction-front) 10%, transparent),
-    0 5px 0 var(--correction-front),
-    0 8px 14px -8px rgb(6 38 26 / 42%);
+  --face-top: var(--correction);
+  --face-front: var(--correction-front);
+  --face-side: var(--correction-side);
+  --face-ink: #fff;
 }
 
-.pinned {
-  outline: 1px solid var(--ink);
-  outline-offset: 2px;
+.waiting {
+  --face-top: var(--sheet);
+  --face-front: var(--block-front);
+  --face-side: var(--block-right);
+  --face-ink: var(--ink);
 }
 
-.frozen {
-  filter: saturate(0.7);
+.quiet {
+  --face-top: var(--desk-deep);
+  --face-front: var(--block-left);
+  --face-side: var(--block-back);
+  --face-ink: var(--ink-soft);
+}
+
+.fixed {
+  --depth: 3px;
+}
+
+.selected {
+  outline: 3px solid var(--marker-front);
+  outline-offset: 4px;
+}
+
+/* The real block waits, invisible but still focusable, while its copy travels. */
+.block[data-travelling] > * {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .block {
+  .body {
     transform: none;
   }
 }
