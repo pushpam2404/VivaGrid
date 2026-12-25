@@ -5,7 +5,6 @@ import useSWR from 'swr';
 import { PageTitle } from '@/components/app/PageTitle';
 import { Button, ButtonLink, Empty, ErrorNote, Select, Waiting } from '@/components/ui';
 import { timetableOptionLabel, toError } from '@/features/history/shared';
-import { ChangesTable } from '@/features/timetable/ChangesTable';
 import { api } from '@/lib/api/client';
 import {
   apiKeys,
@@ -20,6 +19,7 @@ import type { Compare, Metrics } from '@/lib/api/types';
 import { formatIstDay } from '@/lib/time';
 import { ChangePairs } from './ChangePairs';
 import { CompareBoard } from './CompareBoard';
+import { DifferenceTable } from './DifferenceTable';
 import styles from './compare.module.css';
 
 const MEASURES: ReadonlyArray<[keyof Metrics, string]> = [
@@ -85,13 +85,18 @@ export function ComparePage({ roundId }: { roundId: string }) {
   }
 
   if (timetables.length < 2) {
+    const none = timetables.length === 0;
     return (
       <>
         <PageTitle title="There is nothing to compare yet." />
         <div className={styles.content}>
           <Empty
-            title="Two timetables are needed"
-            description="Say someone can't make it, or make a new timetable. Then you can compare it with this one."
+            title={none ? 'Make a timetable first' : 'There is only one timetable'}
+            description={
+              none
+                ? 'Once there are two, the differences between them show up here.'
+                : "Say someone can't make it, or make a new timetable. Then you can compare it with this one."
+            }
             actions={<ButtonLink href={`/rounds/${roundId}`}>Go to the timetable</ButtonLink>}
           />
         </div>
@@ -161,7 +166,7 @@ export function ComparePage({ roundId }: { roundId: string }) {
               <>
                 <div className={styles.wide}>
                   <CompareBoard key={`${a}-${b}`} moves={compare.changes} bookings={after.bookings} {...lookups} />
-                  <ChangesTable moves={compare.changes} {...lookups} />
+                  <DifferenceTable a={a} b={b} moves={compare.changes} {...lookups} />
                 </div>
                 <div className={styles.narrow}>
                   <ChangePairs moves={compare.changes} {...lookups} />

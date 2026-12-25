@@ -22,6 +22,11 @@
   display: none;
 }
 
+/* A sideways-scrolling board would otherwise push its sticky room names over the first row. */
+.wide [data-wide] th[scope='col'] {
+  position: static;
+}
+
 .pairs {
   display: flex;
   flex-direction: column;
@@ -58,19 +63,22 @@
   font-weight: 600;
 }
 
-.measures h2 {
+.measures h2,
+.differences h2 {
   margin-bottom: 8px;
   font-size: 1.5rem;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
 
+.differences table,
 .measures table {
   width: 100%;
-  max-width: 720px;
   border-collapse: collapse;
 }
 
+.differences th,
+.differences td,
 .measures th,
 .measures td {
   padding: 10px 12px 10px 0;
@@ -80,10 +88,26 @@
   vertical-align: top;
 }
 
+.differences thead th,
 .measures thead th {
   color: var(--ink-soft);
   font-size: 0.8125rem;
   font-weight: 600;
+}
+
+.measures table {
+  max-width: 720px;
+}
+
+.differences td span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.differences tbody th {
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .measures .changed {

@@ -51,6 +51,12 @@ export function ShareTable({ rows, days }: { rows: ReadonlyArray<ShareRow>; days
           </th>
           <th scope="col" className={styles.picture} aria-sort={ariaSort('total')}>
             {heading('total', 'Vivas')}
+            <div className={styles.bar}>
+              <div className={styles.axis}>
+                <span style={{ left: `${(even / most) * 100}%`, translate: `-${(even / most) * 100}%` }}>even share, {Number(even.toFixed(1))}</span>
+              </div>
+              <span className={styles.total} />
+            </div>
           </th>
           {days.map((day) => (
             <th key={day.key} scope="col" className={styles.day}>

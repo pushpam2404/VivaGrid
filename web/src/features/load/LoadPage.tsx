@@ -31,7 +31,7 @@ export function LoadPage({ roundId }: { roundId: string }) {
   const loadError: unknown =
     roundQuery.error ?? examinersQuery.error ?? timetablesQuery.error ?? timetableQuery.error;
 
-  if (!round || !examiners || !timetablesQuery.data || (chosen && !timetable)) {
+  if (!round || !examiners || !timetablesQuery.data) {
     return (
       <>
         <PageTitle title="Each examiner's share" />
@@ -43,21 +43,21 @@ export function LoadPage({ roundId }: { roundId: string }) {
   }
 
   const active = examiners.filter((examiner) => examiner.active);
-  if (!timetable || active.length === 0) {
+  if (!chosen || active.length === 0) {
     return (
       <>
         <PageTitle title="No share to show yet." />
         <div className={styles.content}>
           <Empty
-            title={timetable ? 'No active examiners' : 'Make a timetable first'}
+            title={chosen ? 'No active examiners' : 'Make a timetable first'}
             description={
-              timetable
+              chosen
                 ? 'Add examiners on the People page to see their vivas.'
                 : 'Each examiner’s vivas show up here once there is a timetable.'
             }
             actions={
-              <ButtonLink href={timetable ? `/rounds/${roundId}/people` : `/rounds/${roundId}`}>
-                {timetable ? 'Go to People' : 'Go to the timetable'}
+              <ButtonLink href={chosen ? `/rounds/${roundId}/people` : `/rounds/${roundId}`}>
+                {chosen ? 'Go to People' : 'Go to the timetable'}
               </ButtonLink>
             }
           />
@@ -73,7 +73,7 @@ export function LoadPage({ roundId }: { roundId: string }) {
 
   const rows: Array<ShareRow> = active.map((examiner) => {
     const perDay = new Map<string, number>();
-    for (const booking of timetable.bookings) {
+    for (const booking of timetable?.bookings ?? []) {
       const day = slotDays.get(booking.slot_id);
       if (day && booking.examiner_ids.includes(examiner.id)) {
         perDay.set(day, (perDay.get(day) ?? 0) + 1);
@@ -87,8 +87,9 @@ export function LoadPage({ roundId }: { roundId: string }) {
     };
   });
 
-  const { title, detail, over } = headline(rows, days);
-  const { metrics } = timetable;
+  const { title, detail, over } = timetable
+    ? headline(rows, days)
+    : { title: "Each examiner's share", detail: '', over: false };
 
   return (
     <>
@@ -102,7 +103,7 @@ export function LoadPage({ roundId }: { roundId: string }) {
         <div className={styles.toolbar}>
           <Select
             label="Timetable"
-            value={String(timetable.number)}
+            value={String(chosen.number)}
             onChange={(event) => setChosenNumber(Number(event.target.value))}
           >
             {timetables.map((item) => (
@@ -111,18 +112,25 @@ export function LoadPage({ roundId }: { roundId: string }) {
               </option>
             ))}
           </Select>
-          <p>One block is one viva. The line marks an even share.</p>
         </div>
 
-        <ShareTable rows={rows} days={days} />
-
-        <p className={styles.soft}>
-          {metrics.scheduled} {metrics.scheduled === 1 ? 'viva needs' : 'vivas need'} {metrics.scheduled * 2} examiner
-          seats, shared by {active.length} active {active.length === 1 ? 'examiner' : 'examiners'} over{' '}
-          {metrics.examiner_days} examiner {metrics.examiner_days === 1 ? 'day' : 'days'}.{' '}
-          {metrics.load_spread > 0 ? `The busiest has ${metrics.load_spread} more than the least busy. ` : ''}The daily limit is {round.daily_limit} unless a row says
-          otherwise.
-        </p>
+        {timetableQuery.error ? <ErrorNote error={toError(timetableQuery.error)} /> : null}
+        {!timetable && !timetableQuery.error ? <Waiting label="Loading examiners' vivas." /> : null}
+        {timetable ? (
+          <>
+            <ShareTable rows={rows} days={days} />
+            <p className={styles.soft}>
+              Each block is one viva. {timetable.metrics.scheduled}{' '}
+              {timetable.metrics.scheduled === 1 ? 'viva needs' : 'vivas need'} {timetable.metrics.scheduled * 2}{' '}
+              examiner seats, shared by {active.length} active {active.length === 1 ? 'examiner' : 'examiners'} over{' '}
+              {timetable.metrics.examiner_days} examiner {timetable.metrics.examiner_days === 1 ? 'day' : 'days'}.{' '}
+              {timetable.metrics.load_spread > 0
+                ? `The busiest has ${timetable.metrics.load_spread} more than the least busy. `
+                : ''}
+              The daily limit is {round.daily_limit} unless a row says otherwise.
+            </p>
+          </>
+        ) : null}
       </div>
     </>
   );

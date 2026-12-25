@@ -7,7 +7,9 @@ import { Button, ButtonLink, ErrorNote, Waiting } from '@/components/ui';
 import { toError } from '@/features/history/shared';
 import { useEmails, useMe, useRequests, useRound } from '@/lib/api/hooks';
 import type { EmailStatus } from '@/lib/api/types';
+import { Letter } from './Letter';
 import { MessagePreview } from './MessagePreview';
+import { invitationLine } from './messageText';
 import { Requests } from './Requests';
 import { useSendEmails } from './useSendEmails';
 import styles from './notices.module.css';
@@ -23,12 +25,13 @@ function previewWords({ waiting, sent, failed }: EmailStatus, blocked: boolean) 
         : 'These are the messages from the latest publish. None has been sent yet. Unsent invitations and older messages go out with them.',
     };
   }
-  if (waiting === 0 && failed.length === 0) {
-    return { heading: 'What the latest publish wrote', note: 'Nothing is left to send.' };
+  if (waiting === 0) {
+    const note = failed.length === 0 ? 'Nothing is left to send.' : 'The ones that failed are listed above.';
+    return { heading: 'What the latest publish wrote', note };
   }
   return {
     heading: 'What the latest publish wrote',
-    note: `${plural(sent)} sent so far. The app counts them but doesn’t record which of these are still waiting.`,
+    note: `${plural(sent)} sent so far. The app counts them but doesn’t show which of these are still waiting.`,
   };
 }
 
@@ -68,7 +71,7 @@ export function NoticesPage({ roundId }: { roundId: string }) {
   let title = 'No messages yet.';
   let detail = 'Publishing a timetable writes one for each person.';
   let action = round.live_timetable_id === null ? <ButtonLink href={`/rounds/${roundId}`}>Go to the timetable</ButtonLink> : null;
-  const shareLinks = <ButtonLink href={`/rounds/${roundId}/people`}>Share private links</ButtonLink>;
+  const shareLinks = <ButtonLink href={`/rounds/${roundId}/people`}>Go to People for private links</ButtonLink>;
 
   if (mail.sending && progress) {
     title = `Sending. ${progress.sent} sent, ${progress.left} to go.`;
@@ -94,13 +97,19 @@ export function NoticesPage({ roundId }: { roundId: string }) {
         Retry {plural(failed)}
       </Button>
     );
+  } else if (notSetUp) {
+    title = 'Email isn’t set up on this server.';
+    detail = 'People can still use their private pages.';
+    action = shareLinks;
+  } else if (sent === 0 && round.live_timetable_id !== null && emails.no_email.length > 0) {
+    title = 'There is no email to send.';
+    detail = `${emails.no_email.length} ${emails.no_email.length === 1 ? 'person has' : 'people have'} no email address.`;
+    action = shareLinks;
   } else if (sent > 0) {
     title = 'Every written email has been sent.';
     detail = `${plural(sent)} in all.`;
     action = null;
   }
-
-  const preview = round.live_timetable_id === null ? { heading: '', note: '' } : previewWords(emails, blocked);
 
   return (
     <>
@@ -150,7 +159,9 @@ export function NoticesPage({ roundId }: { roundId: string }) {
           </section>
         ) : null}
 
-        <MessagePreview round={round} heading={preview.heading} note={preview.note} />
+        {round.live_timetable_id === null ? null : (
+          <MessagePreview round={round} {...previewWords(emails, blocked)} />
+        )}
 
         <Requests roundId={roundId} requests={requests} refresh={() => requestsQuery.mutate()} />
 
@@ -166,19 +177,30 @@ export function NoticesPage({ roundId }: { roundId: string }) {
           </section>
         ) : null}
 
-        {!blocked ? (
-          <section className={styles.section} aria-labelledby="invite-heading">
-            <h2 id="invite-heading">Invitations</h2>
-            <p className={styles.soft}>
-              Write one for everyone who has an email address and hasn&apos;t had one. It asks them to mark when they&apos;re free. Nothing is sent until you press Send.
-            </p>
+        <section className={styles.section} aria-labelledby="invite-heading">
+          <h2 id="invite-heading">Invitations</h2>
+          <p className={styles.soft}>
+            An invitation asks someone to mark when they&apos;re free.
+            {blocked
+              ? ''
+              : ' Write one for everyone with an email address who hasn’t had one. Nothing is sent until you press Send.'}
+          </p>
+          <details className={styles.answered}>
+            <summary>Read the invitation</summary>
+            <Letter
+              subject={`Your private page for ${round.name}`}
+              name="(their name)"
+              lines={[invitationLine(round.name)]}
+            />
+          </details>
+          {blocked ? null : (
             <div>
               <Button busy={mail.inviting} disabled={mail.inviting || mail.sending} onClick={() => void mail.invite()}>
                 Write invitations
               </Button>
             </div>
-          </section>
-        ) : null}
+          )}
+        </section>
       </div>
     </>
   );

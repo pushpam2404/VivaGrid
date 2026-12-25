@@ -14,27 +14,11 @@ import {
   useTimetables,
 } from '@/lib/api/hooks';
 import type { Compare, Move, RoundDetail } from '@/lib/api/types';
-import { invitationLine, publishedMessages } from './messageText';
+import { Letter } from './Letter';
+import { publishedMessages } from './messageText';
 import styles from './notices.module.css';
 
 const FIRST_SHOWN = 8;
-
-function Letter({ subject, name, lines }: { subject: string; name: string; lines: ReadonlyArray<string> }) {
-  return (
-    <div className={styles.letter}>
-      <p className={styles.subject}>{subject}</p>
-      <p>Hi {name},</p>
-      {lines.map((line) => (
-        <p key={line}>{line}</p>
-      ))}
-      <p className={styles.letterFoot}>
-        Your private page: (their own link)
-        <br />
-        This link is only for you, so please don&apos;t forward it.
-      </p>
-    </div>
-  );
-}
 
 /** The messages the latest publish wrote, worded as the email will read. */
 export function MessagePreview({ round, heading, note }: { round: RoundDetail; heading: string; note: string }) {
@@ -84,14 +68,6 @@ export function MessagePreview({ round, heading, note }: { round: RoundDetail; h
   }
 
   const ready = studentsQuery.data && examinersQuery.data && roomsQuery.data;
-  if (timetablesQuery.data && !live) {
-    return (
-      <section className={styles.section}>
-        <h2>What an invitation says</h2>
-        <Letter subject={`Your private page for ${round.name}`} name="(their name)" lines={[invitationLine(round.name)]} />
-      </section>
-    );
-  }
   if (!ready || !moves) {
     return <Waiting label="Writing out the messages." />;
   }

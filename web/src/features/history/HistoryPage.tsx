@@ -157,7 +157,7 @@ export function HistoryPage({ roundId }: { roundId: string }) {
         }
       >
         <p className={styles.dialogCopy}>
-          This makes a new draft from Timetable {restoreTarget?.number}. The live timetable doesn’t change, and vivas that have already started stay where they are.
+          This makes a new draft from Timetable {restoreTarget?.number}. The published timetable doesn’t change, and vivas that have already started stay where they are.
         </p>
       </Dialog>
     </>

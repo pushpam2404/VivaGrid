@@ -105,6 +105,20 @@
   font-size: 1.25rem;
 }
 
+/* Same width as the bars below, so the words sit on the line they name. */
+.axis {
+  position: relative;
+  flex: 1;
+  height: 18px;
+}
+
+.axis span {
+  position: absolute;
+  bottom: 0;
+  color: var(--marker-front);
+  white-space: nowrap;
+}
+
 .day,
 .dayOver {
   white-space: nowrap;
@@ -160,6 +174,24 @@
     content: attr(data-day) ': ';
     color: var(--ink-soft);
     font-size: 0.8125rem;
+  }
+
+  .axis {
+    height: auto;
+  }
+
+  .axis span {
+    position: static;
+    margin-left: 6px;
+    translate: none !important;
+  }
+
+  .table thead .bar {
+    display: inline-flex;
+  }
+
+  .table thead .total {
+    display: none;
   }
 
   .table thead .day::before {
