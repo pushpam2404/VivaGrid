@@ -451,6 +451,11 @@ def get_email_status(round: access.CurrentRound, db: Db) -> EmailStatusOut:
     return EmailStatusOut.model_validate(mailer.email_status(db, round))
 
 
+@router.get("/rounds/{round_id}/messages")
+def get_messages(round: access.CurrentRound, db: Db) -> mailer.MessagesOut:
+    return mailer.preview_messages(db, round)
+
+
 def _build_calendar(db: Session, round: Round, person: access.Person | None = None) -> bytes:
     cal = Calendar()
     cal.add("prodid", "-//VivaGrid//VivaGrid//EN")

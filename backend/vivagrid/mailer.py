@@ -67,6 +67,31 @@ def _smtp_error_details(
     return code, clean
 
 
+def subject_for(kind: str, round_name: str) -> str:
+    raw = (
+        f"Your private page for {round_name}"
+        if kind == "invitation"
+        else f"Your viva time: {round_name}"
+    )
+    return " ".join(raw.split())
+
+
+def letter(name: str, body: str, page: str) -> str:
+    return (
+        f"Hi {name},\n\n"
+        f"{body}\n\n"
+        f"Your private page: {page}\n"
+        "This link is only for you, so please don't forward it."
+    )
+
+
+def invitation_body(round_name: str) -> str:
+    return (
+        f"You're part of {round_name}. "
+        "Use your private page to mark when you're free and to see your viva times."
+    )
+
+
 def _build_message(
     sender: str,
     recipient_email: str,
@@ -75,24 +100,15 @@ def _build_message(
     notice: Notice,
     person: access.Person,
 ) -> EmailMessage:
-    if notice.kind == "invitation":
-        raw_subject = f"Your private page for {round.name}"
-    else:
-        raw_subject = f"Your viva time: {round.name}"
-    subject = " ".join(raw_subject.split())
-
-    body = (
-        f"Hi {recipient_name},\n\n"
-        f"{notice.body}\n\n"
-        f"Your private page: {access.page_url(person)}\n"
-        "This link is only for you, so please don't forward it."
-    )
-
     msg = EmailMessage()
     msg["From"] = sender
     msg["To"] = recipient_email
-    msg["Subject"] = subject
-    msg.set_content(body, subtype="plain", charset="utf-8")
+    msg["Subject"] = subject_for(notice.kind, round.name)
+    msg.set_content(
+        letter(recipient_name, notice.body, access.page_url(person)),
+        subtype="plain",
+        charset="utf-8",
+    )
     return msg
 
 
@@ -207,10 +223,7 @@ def create_invitations(db: Session, round: Round) -> int:
     """Create invitation notices for active people with an email who don't have one yet."""
     require_email_ready(round)
     db.refresh(round, with_for_update=True)  # a double click waits here, then finds the first batch
-    body = (
-        f"You're part of {round.name}. "
-        "Use your private page to mark when you're free and to see your viva times."
-    )
+    body = invitation_body(round.name)
     created = 0
 
     students = db.scalars(
@@ -319,3 +332,64 @@ def email_status(db: Session, round: Round) -> dict[str, object]:
     )
     no_email = sorted([*no_email_students, *no_email_examiners])
     return {"waiting": waiting, "sent": sent, "failed": failed, "no_email": no_email}
+
+
+class MessageOut(BaseModel):
+    """An email as its reader will see it, with the private link left out."""
+
+    name: str
+    subject: str
+    text: str
+
+
+class PublishedMessageOut(MessageOut):
+    notice_id: int
+    kind: access.Kind
+    has_email: bool
+    body: str
+
+
+class MessagesOut(BaseModel):
+    published: list[PublishedMessageOut]
+    invitation: MessageOut
+
+
+HIDDEN_LINK = "(their own link)"
+
+
+def preview_messages(db: Session, round: Round) -> MessagesOut:
+    """The messages the latest publish wrote, students first, and the invitation."""
+    rows = db.execute(
+        select(
+            Notice.id,
+            Notice.body,
+            Notice.student_id,
+            func.coalesce(Student.name, Examiner.name).label("name"),
+            func.coalesce(Student.email, Examiner.email).label("email"),
+        )
+        .outerjoin(Student, Notice.student_id == Student.id)
+        .outerjoin(Examiner, Notice.examiner_id == Examiner.id)
+        .where(Notice.round_id == round.id, Notice.timetable_id == round.live_timetable_id)
+        .order_by(Notice.student_id.is_(None), "name", Notice.id)
+    )
+    subject = subject_for("published", round.name)
+    someone = "(their name)"
+    return MessagesOut(
+        published=[
+            PublishedMessageOut(
+                notice_id=row.id,
+                kind="examiner" if row.student_id is None else "student",
+                name=row.name,
+                has_email=bool(row.email),
+                subject=subject,
+                body=row.body,
+                text=letter(row.name, row.body, HIDDEN_LINK),
+            )
+            for row in rows
+        ],
+        invitation=MessageOut(
+            name=someone,
+            subject=subject_for("invitation", round.name),
+            text=letter(someone, invitation_body(round.name), HIDDEN_LINK),
+        ),
+    )

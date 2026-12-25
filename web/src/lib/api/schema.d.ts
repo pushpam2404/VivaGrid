@@ -626,6 +626,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rounds/{round_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Messages */
+        get: operations["get_messages_api_rounds__round_id__messages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/calendar/{token}.ics": {
         parameters: {
             query?: never;
@@ -927,6 +944,24 @@ export interface components {
             /** Email Ready */
             email_ready: boolean;
         };
+        /**
+         * MessageOut
+         * @description An email as its reader will see it, with the private link left out.
+         */
+        MessageOut: {
+            /** Name */
+            name: string;
+            /** Subject */
+            subject: string;
+            /** Text */
+            text: string;
+        };
+        /** MessagesOut */
+        MessagesOut: {
+            /** Published */
+            published: components["schemas"]["PublishedMessageOut"][];
+            invitation: components["schemas"]["MessageOut"];
+        };
         /** MetricsOut */
         MetricsOut: {
             /** Scheduled */
@@ -1078,6 +1113,26 @@ export interface components {
                 number,
                 number
             ];
+        };
+        /** PublishedMessageOut */
+        PublishedMessageOut: {
+            /** Name */
+            name: string;
+            /** Subject */
+            subject: string;
+            /** Text */
+            text: string;
+            /** Notice Id */
+            notice_id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "student" | "examiner";
+            /** Has Email */
+            has_email: boolean;
+            /** Body */
+            body: string;
         };
         /** RepairIn */
         RepairIn: {
@@ -3030,6 +3085,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmailStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_messages_api_rounds__round_id__messages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                round_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessagesOut"];
                 };
             };
             /** @description Validation Error */

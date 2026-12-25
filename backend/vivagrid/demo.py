@@ -11,9 +11,9 @@ from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel
 from sqlalchemy import delete, insert, select, text
 
-from vivagrid import access, rounds, tables
+from vivagrid import access, notices, rounds, tables
 from vivagrid.database import Db
-from vivagrid.scheduling import Booking, check, ist_day, measure
+from vivagrid.scheduling import Booking, check, compare, ist_day, measure
 from vivagrid.scheduling.reasons import explain
 from vivagrid.timetable_data import load_problem, metrics_json, write_bookings, write_unscheduled
 
@@ -194,6 +194,7 @@ def _create_demo_round(db: Db, now: datetime) -> tables.Round:
     booked = {booking.student_id for booking in bookings}
     unscheduled = explain(problem, bookings, [s.id for s in problem.students if s.id not in booked])
     write_unscheduled(db, round_row.id, timetable.id, unscheduled)
+    notices.write_published_notices(db, round_row.id, timetable.id, compare([], bookings))
 
     round_row.timetable_count = 1
     round_row.live_timetable_id = timetable.id
