@@ -19,7 +19,7 @@
   padding: 8px;
   border-radius: var(--r-pop);
   background: var(--sheet);
-  box-shadow: 0 14px 32px -8px rgb(6 38 26 / 50%);
+  box-shadow: 0 14px 32px -8px rgb(14 20 64 / 50%);
   color: var(--ink);
   transform-origin: top right;
   animation: open-panel 140ms var(--ease-out);

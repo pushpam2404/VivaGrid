@@ -31,7 +31,7 @@
   position: absolute;
   inset: 100% 0 auto;
   height: 20px;
-  background: var(--marker-front);
+  background: var(--viva-front);
   content: '';
 }
 
@@ -39,19 +39,19 @@
   background: var(--block-left);
 }
 
-/* One change, seen by the person it happens to. Coral means change here too. */
+/* One change, seen by the person it happens to. Highlighter means change here too. */
 /* Above the board it slides over and the sheet it stands on. */
 .student {
   z-index: 2;
   min-height: min(100svh - var(--header-h), 62.5vw);
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  background: var(--marker);
-  color: var(--ink-deep);
+  background: var(--viva-top);
+  color: var(--sheet);
 }
 
 .student .lead {
-  color: #4a2412;
+  color: var(--on-ink-soft);
 }
 
 .page {
@@ -60,6 +60,7 @@
   margin: 0 var(--depth) var(--depth) 0;
   padding: 36px 40px 40px;
   background: var(--sheet);
+  color: var(--ink);
   transform-origin: 0 0;
   pointer-events: none;
 }
@@ -75,7 +76,7 @@
   left: 100%;
   width: var(--depth);
   height: 100%;
-  background: var(--marker-right);
+  background: var(--block-right);
   transform: skewY(45deg);
   transform-origin: 0 0;
 }
@@ -85,7 +86,7 @@
   left: 0;
   width: 100%;
   height: var(--depth);
-  background: var(--marker-front);
+  background: var(--block-left);
   transform: skewX(45deg);
   transform-origin: 0 0;
 }
@@ -137,7 +138,7 @@
 }
 
 .pageNow {
-  background: var(--marker-wash);
+  background: var(--marker);
 }
 
 .pageNow dt,

@@ -202,7 +202,7 @@
 
 .row .fix {
   background: var(--marker-wash);
-  border-color: var(--marker-front);
+  border-color: var(--marker-line);
 }
 
 .srOnly {

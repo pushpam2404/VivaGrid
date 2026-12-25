@@ -357,9 +357,9 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
           ) : (
             <span>
               {isReview
-                ? 'Coral blocks changed. Green blocks stayed exactly where they were. All times IST.'
+                ? 'Yellow blocks changed. Blue blocks stayed exactly where they were. All times IST.'
                 : timetable.moves.some((move) => move.before)
-                  ? 'Coral blocks changed in this version. Select a booking for its details. All times IST.'
+                  ? 'Yellow blocks changed in this version. Select a booking for its details. All times IST.'
                   : 'Select a booking for its details. All times IST.'}
             </span>
           )}

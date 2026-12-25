@@ -2,10 +2,10 @@
 .band {
   --band: var(--ink);
   --band-ink: var(--sheet);
-  --band-soft: #b9d3c3;
+  --band-soft: var(--on-ink-soft);
   --btn-primary-bg: var(--marker);
   --btn-primary-ink: var(--ink-deep);
-  --btn-primary-edge: var(--marker-front);
+  --btn-primary-edge: #6c78d0;
   --btn-secondary-bg: transparent;
   --btn-secondary-ink: var(--band-ink);
   --btn-secondary-border: color-mix(in srgb, var(--band-ink) 55%, transparent);
@@ -31,7 +31,7 @@
 .changes {
   --band: var(--marker);
   --band-ink: var(--ink-deep);
-  --band-soft: #4a2412;
+  --band-soft: var(--ink);
   --btn-primary-bg: var(--ink);
   --btn-primary-ink: var(--sheet);
   --btn-primary-edge: var(--ink-deep);
@@ -40,7 +40,7 @@
 .broken {
   --band: var(--correction);
   --band-ink: #fff;
-  --band-soft: #fbdfe9;
+  --band-soft: var(--correction-wash);
 }
 
 .top {
@@ -88,27 +88,27 @@
 
 .pictureCells {
   --field-socket: color-mix(in srgb, var(--band-ink) 11%, transparent);
-  --field-top: #b9d3c3;
-  --field-side: #7fa38f;
-  --field-front: #5d8a73;
+  --field-top: var(--on-ink-soft);
+  --field-side: var(--block-right);
+  --field-front: var(--block-front);
 }
 
 .changes .pictureCells {
-  --field-top: #ffd2bb;
-  --field-side: var(--marker-right);
-  --field-front: var(--marker-front);
+  --field-top: var(--block-front);
+  --field-side: var(--viva-top);
+  --field-front: var(--viva-front);
   --field-mark: var(--ink);
   --field-mark-side: var(--ink-deep);
   --field-mark-front: var(--ink-deep);
 }
 
 .broken .pictureCells {
-  --field-top: #f0a9c1;
+  --field-top: #f4aaac;
   --field-side: var(--correction-side);
   --field-front: var(--correction-front);
   --field-mark: #fff;
-  --field-mark-side: #e3bccb;
-  --field-mark-front: #c98aa2;
+  --field-mark-side: #ebc4c5;
+  --field-mark-front: #d29092;
 }
 
 .title,

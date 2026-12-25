@@ -37,19 +37,19 @@
   padding: 8px 14px;
   overflow-wrap: anywhere;
   background: var(--marker-wash);
-  box-shadow: inset 0 0 0 2px var(--marker-front);
+  box-shadow: inset 0 0 0 2px var(--marker-line);
   color: var(--ink-deep);
   font-size: 0.9375rem;
 }
 
-/* The same coral trace as the board, run from the old place down to the new one. */
+/* The same ink trace as the board, run from the old place down to the new one. */
 .was::after {
   position: absolute;
   top: 100%;
   left: 22px;
   width: 3px;
   height: 14px;
-  background: var(--marker-front);
+  background: var(--marker-line);
   content: '';
 }
 
@@ -108,7 +108,7 @@
 .measures .changed {
   font-weight: 700;
   text-decoration: underline;
-  text-decoration-color: var(--marker-front);
+  text-decoration-color: var(--marker-line);
   text-decoration-thickness: 3px;
   text-underline-offset: 4px;
 }

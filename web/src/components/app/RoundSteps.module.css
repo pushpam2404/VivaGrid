@@ -10,8 +10,8 @@
 }
 
 .step {
-  border-top: 6px solid rgb(251 253 250 / 22%);
-  color: #b9d3c3;
+  border-top: 6px solid rgb(251 252 255 / 22%);
+  color: var(--on-ink-soft);
   font-size: 1rem;
   font-weight: 500;
 }

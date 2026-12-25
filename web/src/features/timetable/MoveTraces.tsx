@@ -27,7 +27,7 @@ function traceBetween(id: number, from: DOMRect, to: DOMRect, origin: DOMRect): 
   };
 }
 
-/** Coral lines from where each booking was to where it is now, on the day in view. */
+/** Ink lines from where each booking was to where it is now, on the day in view. */
 export function MoveTraces({ moves }: { moves: ReadonlyArray<Move> }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [traces, setTraces] = useState<ReadonlyArray<Trace>>([]);

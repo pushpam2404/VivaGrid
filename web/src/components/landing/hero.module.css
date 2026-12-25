@@ -1,4 +1,4 @@
-/* The board fills the first screen inside a green frame. The first scroll opens
+/* The board fills the first screen inside an ink frame. The first scroll opens
    the frame to the full width, once; the board itself never moves. */
 .hero {
   --side: 40px;
@@ -41,7 +41,7 @@
 
 .promise {
   display: block;
-  color: #b9d3c3;
+  color: var(--on-ink-soft);
 }
 
 .frame {
@@ -87,7 +87,7 @@
 .changes {
   --band: var(--marker);
   --band-ink: var(--ink-deep);
-  --band-soft: #4a2412;
+  --band-soft: var(--ink);
   --btn-primary-bg: var(--ink);
   --btn-primary-ink: var(--sheet);
   --btn-primary-edge: var(--ink-deep);
@@ -99,7 +99,7 @@
 .broken {
   --band: var(--correction);
   --band-ink: #fff;
-  --band-soft: #fbdfe9;
+  --band-soft: var(--correction-wash);
   --btn-secondary-bg: transparent;
   --btn-secondary-ink: #fff;
   --btn-secondary-border: rgb(255 255 255 / 55%);
@@ -188,7 +188,7 @@
   justify-content: center;
   padding: 0 16px;
   overflow: hidden;
-  border: 2px solid var(--marker-front);
+  border: 2px solid var(--marker-line);
   background: var(--marker-wash);
   color: var(--ink-deep);
   font-size: 1.0625rem;
@@ -219,7 +219,7 @@
 
 .target {
   z-index: 3;
-  border: 3px dashed var(--marker-front);
+  border: 3px dashed var(--marker-line);
   pointer-events: none;
 }
 

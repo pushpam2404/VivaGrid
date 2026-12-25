@@ -1,45 +1,48 @@
 :root {
   color-scheme: only light;
-  --desk: #e6efe4;
-  --desk-deep: #d2e0d0;
-  --sheet: #fbfdfa;
-  --ink: #0c3b2a;
-  --ink-soft: #3f6152;
-  --ink-faint: #587567;
-  --ink-deep: #06261a;
-  --rule: rgb(12 59 42 / 0.16);
-  --rule-strong: rgb(12 59 42 / 0.42);
-  --marker: #ff8a5b;
-  --marker-wash: #ffd2bb;
-  --correction: #b0124a;
-  --correction-wash: #fbdfe9;
-  --correction-text: #960f3f;
-  --correction-side: #8c0d3a;
-  --correction-front: #6e092d;
-  --block-top: #f3f8f4;
-  --block-left: #a9c4b3;
-  --block-front: #5d8a73;
-  --block-right: #82a894;
-  --block-back: #c6d9cc;
-  --marker-left: #e8703f;
-  --marker-front: #b84e24;
-  --marker-right: #d15f31;
-  --marker-back: #ffa680;
-  --block-ink-side: #14513b;
-  --block-ink-front: #06261a;
+  --desk: #edf0fb;
+  --desk-deep: #dbe1f6;
+  --sheet: #fbfcff;
+  --ink: #18215e;
+  --ink-soft: #434c81;
+  --ink-faint: #545d8c;
+  --ink-deep: #0e1440;
+  --rule: rgb(24 33 94 / 0.16);
+  --rule-strong: rgb(24 33 94 / 0.6);
+  --marker: #f3f14b;
+  --marker-wash: #f8f7a8;
+  /* Ink for lines and marks on paper, where the highlighter is too pale to see. */
+  --marker-line: #2e3aac;
+  --on-ink-soft: #bec6f2;
+  --correction: #c4161c;
+  --correction-wash: #fde5e4;
+  --correction-text: #a00f15;
+  --correction-side: #94090f;
+  --correction-front: #740509;
+  --block-top: #f2f4fd;
+  --block-left: #aeb8e4;
+  --block-front: #6470b4;
+  --block-right: #8792cc;
+  --block-back: #c8cfee;
+  --marker-left: #26317c;
+  --marker-front: #18215e;
+  --marker-right: #27317f;
+  --marker-back: #fffe94;
+  --block-ink-side: #27317f;
+  --block-ink-front: #0e1440;
 
   --surface-raised: #ffffff;
-  --surface-muted: #eff5ee;
-  --focus-ring: #b84e24;
+  --surface-muted: #f1f3fc;
+  --focus-ring: #2e3aac;
 
-  /* A booking on the board: solid green, seen from the front-left. */
-  --viva-top: #17573d;
-  --viva-front: #06261a;
-  --viva-side: #0d3b2a;
+  /* A booking on the board: solid ballpoint blue, seen from the front-left. */
+  --viva-top: #2e3aac;
+  --viva-front: #131a52;
+  --viva-side: #202a7a;
   --block-depth: 0.5rem;
   --block-h: 3.75rem;
   --block-gap: 16px;
-  --socket: #d6e4d6;
+  --socket: #dce2f8;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -158,13 +161,13 @@ textarea {
   background-image: linear-gradient(var(--marker-wash), var(--marker-wash));
   background-repeat: no-repeat;
   background-size: 0% 100%;
-  box-shadow: inset 0 -2px 0 var(--marker);
+  box-shadow: inset 0 -2px 0 var(--marker-line);
   animation: marker-sweep 400ms var(--ease) forwards;
 }
 
 .marked-static {
   background-color: var(--marker-wash);
-  box-shadow: inset 0 -2px 0 var(--marker);
+  box-shadow: inset 0 -2px 0 var(--marker-line);
 }
 
 @keyframes marker-sweep {

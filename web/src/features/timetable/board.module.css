@@ -156,7 +156,7 @@
   justify-content: center;
   overflow: hidden;
   background: var(--marker-wash);
-  box-shadow: inset 0 0 0 2px var(--marker-front);
+  box-shadow: inset 0 0 0 2px var(--marker-line);
 }
 
 .was {
@@ -219,14 +219,14 @@
 
 .traces path {
   fill: none;
-  stroke: var(--marker-front);
+  stroke: var(--marker-line);
   stroke-width: 3;
   stroke-dasharray: 1;
   animation: draw-trace 620ms cubic-bezier(0.65, 0, 0.2, 1) 180ms backwards;
 }
 
 .traces circle {
-  fill: var(--marker-front);
+  fill: var(--marker-line);
 }
 
 @keyframes draw-trace {

@@ -21,7 +21,7 @@ export interface Lookups {
   slots: ReadonlyMap<number, Slot>;
 }
 
-/** The newer timetable, with what differs in coral and where it came from left behind. */
+/** The newer timetable, with what differs in yellow and where it came from left behind. */
 export function CompareBoard({
   moves,
   bookings,
@@ -58,7 +58,7 @@ export function CompareBoard({
           note: item.changed > 0 ? `${item.changed} changed` : undefined,
         }))}
       />
-      <p className={board.hint}>Coral blocks differ. The pale ones are exactly where they were. All times IST.</p>
+      <p className={board.hint}>Yellow blocks differ. The pale ones are exactly where they were. All times IST.</p>
       <div className={board.scroller} data-wide={shownRooms.length > 5 || undefined}>
         <div className={board.area}>
           <table className={board.board}>
