@@ -2,7 +2,7 @@
 
 VivaGrid schedules college project vivas around student, examiner, and room availability, and repairs the timetable when plans change. Try the live app at https://vivagrid.vercel.app.
 
-![Published timetable on the live demo](docs/images/timetable.png)
+![The front page: a college department seen from above, with an exam in each room](docs/images/front-page.png)
 
 ## Try it
 
@@ -10,6 +10,8 @@ Each visitor gets their own copy of a demo round with fictional people that is d
 
 1. Open https://vivagrid.vercel.app and click "Try the demo". You land on a published timetable for a five-day round with 40 students, 12 examiners, and 4 rooms.
 2. Look over the whole week on one board. Click any booking to inspect the rules checked for it, and read "No slot yet" on the right to see why a student could not be placed.
+![Published timetable on the live demo](docs/images/timetable.png)
+
 3. Click "Someone can't make it", pick an examiner and a day when they have vivas (for example, Dr. Harpreet Kaur on Tuesday), and click "See what moves". The solver finds a valid timetable while moving as few existing bookings as possible and highlights the moved ones.
 
 ![Previewing a repair after marking an examiner unavailable](docs/images/repair.png)
@@ -64,6 +66,8 @@ Where things live:
 - `backend/tests/` and `backend/scripts/` hold the pytest suite and the solver benchmark script.
 - `web/src/app/` holds the Next.js App Router pages, including coordinator round pages and `/p` private pages.
 - `web/src/features/` holds the UI modules by feature (timetable, people, load, compare, history, notices, private, rounds, auth).
+- `web/src/components/landing/` is the front page: one scroll through a viva day, drawn on a canvas. `story.ts` decides what every moment looks like, `departmentPainter.ts` draws it.
+- `tools/scenery/` is the C++ path tracer that renders the front page's department. `make && ./render-all.sh`, then `node ../tools/scenery/encode.mjs` from `web/`, rebuilds every picture (macOS on Apple silicon; run `fetch.py` first for the CC0 models and the denoiser).
 - `web/src/lib/api/` holds the API client, SWR hooks, and generated OpenAPI types (`schema.d.ts`).
 - `web/scripts/api-types.mjs` generates and checks `schema.d.ts` against the FastAPI OpenAPI schema.
 

@@ -1,7 +1,5 @@
+import { DepartmentStory } from '@/components/landing/DepartmentStory';
 import { FirstTimetableSection } from '@/components/landing/FirstTimetableSection';
-import { HeroSection } from '@/components/landing/HeroSection';
-import { RulesSection } from '@/components/landing/RulesSection';
-import { StudentPreviewSection } from '@/components/landing/StudentPreviewSection';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { SiteHeader } from '@/components/site/SiteHeader';
 
@@ -10,10 +8,8 @@ export default function Home() {
     <>
       <SiteHeader />
       <main>
-        <HeroSection />
-        <StudentPreviewSection />
+        <DepartmentStory />
         <FirstTimetableSection />
-        <RulesSection />
       </main>
       <SiteFooter />
     </>

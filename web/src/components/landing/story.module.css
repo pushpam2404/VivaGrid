@@ -1,0 +1,272 @@
+/* One long scroll with the model held still in the window. */
+.track {
+  position: relative;
+  z-index: 1;
+  height: 700svh;
+}
+
+.stage {
+  --side: 40px;
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100svh - var(--header-h));
+  overflow: hidden;
+  background: var(--desk);
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Headlines stand on the empty ground above the building. */
+.hero,
+.others,
+.message {
+  position: absolute;
+  top: clamp(20px, 4.4svh, 52px);
+  left: var(--side);
+  max-width: min(46rem, 52vw);
+}
+
+.hero h1,
+.others h2,
+.message h2 {
+  font-size: clamp(1.75rem, min(3.5vw, 6svh), 5.25rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: var(--track-head);
+  text-wrap: balance;
+}
+
+.hero p,
+.others p,
+.message p {
+  max-width: 46ch;
+  margin-top: 12px;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.hero button {
+  margin-top: 20px;
+}
+
+/* What just happened, on the colour that means it everywhere else in VivaGrid. */
+.note {
+  --depth: 12px;
+  --top: var(--sheet);
+  --front: var(--block-left);
+  --edge: var(--block-right);
+  position: absolute;
+  bottom: 40px;
+  left: var(--side);
+  width: min(27rem, 38vw);
+  padding: 22px 26px 26px;
+  background: var(--top);
+}
+
+.note::before,
+.note::after {
+  position: absolute;
+  content: '';
+}
+
+.note::before {
+  top: 0;
+  left: 100%;
+  width: var(--depth);
+  height: 100%;
+  background: var(--edge);
+  transform: skewY(45deg);
+  transform-origin: 0 0;
+}
+
+.note::after {
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: var(--depth);
+  background: var(--front);
+  transform: skewX(45deg);
+  transform-origin: 0 0;
+}
+
+.note h2 {
+  font-size: clamp(1.375rem, 2.1vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: var(--track-head);
+  text-wrap: balance;
+}
+
+.note p {
+  margin-top: 8px;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+.away {
+  --top: var(--correction);
+  --front: var(--correction-front);
+  --edge: var(--correction-side);
+  color: #fff;
+}
+
+.move {
+  --top: var(--marker);
+  --front: var(--marker-front);
+  --edge: var(--marker-right);
+  color: var(--ink-deep);
+}
+
+/* Only the words for this moment show. All of them stay readable to a screen reader. */
+.hero,
+.note,
+.others,
+.message,
+.rooms,
+.seatsInLab,
+.seatsIn301 {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-out);
+}
+
+.stage[data-step='0'] .hero {
+  pointer-events: auto;
+}
+
+.stage[data-step='0'] .hero,
+.stage[data-step='1'] .viva,
+.stage[data-step='2'] .away,
+.stage[data-step='3'] .move,
+.stage[data-step='4'] .others,
+.stage[data-step='5'] .message,
+.stage[data-step='0'] .rooms,
+.stage[data-step='4'] .rooms,
+.stage[data-step='1'] .seatsInLab,
+.stage[data-step='2'] .seatsInLab,
+.stage[data-step='3'][data-arrived='true'] .seatsIn301 {
+  opacity: 1;
+}
+
+.stage[data-dark='true'] {
+  color: var(--sheet);
+}
+
+/* Signs over the picture. The outer element is moved to the place, the inner one hangs from it. */
+.rooms p,
+.seatsInLab p,
+.seatsIn301 p {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+}
+
+.room {
+  display: grid;
+  padding: 5px 11px 7px;
+  translate: -50% 0;
+  background: var(--ink);
+  color: var(--sheet);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.stage[data-dark='true'] .room {
+  background: var(--viva-top);
+}
+
+.room b {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.room > span {
+  justify-self: start;
+}
+
+.evening,
+.stage[data-step='4'] .morning {
+  display: none;
+}
+
+.stage[data-step='4'] .evening {
+  display: inline;
+}
+
+.stage[data-step='4'] [data-changed]:last-child .evening {
+  padding-inline: 5px;
+  margin-left: -5px;
+  background: var(--marker);
+  color: var(--ink-deep);
+}
+
+.seatsInLab span,
+.seatsIn301 span {
+  display: block;
+  padding: 3px 9px 4px;
+  translate: -50% -50%;
+  background: var(--ink);
+  color: var(--sheet);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.leaves {
+  transition: background-color 200ms var(--ease-out);
+}
+
+.stage[data-gone='true'] .leaves {
+  background: var(--correction);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+@media (max-width: 799px) {
+  .track {
+    height: 620svh;
+  }
+
+  .stage {
+    --side: 18px;
+  }
+
+  .hero,
+  .others,
+  .message {
+    right: var(--side);
+    max-width: none;
+  }
+
+  .hero p,
+  .others p,
+  .message p {
+    font-size: 1.125rem;
+  }
+
+  .note {
+    right: calc(var(--side) + var(--depth));
+    bottom: 32px;
+    width: auto;
+    padding: 16px 18px 20px;
+  }
+
+  .seatsIn301 {
+    display: none;
+  }
+
+  .room {
+    font-size: 0.9375rem;
+  }
+
+  .room b {
+    font-size: 1rem;
+  }
+}

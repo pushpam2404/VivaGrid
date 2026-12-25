@@ -1,0 +1,110 @@
+.page {
+  --open: 0;
+  position: absolute;
+  top: 50%;
+  right: max(6vw, 40px);
+  width: min(30rem, 42vw);
+  margin-top: -17rem;
+  padding: 36px 40px 40px;
+  visibility: hidden;
+  background: var(--sheet);
+  color: var(--ink);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.person {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.person span {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.time {
+  margin-top: 28px;
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 9vw, 9rem);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: var(--track-head);
+}
+
+.place {
+  margin-top: 20px;
+  font-size: 1.25rem;
+}
+
+.change {
+  margin: 40px -16px 0;
+}
+
+.change div {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  padding: 12px 16px;
+}
+
+.change dt {
+  color: var(--ink-soft);
+}
+
+.change dd {
+  margin: 0;
+}
+
+.now {
+  background: var(--marker);
+}
+
+.now dt,
+.now dd {
+  font-weight: 600;
+  color: var(--ink-deep);
+}
+
+/* The report's own cover, bound on the left. Two lines of title, as on the one in the picture. */
+.cover {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 54% 27% / 52% 2.4% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 54% 33% / 34% 2% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 54% 79% / 24% 1.4% no-repeat,
+    var(--marker);
+  opacity: calc((1 - var(--open)) * 6);
+  transform: perspective(1800px) rotateY(calc(var(--open) * -105deg));
+  transform-origin: 0 50%;
+}
+
+@media (max-width: 799px) {
+  .page {
+    top: auto;
+    right: 18px;
+    bottom: 24px;
+    left: 18px;
+    width: auto;
+    margin: 0;
+    padding: 24px 20px;
+  }
+
+  .time {
+    margin-top: 18px;
+  }
+
+  .place {
+    margin-top: 12px;
+    font-size: 1.125rem;
+  }
+
+  .change {
+    margin: 20px -12px 0;
+  }
+
+  .change div {
+    padding: 10px 12px;
+  }
+}
