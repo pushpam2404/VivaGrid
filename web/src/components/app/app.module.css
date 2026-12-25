@@ -214,6 +214,10 @@
   color: var(--ink-soft);
 }
 
+.shell:has([data-waiting]) .footer {
+  visibility: hidden;
+}
+
 .footerLinks {
   display: flex;
   flex-wrap: wrap;

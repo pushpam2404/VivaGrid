@@ -47,9 +47,9 @@ export function NoticesPage({ roundId }: { roundId: string }) {
   const emails = emailsQuery.data;
   const messages = messagesQuery.data;
   const requests = requestsQuery.data;
-  const loadError: unknown = roundQuery.error ?? emailsQuery.error ?? messagesQuery.error ?? requestsQuery.error;
+  const loadError: unknown = roundQuery.error ?? emailsQuery.error ?? requestsQuery.error;
 
-  if (!round || !emails || !messages || !requests) {
+  if (!round || !emails || !requests) {
     return (
       <>
         <PageTitle title="Messages" />
@@ -172,7 +172,12 @@ export function NoticesPage({ roundId }: { roundId: string }) {
           </section>
         ) : null}
 
-        {round.live_timetable_id === null ? null : (
+        {messages ? null : messagesQuery.error ? (
+          <ErrorNote error={toError(messagesQuery.error)} />
+        ) : (
+          <Waiting label="Loading what the emails say." />
+        )}
+        {round.live_timetable_id === null || !messages ? null : (
           <MessagePreview messages={messages.published} {...previewWords(emails, blocked)} />
         )}
 
@@ -199,10 +204,12 @@ export function NoticesPage({ roundId }: { roundId: string }) {
                 ? ''
                 : ' Write one for everyone with an email address who hasn’t had one. Nothing is sent until you press Send.'}
             </p>
-            <details className={styles.answered}>
-              <summary>Read the invitation</summary>
-              <Letter subject={messages.invitation.subject} text={messages.invitation.text} />
-            </details>
+            {messages ? (
+              <details className={styles.answered}>
+                <summary>Read the invitation</summary>
+                <Letter subject={messages.invitation.subject} text={messages.invitation.text} />
+              </details>
+            ) : null}
             {blocked ? null : (
               <div>
                 <Button busy={mail.inviting} disabled={mail.inviting || mail.sending} onClick={() => void mail.invite()}>

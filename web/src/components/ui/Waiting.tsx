@@ -18,7 +18,7 @@ export function Waiting({
   }, []);
 
   return (
-    <div className={styles.waiting} role="status" aria-live="polite">
+    <div className={styles.waiting} data-waiting role="status" aria-live="polite">
       <span>{label}</span>
       {slow ? <span className={styles.waitingSecondary}>Still starting.</span> : null}
     </div>
