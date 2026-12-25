@@ -4,11 +4,12 @@ import type { FormEvent } from 'react';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { SiteFooter } from '@/components/site/SiteFooter';
-import { SiteHeader } from '@/components/site/SiteHeader';
-import { Button, ErrorNote, Field } from '@/components/ui';
+import { StatusBand } from '@/components/app/StatusBand';
+import { DemoButton } from '@/components/site/DemoButton';
+import { Button, ButtonLink, ErrorNote, Field } from '@/components/ui';
 import { ApiError, api } from '@/lib/api/client';
 import { useMe } from '@/lib/api/hooks';
+import { AppFrame } from './AppFrame';
 import styles from './signIn.module.css';
 
 export function SignInForm() {
@@ -47,71 +48,79 @@ export function SignInForm() {
     }
   }
 
+  const alreadySignedIn = me?.is_coordinator === true;
+
   return (
-    <div className={styles.page}>
-      <SiteHeader />
-      <main className={styles.main}>
-        <div className={styles.sheet}>
-          <div className={styles.titleBand}>
-            <h1 className={styles.title}>Coordinator sign in</h1>
-          </div>
+    <AppFrame
+      headerAction={
+        <Link href="/" className={styles.headerLink}>
+          Home
+        </Link>
+      }
+    >
+      <StatusBand
+        title={alreadySignedIn ? "You're already signed in." : 'Coordinator sign in.'}
+        detail={
+          alreadySignedIn
+            ? 'Open your rounds to keep working on a timetable.'
+            : 'Enter the password to manage your rounds.'
+        }
+        actions={
+          alreadySignedIn ? (
+            <ButtonLink href="/rounds">Open rounds</ButtonLink>
+          ) : undefined
+        }
+      />
 
-          <div className={styles.bodyBand}>
-            {me?.is_coordinator ? (
-              <div className={styles.form}>
-                <p className={styles.note}>You are already signed in as coordinator.</p>
-                <div>
-                  <Link href="/rounds" className={styles.inlineLink}>
-                    Open rounds
-                  </Link>
-                </div>
-              </div>
-            ) : (
-              <form
-                className={styles.form}
-                onSubmit={(event) => {
-                  void handleSubmit(event);
-                }}
-                noValidate
-              >
-                <Field
-                  label="Password"
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(event) => {
-                    setPassword(event.target.value);
-                    if (error) {
-                      setError(null);
-                    }
-                  }}
-                  error={error?.fields?.password ?? null}
-                  required
-                />
+      <div className={styles.body}>
+        {alreadySignedIn ? (
+          <p className={styles.note}>
+            Or start a separate demo round with fictional data below.
+          </p>
+        ) : (
+          <form
+            className={styles.form}
+            onSubmit={(event) => {
+              void handleSubmit(event);
+            }}
+            noValidate
+          >
+            <Field
+              label="Coordinator password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                if (error) {
+                  setError(null);
+                }
+              }}
+              error={error?.fields?.password ?? null}
+              required
+            />
 
-                {error ? <ErrorNote error={error} /> : null}
+            {error ? <ErrorNote error={error} /> : null}
 
-                <div>
-                  <Button type="submit" variant="primary" size="large" busy={busy}>
-                    {busy ? 'Signing in' : 'Sign in'}
-                  </Button>
-                </div>
-              </form>
-            )}
-
-            <div className={styles.aside}>
-              <p className={styles.note}>
-                Don&apos;t have a coordinator password? Use{' '}
-                <Link href="/" className={styles.inlineLink}>
-                  Try the demo
-                </Link>{' '}
-                on the home page to explore a filled round for 24 hours.
-              </p>
+            <div className={styles.submitRow}>
+              <Button type="submit" variant="primary" size="large" busy={busy}>
+                {busy ? 'Signing in' : 'Sign in'}
+              </Button>
             </div>
-          </div>
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
+          </form>
+        )}
+
+        <section className={styles.secondChoice} aria-labelledby="demo-choice-heading">
+          <h2 className={styles.secondHeading} id="demo-choice-heading">
+            Just looking around?
+          </h2>
+          <p className={styles.note}>
+            Try a demo round with fictional data. It opens straight away, needs no password,
+            and deletes itself after 24 hours.
+          </p>
+          <DemoButton label="Try the demo" variant="secondary" inlineStatus />
+        </section>
+      </div>
+    </AppFrame>
   );
 }

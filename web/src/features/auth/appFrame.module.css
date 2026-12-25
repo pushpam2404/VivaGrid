@@ -1,0 +1,138 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--desk);
+  color: var(--ink);
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  min-height: var(--app-header-h);
+  background-color: var(--ink);
+  color: var(--sheet);
+}
+
+.headerInner {
+  width: min(100%, 1680px);
+  min-height: var(--app-header-h);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.brand {
+  font-family: var(--font-data);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  color: var(--sheet);
+  white-space: nowrap;
+}
+
+.context {
+  font-size: 0.875rem;
+  color: #b9d3c3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.headerLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: var(--r-control);
+  color: var(--sheet);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.headerLink:hover {
+  background-color: color-mix(in srgb, var(--sheet) 12%, transparent);
+}
+
+.header :focus-visible {
+  outline-color: var(--sheet);
+}
+
+.main {
+  flex: 1;
+  width: min(100%, 1680px);
+  margin: 0 auto;
+  padding: var(--main-pad-top) var(--gutter) 48px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.footer {
+  width: min(100%, 1680px);
+  margin: 0 auto;
+  padding: 0 var(--gutter) 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footerLink {
+  text-decoration: none;
+}
+
+.footerLink:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 767px) {
+  .shell {
+    --gutter: 16px;
+    --main-pad-top: 16px;
+  }
+
+  .headerInner {
+    gap: 12px;
+  }
+
+  .headerLink {
+    min-height: 44px;
+  }
+
+  .main {
+    padding-bottom: 32px;
+  }
+}

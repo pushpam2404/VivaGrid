@@ -1,37 +1,37 @@
 import Link from 'next/link';
-import { Empty } from '@/components/ui';
+import { StatusBand } from '@/components/app/StatusBand';
+import { ButtonLink } from '@/components/ui';
+import { AppFrame } from '@/features/auth/AppFrame';
+import styles from '@/features/auth/signIn.module.css';
 
 export default function NotFound() {
   return (
-    <main
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '32px 16px',
-        backgroundColor: 'var(--desk)',
-      }}
+    <AppFrame
+      headerAction={
+        <Link href="/" className={styles.headerLink}>
+          Home
+        </Link>
+      }
     >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 480,
-          backgroundColor: 'var(--sheet)',
-          border: '1px solid var(--rule)',
-        }}
-      >
-        <Empty
-          title="Page not found"
-          description="This page doesn't exist or the link has expired."
-          actions={
-            <>
-              <Link href="/">Go to home</Link>
-              <Link href="/rounds">Rounds</Link>
-            </>
-          }
-        />
+      <StatusBand
+        title="This page isn't here."
+        detail="The address may be wrong, or the link may have ended."
+        actions={
+          <>
+            <ButtonLink href="/rounds">Go to rounds</ButtonLink>
+            <Link href="/" className={styles.bandLink}>
+              Go home
+            </Link>
+          </>
+        }
+      />
+
+      <div className={styles.statusBody}>
+        <p className={styles.note}>
+          If you opened a private link for a viva, ask the coordinator for a new one. Demo
+          rounds delete themselves after 24 hours.
+        </p>
       </div>
-    </main>
+    </AppFrame>
   );
 }

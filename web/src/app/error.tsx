@@ -1,7 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { StatusBand } from '@/components/app/StatusBand';
 import { Button, ErrorNote } from '@/components/ui';
+import { AppFrame } from '@/features/auth/AppFrame';
+import styles from '@/features/auth/signIn.module.css';
 
 export default function GlobalError({
   error,
@@ -11,44 +14,44 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <main
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '32px 16px',
-        backgroundColor: 'var(--desk)',
-      }}
+    <AppFrame
+      headerAction={
+        <Link href="/" className={styles.headerLink}>
+          Home
+        </Link>
+      }
     >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 480,
-          padding: 24,
-          backgroundColor: 'var(--sheet)',
-          border: '1px solid var(--rule)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 16,
-        }}
-      >
-        <h1 style={{ fontFamily: 'var(--font-data)', fontSize: '1.5rem', fontWeight: 600 }}>
-          Something went wrong
-        </h1>
+      <StatusBand
+        tone="broken"
+        title="Something stopped this page."
+        detail="Your saved timetables weren't changed."
+        actions={
+          <>
+            <Button variant="primary" onClick={reset}>
+              Try again
+            </Button>
+            <Link href="/" className={styles.bandLink}>
+              Go home
+            </Link>
+          </>
+        }
+      />
+
+      <div className={styles.statusBody}>
         <ErrorNote
           error={{
             message: error.message || 'An unexpected error stopped this page from loading.',
             requestId: error.digest ?? null,
           }}
         />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Button variant="primary" onClick={reset}>
-            Try again
-          </Button>
-          <Link href="/">Go to home</Link>
-        </div>
+        <p className={styles.note}>
+          If this keeps happening, go back to{' '}
+          <Link href="/rounds" className={styles.inlineLink}>
+            your rounds
+          </Link>{' '}
+          and open it again.
+        </p>
       </div>
-    </main>
+    </AppFrame>
   );
 }
