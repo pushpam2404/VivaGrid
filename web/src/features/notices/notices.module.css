@@ -1,222 +1,170 @@
 .content {
-  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 40px;
+  padding-top: 12px;
+}
+
+.content a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .section {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  max-width: 1040px;
 }
 
-.sectionHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.sectionTitle {
-  font-family: var(--font-data);
-  font-size: 1.125rem;
+.section h2 {
+  font-size: 1.5rem;
   font-weight: 600;
-  color: var(--ink);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
-.sectionNote {
-  font-size: 0.875rem;
+.soft {
   color: var(--ink-soft);
 }
 
-.noticeBand {
-  padding: 12px 14px;
-  border: 1px solid var(--rule-strong);
-  border-left: 3px solid var(--ink);
-  border-radius: var(--r-cell);
-  background-color: var(--desk);
-  font-size: 0.875rem;
-  color: var(--ink);
-}
-
-.metricsRow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-}
-
-.metricCell {
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.metricCell + .metricCell {
-  border-left: 1px solid var(--rule);
-}
-
-.metricValue {
-  font-family: var(--font-data);
-  font-size: 1.75rem;
+.who {
   font-weight: 600;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
-.metricLabel {
-  font-size: 0.8125rem;
-  color: var(--ink-soft);
-}
-
-.actionsRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.actionNote {
-  font-size: 0.8125rem;
-  color: var(--ink-soft);
-}
-
-.progressBox {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
-  border: 1px solid var(--rule);
-  border-radius: var(--r-cell);
-  background-color: var(--desk);
-}
-
-.progressHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.progressTrack {
-  width: 100%;
-  height: 6px;
-  background-color: color-mix(in srgb, var(--ink) 12%, transparent);
-  border-radius: var(--r-cell);
-  overflow: hidden;
-}
-
-.progressBar {
-  height: 100%;
-  background-color: var(--ink);
-  transition: width 180ms var(--ease);
-}
-
-.stopNote {
-  padding: 10px 12px;
-  border-left: 3px solid var(--correction);
-  background-color: var(--correction-wash);
+.problem {
   color: var(--correction-text);
-  font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 
-.tableWrap {
-  overflow-x: auto;
-  border-top: 1px solid var(--rule);
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-
-.table th {
-  text-align: left;
-  padding: 10px 12px;
-  font-weight: 500;
-  color: var(--ink-soft);
-  border-bottom: 1px solid var(--rule-strong);
-  white-space: nowrap;
-}
-
-.table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--rule);
-  vertical-align: top;
-  color: var(--ink);
-}
-
-.mono {
-  font-family: var(--font-data);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.personMeta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.subtle {
-  font-size: 0.8125rem;
-  color: var(--ink-soft);
-}
-
-.reasonText {
-  max-width: 420px;
-  line-height: 1.4;
-}
-
-.namesList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
+.rows,
+.list {
+  margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.875rem;
-  color: var(--ink);
 }
 
-.rowActions {
+.failed,
+.request,
+.message {
+  border-bottom: 1px solid var(--rule);
+}
+
+.failed {
   display: flex;
-  justify-content: flex-end;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding: 10px 0;
 }
 
-.actionCol {
-  text-align: right;
+.request {
+  padding: 12px 0;
+}
+
+.reason {
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.requestActions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 8px;
+}
+
+.answered summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.message summary {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) 170px minmax(0, 1fr);
+  gap: 2px 20px;
+  align-items: baseline;
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.message[open] .gist {
+  visibility: hidden;
+}
+
+.gist {
+  overflow: hidden;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .progressBar {
-    transition: none;
+.letter {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 0 16px;
+  padding: 20px 24px;
+  background: var(--sheet);
+  overflow-wrap: anywhere;
+}
+
+.subject {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.letterFoot {
+  color: var(--ink-soft);
+}
+
+.names {
+  overflow-wrap: anywhere;
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 640px;
+}
+
+.track {
+  height: 10px;
+  background: var(--socket);
+}
+
+.track div {
+  height: 100%;
+  background: var(--viva-top);
+  transform-origin: left;
+  transition: transform 200ms var(--ease-out);
+}
+
+@media (max-width: 767px) {
+  .message summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .gist {
+    grid-column: 1 / -1;
+  }
+
+  .letter {
+    padding: 16px;
   }
 }
 
-@media (max-width: 640px) {
-  .content {
-    padding: 14px;
-    gap: 24px;
-  }
+/* The status band is outside .content and sets its own ink. */
+.askedLink {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
-  .metricsRow {
-    grid-template-columns: 1fr;
-  }
-
-  .metricCell + .metricCell {
-    border-left: 0;
-    border-top: 1px solid var(--rule);
-  }
+.section[id] {
+  scroll-margin-top: calc(var(--app-header-h) + 12px);
 }

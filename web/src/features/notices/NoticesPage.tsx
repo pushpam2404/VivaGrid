@@ -1,434 +1,183 @@
 'use client';
 
-import { useState } from 'react';
+import Link from 'next/link';
 import { PageTitle } from '@/components/app/PageTitle';
-import {
-  Button,
-  Chip,
-  Empty,
-  ErrorNote,
-  Waiting,
-  useToast,
-} from '@/components/ui';
-import { ApiError, api } from '@/lib/api/client';
-import { useEmails, useRequests, useRound } from '@/lib/api/hooks';
-import type { InvitationsResult, RoundRequest, SendResult } from '@/lib/api/types';
-import { formatIstDateTime } from '@/lib/time';
+import { StatusBand } from '@/components/app/StatusBand';
+import { Button, ButtonLink, ErrorNote, Waiting } from '@/components/ui';
+import { toError } from '@/features/history/shared';
+import { useEmails, useMe, useRequests, useRound } from '@/lib/api/hooks';
+import type { EmailStatus } from '@/lib/api/types';
+import { MessagePreview } from './MessagePreview';
+import { Requests } from './Requests';
+import { useSendEmails } from './useSendEmails';
 import styles from './notices.module.css';
 
-interface SendProgress {
-  active: boolean;
-  sent: number;
-  failed: number;
-  left: number;
-  total: number;
-  batches: number;
-  stopped: string | null;
-}
+const plural = (count: number) => `${count} email${count === 1 ? '' : 's'}`;
 
-const REQUEST_STATUS_LABELS: Record<string, { label: string; tone: 'correction' | 'neutral' | 'published' }> = {
-  open: { label: 'Open', tone: 'correction' },
-  declined: { label: 'Declined', tone: 'neutral' },
-  closed: { label: 'Resolved', tone: 'published' },
-};
-
-function toError(error: unknown): ApiError {
-  if (error instanceof ApiError) {
-    return error;
+function previewWords({ waiting, sent, failed }: EmailStatus, blocked: boolean) {
+  if (sent === 0 && failed.length === 0 && waiting > 0) {
+    return {
+      heading: 'Who hasn’t been emailed, and what they’ll read',
+      note: blocked
+        ? 'These are the messages from the latest publish. None has been emailed.'
+        : 'These are the messages from the latest publish. None has been sent yet.',
+    };
   }
-  return new ApiError(0, 'ERROR', error instanceof Error ? error.message : 'Something went wrong.');
-}
-
-function requestTone(status: string) {
-  return REQUEST_STATUS_LABELS[status] ?? { label: status, tone: 'neutral' as const };
+  if (waiting === 0 && failed.length === 0) {
+    return { heading: 'What the latest publish wrote', note: 'Nothing is left to send.' };
+  }
+  return {
+    heading: 'What the latest publish wrote',
+    note: `${plural(sent)} sent so far. The app counts them but doesn’t record which of these are still waiting.`,
+  };
 }
 
 export function NoticesPage({ roundId }: { roundId: string }) {
-  const { push } = useToast();
   const roundQuery = useRound(roundId);
   const emailsQuery = useEmails(roundId);
   const requestsQuery = useRequests(roundId);
-
-  const [inviting, setInviting] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [decliningId, setDecliningId] = useState<number | null>(null);
-  const [emailError, setEmailError] = useState<ApiError | null>(null);
-  const [requestError, setRequestError] = useState<ApiError | null>(null);
-  const [emailNotSetUp, setEmailNotSetUp] = useState(false);
-  const [progress, setProgress] = useState<SendProgress | null>(null);
+  const me = useMe();
+  const mail = useSendEmails(roundId, emailsQuery.data, () => emailsQuery.mutate());
 
   const round = roundQuery.data;
   const emails = emailsQuery.data;
-  const requests = requestsQuery.data ?? [];
-  const openCount = requests.filter((req) => req.status === 'open').length;
-
-  async function handleCreateInvitations() {
-    setEmailError(null);
-    setEmailNotSetUp(false);
-    setInviting(true);
-    try {
-      const result = await api<InvitationsResult>(`/rounds/${roundId}/invitations`, {
-        method: 'POST',
-      });
-      await emailsQuery.mutate();
-      push({
-        message:
-          result.created === 0
-            ? 'Everyone with an email already has an invitation.'
-            : `Queued ${result.created} invitation${result.created === 1 ? '' : 's'}.`,
-      });
-    } catch (error) {
-      const apiErr = toError(error);
-      if (apiErr.code === 'EMAIL_NOT_SET_UP') {
-        setEmailNotSetUp(true);
-      } else {
-        setEmailError(apiErr);
-      }
-    } finally {
-      setInviting(false);
-    }
-  }
-
-  async function runSendLoop(retryFailed: boolean) {
-    if (!emails) {
-      return;
-    }
-    setEmailError(null);
-    setEmailNotSetUp(false);
-    setSending(true);
-
-    const startingTotal = Math.max(
-      retryFailed ? emails.waiting + emails.failed.length : emails.waiting,
-      1,
-    );
-    let sent = 0;
-    let failed = 0;
-    let left = retryFailed ? emails.waiting + emails.failed.length : emails.waiting;
-    let batches = 0;
-    let stopped: string | null = null;
-    let retryNext = retryFailed;
-
-    setProgress({
-      active: true,
-      sent: 0,
-      failed: 0,
-      left,
-      total: startingTotal,
-      batches: 0,
-      stopped: null,
-    });
-
-    try {
-      while (true) {
-        const result = await api<SendResult>(`/rounds/${roundId}/emails/send`, {
-          method: 'POST',
-          body: { retry_failed: retryNext },
-        });
-        retryNext = false;
-        sent += result.sent;
-        failed += result.failed;
-        left = result.left;
-        batches += 1;
-        stopped = result.stopped;
-
-        setProgress({
-          active: !stopped && left > 0 && (result.sent > 0 || result.failed > 0),
-          sent,
-          failed,
-          left,
-          total: Math.max(startingTotal, sent + failed + left),
-          batches,
-          stopped,
-        });
-
-        await emailsQuery.mutate();
-
-        if (stopped || left === 0 || (result.sent === 0 && result.failed === 0)) {
-          break;
-        }
-      }
-
-      if (!stopped) {
-        push({
-          message:
-            sent === 0 && failed === 0
-              ? 'No emails were waiting to be sent.'
-              : `Finished sending: ${sent} sent${failed > 0 ? `, ${failed} failed` : ''}.`,
-        });
-      }
-    } catch (error) {
-      const apiErr = toError(error);
-      if (apiErr.code === 'EMAIL_NOT_SET_UP') {
-        setEmailNotSetUp(true);
-      } else {
-        setEmailError(apiErr);
-      }
-      setProgress((current) => (current ? { ...current, active: false } : null));
-    } finally {
-      setSending(false);
-    }
-  }
-
-  async function handleDecline(req: RoundRequest) {
-    setRequestError(null);
-    setDecliningId(req.id);
-    try {
-      await api<RoundRequest>(`/rounds/${roundId}/requests/${req.id}/decline`, {
-        method: 'POST',
-      });
-      await requestsQuery.mutate();
-      push({ message: `Declined ${req.person_name}'s request and reopened the slot.` });
-    } catch (error) {
-      setRequestError(toError(error));
-    } finally {
-      setDecliningId(null);
-    }
-  }
-
-  const loading = roundQuery.isLoading || emailsQuery.isLoading || requestsQuery.isLoading;
+  const requests = requestsQuery.data;
   const loadError: unknown = roundQuery.error ?? emailsQuery.error ?? requestsQuery.error;
-  const isDemo = Boolean(round?.is_demo);
-  const canSend = !isDemo && !emailNotSetUp && !sending;
-  const hasWaiting = (emails?.waiting ?? 0) > 0;
-  const hasFailed = (emails?.failed.length ?? 0) > 0;
-  const sendDisabledReason = !hasWaiting && !sending ? 'There are no waiting emails.' : null;
-  const percent =
-    progress && progress.total > 0
-      ? Math.min(100, Math.round(((progress.sent + progress.failed) / progress.total) * 100))
-      : 0;
+
+  if (!round || !emails || !requests) {
+    return (
+      <>
+        <PageTitle title="Messages" />
+        <div className={styles.content}>
+          {loadError ? <ErrorNote error={toError(loadError)} /> : <Waiting label="Loading messages." />}
+        </div>
+      </>
+    );
+  }
+
+  const demo = round.is_demo;
+  const notSetUp = !demo && (mail.notSetUp || me.data?.email_ready === false);
+  const blocked = demo || notSetUp;
+  const { waiting, sent } = emails;
+  const failed = emails.failed.length;
+  const open = requests.filter((request) => request.status === 'open').length;
+  const { progress } = mail;
+  const asked = open > 0 ? `${open} ${open === 1 ? 'person has' : 'people have'} asked to move.` : '';
+  const askedLink = open > 0 ? <a href="#requests" className={styles.askedLink}>{asked} See {open === 1 ? 'the request' : 'the requests'}.</a> : null;
+
+  let title = 'No messages yet.';
+  let detail = 'Publishing a timetable writes one for each person.';
+  let action = round.live_timetable_id === null ? <ButtonLink href={`/rounds/${roundId}`}>Go to the timetable</ButtonLink> : null;
+  const shareLinks = <ButtonLink href={`/rounds/${roundId}/people`}>Share private links</ButtonLink>;
+
+  if (mail.sending && progress) {
+    title = `Sending. ${progress.sent} sent, ${progress.left} to go.`;
+    detail = 'Keep this page open until it finishes.';
+    action = <Button variant="primary" busy>Sending</Button>;
+  } else if (blocked && waiting + failed > 0) {
+    title = `${plural(waiting + failed)} written, not sent.`;
+    detail = demo ? 'Demo rounds can’t send email.' : 'Email isn’t set up on this server.';
+    action = shareLinks;
+  } else if (waiting > 0) {
+    title = `${plural(waiting)} waiting to be sent.`;
+    detail = sent > 0 ? `${plural(sent)} already sent.` : 'Nobody has been emailed yet.';
+    action = (
+      <Button variant="primary" onClick={() => void mail.send(false)}>
+        Send {plural(waiting)}
+      </Button>
+    );
+  } else if (failed > 0) {
+    title = `${plural(failed)} failed to send.`;
+    detail = 'The reasons are below.';
+    action = (
+      <Button variant="primary" onClick={() => void mail.send(true)}>
+        Retry {plural(failed)}
+      </Button>
+    );
+  } else if (sent > 0) {
+    title = 'Every written email has been sent.';
+    detail = `${plural(sent)} in all.`;
+    action = null;
+  }
+
+  const preview = round.live_timetable_id === null ? { heading: '', note: '' } : previewWords(emails, blocked);
 
   return (
     <>
-      <PageTitle
-        title="Messages"
-        subtitle={
-          emails
-            ? `${emails.waiting} waiting, ${emails.sent} sent, ${openCount} open request${openCount === 1 ? '' : 's'}`
-            : undefined
-        }
-      />
+      <StatusBand
+        tone={notSetUp || (failed > 0 && !blocked && !mail.sending) ? 'broken' : 'calm'}
+        title={title}
+        detail={detail}
+        actions={action}
+      >
+        {askedLink}
+      </StatusBand>
 
       <div className={styles.content}>
-        {loading ? <Waiting label="Loading notices and requests." /> : null}
-        {loadError ? <ErrorNote error={toError(loadError)} /> : null}
+        <ErrorNote error={mail.error} />
 
-        {!loading && emails ? (
-          <>
-            <section className={styles.section} aria-labelledby="email-heading">
-              <div className={styles.sectionHead}>
-                <h2 id="email-heading" className={styles.sectionTitle}>
-                  Email delivery
-                </h2>
-                <span className={styles.sectionNote}>
-                  Emails go out in batches of up to 20 per request.
-                </span>
-              </div>
+        {progress ? (
+          <div className={styles.progress} role="status" aria-live="polite">
+            <p>
+              {progress.active ? `Sending batch ${progress.batches + 1}` : `Finished ${progress.batches} batch${progress.batches === 1 ? '' : 'es'}`}
+              : {progress.sent} sent, {progress.failed} failed, {progress.left} left.
+            </p>
+            <div className={styles.track} aria-hidden="true">
+              <div style={{ transform: `scaleX(${(progress.sent + progress.failed) / progress.total})` }} />
+            </div>
+            {progress.stopped ? <p className={styles.problem}>{progress.stopped}</p> : null}
+          </div>
+        ) : null}
 
-              {isDemo ? (
-                <div className={styles.noticeBand} role="status">
-                  Demo rounds cannot send email. Copy private links from the People page to share them manually.
-                </div>
-              ) : null}
-
-              {emailNotSetUp ? (
-                <div className={styles.noticeBand} role="status">
-                  Email is not set up on this server. Set the Gmail sender settings on the backend to send invitations and published notices.
-                </div>
-              ) : null}
-
-              <ErrorNote error={emailError} />
-
-              <div className={styles.metricsRow}>
-                <div className={styles.metricCell}>
-                  <span className={styles.metricValue}>{emails.waiting}</span>
-                  <span className={styles.metricLabel}>Waiting to send</span>
-                </div>
-                <div className={styles.metricCell}>
-                  <span className={styles.metricValue}>{emails.sent}</span>
-                  <span className={styles.metricLabel}>Sent</span>
-                </div>
-                <div className={styles.metricCell}>
-                  <span className={styles.metricValue}>{emails.failed.length}</span>
-                  <span className={styles.metricLabel}>Failed</span>
-                </div>
-              </div>
-
-              <div className={styles.actionsRow}>
-                <Button
-                  variant="primary"
-                  busy={sending}
-                  disabled={!canSend || !hasWaiting}
-                  onClick={() => {
-                    void runSendLoop(false);
-                  }}
-                >
-                  {sending ? 'Sending batch' : hasWaiting ? `Send ${emails.waiting} waiting emails` : 'Send waiting emails'}
+        {failed > 0 ? (
+          <section className={styles.section} aria-labelledby="failed-heading">
+            <h2 id="failed-heading">{plural(failed)} didn&apos;t go</h2>
+            <ul className={styles.rows}>
+              {emails.failed.map((item, index) => (
+                <li key={`${item.name}-${index}`} className={styles.failed}>
+                  <span className={styles.who}>{item.name}</span>
+                  <span className={styles.problem}>{item.error}</span>
+                </li>
+              ))}
+            </ul>
+            {waiting > 0 && !blocked ? (
+              <div>
+                <Button disabled={mail.sending} onClick={() => void mail.send(true)}>
+                  Retry {failed} failed
                 </Button>
-                <Button
-                  variant="secondary"
-                  busy={inviting}
-                  disabled={isDemo || emailNotSetUp || inviting || sending}
-                  onClick={() => {
-                    void handleCreateInvitations();
-                  }}
-                >
-                  Write invitations
-                </Button>
-                {sendDisabledReason ? <span className={styles.actionNote}>{sendDisabledReason}</span> : null}
-                {hasFailed ? (
-                  <Button
-                    variant="secondary"
-                    disabled={!canSend}
-                    onClick={() => {
-                      void runSendLoop(true);
-                    }}
-                  >
-                    Retry {emails.failed.length} failed
-                  </Button>
-                ) : null}
               </div>
+            ) : null}
+          </section>
+        ) : null}
 
-              {progress ? (
-                <div className={styles.progressBox} role="status" aria-live="polite">
-                  <div className={styles.progressHead}>
-                    <span>
-                      {progress.active
-                        ? `Sending batch ${progress.batches + 1}`
-                        : `Completed ${progress.batches} batch${progress.batches === 1 ? '' : 'es'}`}
-                    </span>
-                    <span>
-                      {progress.sent} sent, {progress.failed} failed, {progress.left} left
-                    </span>
-                  </div>
-                  <div className={styles.progressTrack} aria-hidden="true">
-                    <div className={styles.progressBar} style={{ width: `${percent}%` }} />
-                  </div>
-                  {progress.stopped ? (
-                    <div className={styles.stopNote}>{progress.stopped}</div>
-                  ) : null}
-                </div>
-              ) : null}
+        <MessagePreview round={round} heading={preview.heading} note={preview.note} />
 
-              {emails.failed.length > 0 ? (
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th scope="col">Person</th>
-                        <th scope="col">Error</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {emails.failed.map((item, index) => (
-                        <tr key={`${item.name}-${index}`}>
-                          <td>{item.name}</td>
-                          <td className={styles.subtle}>{item.error}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : null}
+        <Requests roundId={roundId} requests={requests} refresh={() => requestsQuery.mutate()} />
 
-              {emails.no_email.length > 0 ? (
-                <div className={styles.section}>
-                  <div className={styles.sectionHead}>
-                    <h3 className={styles.sectionTitle}>People without email</h3>
-                    <span className={styles.sectionNote}>
-                      {emails.no_email.length} active {emails.no_email.length === 1 ? 'person' : 'people'} cannot receive email notices.
-                    </span>
-                  </div>
-                  <ul className={styles.namesList}>
-                    {emails.no_email.map((name) => (
-                      <li key={name}>{name}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </section>
+        {emails.no_email.length > 0 ? (
+          <section className={styles.section} aria-labelledby="no-email-heading">
+            <h2 id="no-email-heading">
+              {emails.no_email.length} {emails.no_email.length === 1 ? 'person has' : 'people have'} no email address
+            </h2>
+            <p className={styles.soft}>
+              They won&apos;t be emailed. <Link href={`/rounds/${roundId}/people`}>Send them their private link from People.</Link>
+            </p>
+            <p className={styles.names}>{emails.no_email.join(', ')}</p>
+          </section>
+        ) : null}
 
-            <section className={styles.section} aria-labelledby="requests-heading">
-              <div className={styles.sectionHead}>
-                <h2 id="requests-heading" className={styles.sectionTitle}>
-                  Reschedule requests
-                </h2>
-                <span className={styles.sectionNote}>
-                  {openCount} open
-                </span>
-              </div>
-
-              <ErrorNote error={requestError} />
-
-              {requests.length === 0 ? (
-                <Empty
-                  title="No reschedule requests"
-                  description="When a student or examiner reports they cannot make a booked viva, it appears here."
-                />
-              ) : (
-                <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th scope="col">Person</th>
-                        <th scope="col">Viva</th>
-                        <th scope="col">Reason</th>
-                        <th scope="col">Status</th>
-                        <th scope="col" className={styles.actionCol}>
-                          Action
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {requests.map((req) => {
-                        const status = requestTone(req.status);
-                        return (
-                          <tr key={req.id}>
-                            <td>
-                              <div className={styles.personMeta}>
-                                <span>{req.person_name}</span>
-                                <span className={styles.subtle}>
-                                  {req.kind === 'student' ? 'Student' : 'Examiner'}
-                                </span>
-                              </div>
-                            </td>
-                            <td className={styles.mono}>
-                              <div className={styles.personMeta}>
-                                <span>{formatIstDateTime(req.start_at)}</span>
-                                <span className={styles.subtle}>{req.student_name}</span>
-                              </div>
-                            </td>
-                            <td className={styles.reasonText}>{req.reason}</td>
-                            <td>
-                              <Chip tone={status.tone}>{status.label}</Chip>
-                            </td>
-                            <td className={styles.actionCol}>
-                              {req.status === 'open' ? (
-                                <div className={styles.rowActions}>
-                                  <Button
-                                    variant="secondary"
-                                    size="compact"
-                                    busy={decliningId === req.id}
-                                    disabled={decliningId !== null}
-                                    onClick={() => {
-                                      void handleDecline(req);
-                                    }}
-                                  >
-                                    Decline
-                                  </Button>
-                                </div>
-                              ) : (
-                                <span className={styles.subtle}>{formatIstDateTime(req.created_at)}</span>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          </>
+        {!blocked ? (
+          <section className={styles.section} aria-labelledby="invite-heading">
+            <h2 id="invite-heading">Invitations</h2>
+            <p className={styles.soft}>
+              Write one for everyone who has an email address and hasn&apos;t had one. It asks them to mark when they&apos;re free. Nothing is sent until you press Send.
+            </p>
+            <div>
+              <Button busy={mail.inviting} disabled={mail.inviting || mail.sending} onClick={() => void mail.invite()}>
+                Write invitations
+              </Button>
+            </div>
+          </section>
         ) : null}
       </div>
     </>
