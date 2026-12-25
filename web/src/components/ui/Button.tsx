@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import styles from './ui.module.css';
 
@@ -81,5 +82,14 @@ export function Button({
     >
       {children}
     </button>
+  );
+}
+
+/** A link that is this screen's next step, so it looks like the button it replaces. */
+export function ButtonLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className={`${styles.button} ${styles.buttonPrimary}`}>
+      {children}
+    </Link>
   );
 }

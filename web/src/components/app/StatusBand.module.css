@@ -94,6 +94,10 @@
     flex-direction: column;
   }
 
+  .row {
+    margin-top: 14px;
+  }
+
   .title,
   .detail {
     font-size: 1.5rem;

@@ -44,6 +44,7 @@ export function Tabs({ items, value, onChange, ariaLabel }: TabsProps) {
 
     event.preventDefault();
     onChange(items[nextIndex].id);
+    event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[nextIndex]?.focus();
   }
 
   return (
@@ -57,20 +58,11 @@ export function Tabs({ items, value, onChange, ariaLabel }: TabsProps) {
             role="tab"
             aria-selected={active}
             data-tab={item.id}
-            aria-label={
-              [
-                item.label,
-                item.count === undefined ? '' : `${item.count} bookings`,
-                item.note,
-              ]
-                .filter(Boolean)
-                .join(', ')
-            }
             tabIndex={active ? 0 : -1}
             className={[styles.tab, active ? styles.tabActive : ''].filter(Boolean).join(' ')}
             onClick={() => onChange(item.id)}
           >
-            <span>{item.label}</span>
+            <span>{item.label} </span>
             {item.count !== undefined ? (
               <span className={styles.tabCount}>{item.count}</span>
             ) : null}

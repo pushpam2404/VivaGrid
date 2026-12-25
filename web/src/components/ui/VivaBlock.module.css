@@ -118,8 +118,12 @@
 }
 
 .pressable:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 4px;
+  outline: none;
+}
+
+.pressable:focus-visible .face {
+  outline: 3px solid currentcolor;
+  outline-offset: -3px;
 }
 
 @media (hover: hover) {
