@@ -77,8 +77,8 @@
 .heroSection {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding-top: 8px;
+  gap: 18px;
+  padding-top: 10px;
   min-width: 0;
 }
 
@@ -96,78 +96,238 @@
   line-height: 1.45;
 }
 
-/* First look: when, where and with whom */
-
 .firstLookLabel {
   font-size: 0.9375rem;
   font-weight: 500;
   color: var(--ink-soft);
 }
 
-.bigBlock {
+/* Large solid booking block (matches VivaBlock geometry and tokens) */
+
+.heroBlockGroup {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.heroBlock {
+  --depth: 10px;
+  --face-top: var(--viva-top);
+  --face-front: var(--viva-front);
+  --face-side: var(--viva-side);
+  --face-ink: var(--sheet);
+  --face-soft: color-mix(in srgb, var(--sheet) 78%, transparent);
+  position: relative;
+  margin-right: var(--depth);
+  margin-bottom: var(--depth);
+  color: var(--face-ink);
+  min-width: 0;
+}
+
+.heroBlockMoved {
+  --face-top: var(--marker);
+  --face-front: var(--marker-front);
+  --face-side: var(--marker-right);
+  --face-ink: var(--ink-deep);
+  --face-soft: #4a2412;
+}
+
+.heroBlockShadow {
+  position: absolute;
+  inset: 0;
+  background: rgb(6 38 26 / 32%);
+  filter: blur(6px);
+  transform: translate(var(--depth), calc(var(--depth) + 2px));
+}
+
+.heroBlockBody {
+  position: relative;
+}
+
+.heroBlockBody::before,
+.heroBlockBody::after {
+  position: absolute;
+  content: '';
+}
+
+.heroBlockBody::before {
+  top: 0;
+  left: 100%;
+  width: var(--depth);
+  height: 100%;
+  background: var(--face-side);
+  transform: skewY(45deg);
+  transform-origin: 0 0;
+}
+
+.heroBlockBody::after {
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: var(--depth);
+  background: var(--face-front);
+  transform: skewX(45deg);
+  transform-origin: 0 0;
+}
+
+.heroBlockFace {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding: 24px 26px 26px;
+  background: var(--face-top);
   min-width: 0;
 }
 
 .bigDay {
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 9vw, 3.75rem);
+  font-size: clamp(2.25rem, 8.5vw, 3.5rem);
   font-weight: 600;
-  line-height: 1.02;
+  line-height: 1;
   letter-spacing: -0.035em;
-  color: var(--ink);
+  color: var(--face-ink);
   overflow-wrap: anywhere;
 }
 
 .bigTime {
   font-family: var(--font-data);
-  font-size: clamp(1.5rem, 5vw, 2.25rem);
+  font-size: clamp(1.375rem, 4.5vw, 1.95rem);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
-  color: var(--ink);
+  color: var(--face-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .bigMetaList {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 4px;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--face-ink) 22%, transparent);
 }
 
 .bigMetaRow {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: 68px minmax(0, 1fr);
   align-items: baseline;
   gap: 4px 12px;
 }
 
 .metaLabel {
   font-size: 0.9375rem;
-  color: var(--ink-soft);
+  color: var(--face-soft);
+  font-weight: 500;
 }
 
 .metaValueLarge {
-  font-size: clamp(1.25rem, 3.8vw, 1.5rem);
+  font-size: clamp(1.125rem, 3.6vw, 1.4rem);
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.015em;
-  color: var(--ink);
+  color: var(--face-ink);
   overflow-wrap: anywhere;
 }
 
-/* Changed booking comparison */
+/* Old-place outline and connector trace (matches repair-4-after-1440.png) */
+
+.traceWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-right: 10px;
+}
+
+.traceConnector {
+  position: relative;
+  width: 3px;
+  height: 18px;
+  margin-top: -2px;
+  margin-left: 26px;
+  background-color: var(--marker-front);
+}
+
+.traceConnector::before {
+  position: absolute;
+  top: -5px;
+  left: -3.5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--marker-front);
+  content: '';
+}
+
+.ghostPlace {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 20px;
+  border: 1.5px solid var(--marker-front);
+  background-color: var(--marker-wash);
+  color: var(--ink-deep);
+  min-width: 0;
+}
+
+.ghostLabel {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #4a2412;
+}
+
+.ghostOld {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: line-through;
+  color: var(--ink-deep);
+  overflow-wrap: anywhere;
+}
+
+.ghostNow {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #4a2412;
+  overflow-wrap: anywhere;
+}
+
+/* Empty socket when no booking exists yet */
+
+.emptySocket {
+  width: 100%;
+  padding: 24px 22px;
+  background-color: var(--socket);
+  border: 1.5px dashed var(--rule-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.emptySocketTitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.emptySocketText {
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+/* Changed comparison list (examiner multi-change) */
 
 .changeStrip {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   padding: 14px 16px;
+  border: 1.5px solid var(--marker-front);
   background-color: var(--marker-wash);
-  box-shadow: inset 0 -2px 0 var(--marker);
   min-width: 0;
 }
 
@@ -207,8 +367,8 @@
 .actionsGroup {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-top: 4px;
+  gap: 10px;
+  padding-top: 2px;
 }
 
 .primaryActions {
@@ -254,19 +414,23 @@
   gap: 10px;
 }
 
-/* Examiner full list */
+/* Examiner full schedule using VivaBlockFace */
 
 .dayGroup {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 14px;
+}
+
+.dayGroup + .dayGroup {
+  margin-top: 10px;
 }
 
 .dayHeading {
   font-size: 1.125rem;
   font-weight: 600;
   color: var(--ink);
-  padding-bottom: 8px;
+  padding-bottom: 6px;
   border-bottom: 2px solid var(--ink);
   letter-spacing: -0.015em;
 }
@@ -275,63 +439,28 @@
   list-style: none;
   padding: 0;
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .bookingRow {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px 20px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--rule);
+  gap: 14px 20px;
   min-width: 0;
 }
 
-.bookingRowMain {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+.bookingBlockSlot {
   flex: 1 1 auto;
-}
-
-.bookingRowTop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-}
-
-.bookingTime {
-  font-family: var(--font-data);
-  font-size: 1rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-
-.bookingRoom {
-  font-size: 0.9375rem;
-  color: var(--ink-soft);
-  overflow-wrap: anywhere;
-}
-
-.bookingPerson {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-
-.bookingMeta {
-  font-size: 0.875rem;
-  color: var(--ink-soft);
-  overflow-wrap: anywhere;
+  min-width: 0;
+  padding-right: var(--block-depth);
+  padding-bottom: var(--block-depth);
 }
 
 .bookingAction {
   flex-shrink: 0;
-  padding-top: 2px;
 }
 
 /* Messages & requests */
@@ -597,6 +726,18 @@
     --main-pad-top: 16px;
   }
 
+  .heroBlock {
+    --depth: 8px;
+  }
+
+  .heroBlockFace {
+    padding: 20px 18px 22px;
+  }
+
+  .traceWrap {
+    margin-right: 8px;
+  }
+
   .primaryActions {
     flex-direction: column;
     align-items: stretch;
@@ -604,11 +745,12 @@
 
   .bookingRow {
     flex-direction: column;
+    align-items: stretch;
     gap: 8px;
   }
 
   .bookingAction {
-    padding-top: 0;
+    align-self: flex-start;
   }
 
   .saveBar {

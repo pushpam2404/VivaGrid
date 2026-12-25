@@ -126,6 +126,7 @@ export function parseNoticeBody(body: string): Array<ParsedNoticeLine> {
 }
 
 export type ChangedNoticeLine = Extract<ParsedNoticeLine, { type: 'changed' }>;
+export type RemovedNoticeLine = Extract<ParsedNoticeLine, { type: 'removed' }>;
 
 export function latestChangedLines(
   notices: Array<{ kind: string; body: string }>,
@@ -136,5 +137,17 @@ export function latestChangedLines(
   }
   return parseNoticeBody(latestPublished.body).filter(
     (item): item is ChangedNoticeLine => item.type === 'changed',
+  );
+}
+
+export function latestRemovedLines(
+  notices: Array<{ kind: string; body: string }>,
+): Array<RemovedNoticeLine> {
+  const latestPublished = notices.find((notice) => notice.kind === 'published');
+  if (!latestPublished) {
+    return [];
+  }
+  return parseNoticeBody(latestPublished.body).filter(
+    (item): item is RemovedNoticeLine => item.type === 'removed',
   );
 }

@@ -9,7 +9,7 @@ import type { MyBooking, MyPage } from '@/lib/api/types';
 import { formatIstDateTime, formatIstDay, formatIstDayKey } from '@/lib/time';
 import { AvailabilityEditor } from './AvailabilityEditor';
 import { CantMakeDialog } from './CantMakeDialog';
-import { latestChangedLines } from './parseNotices';
+import { latestChangedLines, latestRemovedLines } from './parseNotices';
 import { PrivateBookings } from './PrivateBookings';
 import { PrivateMessages } from './PrivateMessages';
 import styles from './private.module.css';
@@ -158,6 +158,10 @@ export function PrivatePageView() {
 
   const latestChanges = useMemo(
     () => (data ? latestChangedLines(data.notices) : []),
+    [data],
+  );
+  const latestRemoved = useMemo(
+    () => (data ? latestRemovedLines(data.notices) : []),
     [data],
   );
 
@@ -314,26 +318,33 @@ export function PrivatePageView() {
   const isStudent = data.kind === 'student';
   const hasBookings = data.bookings.length > 0;
   const hasChanges = latestChanges.length > 0;
+  const hasRemoved = !hasBookings && latestRemoved.length > 0;
 
-  const bandTone: 'calm' | 'changes' = hasChanges ? 'changes' : 'calm';
+  const bandTone: 'calm' | 'changes' = hasChanges || hasRemoved ? 'changes' : 'calm';
   const bandTitle = hasChanges
     ? isStudent
       ? 'Your viva changed.'
       : latestChanges.length === 1
         ? '1 viva changed.'
         : `${latestChanges.length} vivas changed.`
-    : hasBookings
+    : hasRemoved
       ? isStudent
-        ? 'Your viva is set.'
-        : data.bookings.length === 1
-          ? '1 viva scheduled.'
-          : `${data.bookings.length} vivas scheduled.`
-      : 'No viva scheduled yet.';
+        ? 'Your viva is off the timetable.'
+        : 'A viva was removed.'
+      : hasBookings
+        ? isStudent
+          ? 'Your viva is set.'
+          : data.bookings.length === 1
+            ? '1 viva scheduled.'
+            : `${data.bookings.length} vivas scheduled.`
+        : 'No viva scheduled yet.';
   const bandDetail = hasChanges
     ? 'Check the new time and room below.'
-    : !hasBookings && data.writable && !data.submitted_at
-      ? 'Save when you are free below.'
-      : data.name;
+    : hasRemoved
+      ? 'The coordinator will share a new time.'
+      : !hasBookings && data.writable && !data.submitted_at
+        ? 'Save when you are free below.'
+        : data.name;
 
   return (
     <PrivateShell roundName={data.round_name}>
@@ -346,6 +357,7 @@ export function PrivatePageView() {
           bookings={data.bookings}
           bookingsByDay={bookingsByDay}
           latestChanges={latestChanges}
+          latestRemoved={latestRemoved}
           openRequestSlotIds={openRequestSlotIds}
           calendarUrl={data.calendar_url}
           copiedCalendar={copiedCalendar}

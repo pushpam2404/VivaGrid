@@ -1,9 +1,10 @@
 'use client';
 
 import { Button, Chip } from '@/components/ui';
+import { VivaBlockFace } from '@/components/ui/VivaBlock';
 import type { MyBooking } from '@/lib/api/types';
 import { formatIstDay, formatIstTime } from '@/lib/time';
-import type { ChangedNoticeLine } from './parseNotices';
+import type { ChangedNoticeLine, RemovedNoticeLine } from './parseNotices';
 import styles from './private.module.css';
 
 function calendarPath(calendarUrl: string): string {
@@ -55,6 +56,53 @@ export function CalendarActions({
   );
 }
 
+interface HeroBookingBlockProps {
+  booking: MyBooking;
+  withText: string;
+  changed?: ChangedNoticeLine | null;
+}
+
+function HeroBookingBlock({ booking, withText, changed = null }: HeroBookingBlockProps) {
+  const nowSummary = `${formatIstDay(booking.start_at)}, ${formatIstTime(booking.start_at)} to ${formatIstTime(booking.end_at)}, ${booking.room_name}`;
+
+  return (
+    <div className={styles.heroBlockGroup}>
+      <div className={`${styles.heroBlock} ${changed ? styles.heroBlockMoved : ''}`}>
+        <span className={styles.heroBlockShadow} aria-hidden="true" />
+        <div className={styles.heroBlockBody}>
+          <div className={styles.heroBlockFace}>
+            <div className={styles.bigDay}>{formatIstDay(booking.start_at)}</div>
+            <div className={styles.bigTime}>
+              {`${formatIstTime(booking.start_at)} to ${formatIstTime(booking.end_at)} IST`}
+            </div>
+            <dl className={styles.bigMetaList}>
+              <div className={styles.bigMetaRow}>
+                <dt className={styles.metaLabel}>Where</dt>
+                <dd className={styles.metaValueLarge}>{booking.room_name}</dd>
+              </div>
+              <div className={styles.bigMetaRow}>
+                <dt className={styles.metaLabel}>With</dt>
+                <dd className={styles.metaValueLarge}>{withText}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      {changed ? (
+        <div className={styles.traceWrap} role="region" aria-label="Previous booking">
+          <div className={styles.traceConnector} aria-hidden="true" />
+          <div className={styles.ghostPlace}>
+            <span className={styles.ghostLabel}>Before</span>
+            <span className={styles.ghostOld}>{changed.was.raw}</span>
+            <span className={styles.ghostNow}>{`Now ${nowSummary}`}</span>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export interface ChangeComparisonProps {
   change: ChangedNoticeLine;
   heading?: string;
@@ -80,6 +128,7 @@ export interface PrivateBookingsProps {
   bookings: Array<MyBooking>;
   bookingsByDay: Array<[string, { label: string; items: Array<MyBooking> }]>;
   latestChanges: Array<ChangedNoticeLine>;
+  latestRemoved: Array<RemovedNoticeLine>;
   openRequestSlotIds: Set<number>;
   calendarUrl: string;
   copiedCalendar: boolean;
@@ -93,6 +142,7 @@ export function PrivateBookings({
   bookings,
   bookingsByDay,
   latestChanges,
+  latestRemoved,
   openRequestSlotIds,
   calendarUrl,
   copiedCalendar,
@@ -100,16 +150,42 @@ export function PrivateBookings({
   onCantMake,
 }: PrivateBookingsProps) {
   if (bookings.length === 0) {
+    const removed = latestRemoved[0] ?? null;
+
+    if (removed) {
+      return (
+        <section className={styles.heroSection} aria-labelledby="viva-heading">
+          <h2 className="sr-only" id="viva-heading">
+            {isStudent ? 'Your viva' : 'Your vivas'}
+          </h2>
+          <div className={styles.ghostPlace}>
+            <span className={styles.ghostLabel}>Off the timetable</span>
+            <span className={styles.ghostOld}>
+              {removed.subject ? `${removed.subject} on ${removed.was}` : removed.was}
+            </span>
+            <span className={styles.emptySocketText}>
+              The coordinator will send a message when a new time is published.
+            </span>
+          </div>
+        </section>
+      );
+    }
+
     return (
       <section className={styles.heroSection} aria-labelledby="viva-heading">
-        <h2 className={styles.sectionTitle} id="viva-heading">
+        <h2 className="sr-only" id="viva-heading">
           {isStudent ? 'Your viva' : 'Your vivas'}
         </h2>
-        <p className={styles.stateText}>
-          {isStudent
-            ? 'Your viva has not been published yet. Make sure your availability below is saved.'
-            : 'No vivas are assigned to you in the published timetable yet.'}
-        </p>
+        <div className={styles.emptySocket}>
+          <p className={styles.emptySocketTitle}>
+            {isStudent ? 'No slot yet' : 'No vivas scheduled yet'}
+          </p>
+          <p className={styles.emptySocketText}>
+            {isStudent
+              ? 'Your viva has not been published yet. Make sure your availability below is saved.'
+              : 'No vivas are assigned to you in the published timetable yet.'}
+          </p>
+        </div>
       </section>
     );
   }
@@ -121,6 +197,7 @@ export function PrivateBookings({
 
   if (isStudent) {
     const studentChange = latestChanges[0] ?? null;
+    const examinersText = firstBooking.examiner_names.join(', ') || 'Examiners to be listed';
 
     return (
       <section className={styles.heroSection} aria-labelledby="viva-heading">
@@ -128,29 +205,11 @@ export function PrivateBookings({
           Your viva
         </h2>
 
-        <div className={styles.bigBlock}>
-          <div className={styles.bigDay}>{formatIstDay(firstBooking.start_at)}</div>
-          <div className={styles.bigTime}>
-            {`${formatIstTime(firstBooking.start_at)} to ${formatIstTime(firstBooking.end_at)} IST`}
-          </div>
-
-          <dl className={styles.bigMetaList}>
-            <div className={styles.bigMetaRow}>
-              <dt className={styles.metaLabel}>Where</dt>
-              <dd className={styles.metaValueLarge}>{firstBooking.room_name}</dd>
-            </div>
-            <div className={styles.bigMetaRow}>
-              <dt className={styles.metaLabel}>With</dt>
-              <dd className={styles.metaValueLarge}>
-                {firstBooking.examiner_names.join(', ') || 'Examiners to be listed'}
-              </dd>
-            </div>
-          </dl>
-        </div>
-
-        {studentChange ? (
-          <ChangeComparison change={studentChange} heading="What changed" />
-        ) : null}
+        <HeroBookingBlock
+          booking={firstBooking}
+          withText={examinersText}
+          changed={studentChange}
+        />
 
         <CalendarActions
           calendarUrl={calendarUrl}
@@ -173,7 +232,22 @@ export function PrivateBookings({
     );
   }
 
+  const changedByStudent = new Map<string, ChangedNoticeLine>();
+  for (const change of latestChanges) {
+    if (change.subject) {
+      changedByStudent.set(change.subject, change);
+    }
+  }
+
   const firstOthers = firstBooking.examiner_names.filter((name) => name !== personName);
+  const firstWithText =
+    firstOthers.length > 0
+      ? `${firstBooking.student_name} and ${firstOthers.join(', ')}`
+      : firstBooking.student_name;
+  const firstChange = changedByStudent.get(firstBooking.student_name) ?? null;
+  const otherChanges = latestChanges.filter(
+    (change) => !firstChange || change !== firstChange,
+  );
 
   return (
     <>
@@ -182,27 +256,11 @@ export function PrivateBookings({
           {bookings.length === 1 ? 'Your viva' : 'First viva'}
         </p>
 
-        <div className={styles.bigBlock}>
-          <div className={styles.bigDay}>{formatIstDay(firstBooking.start_at)}</div>
-          <div className={styles.bigTime}>
-            {`${formatIstTime(firstBooking.start_at)} to ${formatIstTime(firstBooking.end_at)} IST`}
-          </div>
-
-          <dl className={styles.bigMetaList}>
-            <div className={styles.bigMetaRow}>
-              <dt className={styles.metaLabel}>Where</dt>
-              <dd className={styles.metaValueLarge}>{firstBooking.room_name}</dd>
-            </div>
-            <div className={styles.bigMetaRow}>
-              <dt className={styles.metaLabel}>With</dt>
-              <dd className={styles.metaValueLarge}>
-                {firstOthers.length > 0
-                  ? `${firstBooking.student_name} and ${firstOthers.join(', ')}`
-                  : firstBooking.student_name}
-              </dd>
-            </div>
-          </dl>
-        </div>
+        <HeroBookingBlock
+          booking={firstBooking}
+          withText={firstWithText}
+          changed={firstChange}
+        />
 
         <CalendarActions
           calendarUrl={calendarUrl}
@@ -213,12 +271,12 @@ export function PrivateBookings({
         />
       </section>
 
-      {latestChanges.length > 0 ? (
+      {otherChanges.length > 0 ? (
         <section className={styles.section} aria-labelledby="changes-heading">
           <h2 className={styles.sectionTitle} id="changes-heading">
-            What changed
+            Other changes
           </h2>
-          {latestChanges.map((change, index) => (
+          {otherChanges.map((change, index) => (
             <ChangeComparison
               key={`${change.subject ?? 'viva'}-${index}`}
               change={change}
@@ -241,24 +299,26 @@ export function PrivateBookings({
                 const otherExaminers = booking.examiner_names.filter(
                   (name) => name !== personName,
                 );
+                const changed = changedByStudent.get(booking.student_name) ?? null;
+                const slotDetail = `${formatIstTime(booking.start_at)} to ${formatIstTime(booking.end_at)} · ${booking.room_name}`;
+                const note = changed
+                  ? `was ${changed.was.when}`
+                  : otherExaminers.length > 0
+                    ? `With ${otherExaminers.join(', ')}`
+                    : undefined;
+
                 return (
                   <li
                     key={`${booking.slot_id}-${booking.student_name}`}
                     className={styles.bookingRow}
                   >
-                    <div className={styles.bookingRowMain}>
-                      <div className={styles.bookingRowTop}>
-                        <span className={styles.bookingTime}>
-                          {`${formatIstTime(booking.start_at)} to ${formatIstTime(booking.end_at)}`}
-                        </span>
-                        <span className={styles.bookingRoom}>{booking.room_name}</span>
-                      </div>
-                      <span className={styles.bookingPerson}>{booking.student_name}</span>
-                      {otherExaminers.length > 0 ? (
-                        <span className={styles.bookingMeta}>
-                          {`With ${otherExaminers.join(', ')}`}
-                        </span>
-                      ) : null}
+                    <div className={styles.bookingBlockSlot}>
+                      <VivaBlockFace
+                        state={changed ? 'moved' : 'still'}
+                        name={booking.student_name}
+                        detail={slotDetail}
+                        note={note}
+                      />
                     </div>
                     <div className={styles.bookingAction}>
                       {openRequestSlotIds.has(booking.slot_id) ? (

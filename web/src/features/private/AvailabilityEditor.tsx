@@ -156,7 +156,7 @@ export function AvailabilityEditor({
       {writable && slots.length > 0 ? (
         <div className={styles.saveBar}>
           <Button
-            variant={primarySave ? 'primary' : 'secondary'}
+            variant={primarySave && (isDirty || submittedAt === null) ? 'primary' : 'secondary'}
             size="large"
             busy={saving}
             disabled={!isDirty && submittedAt !== null}
