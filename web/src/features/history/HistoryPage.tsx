@@ -1,43 +1,16 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { PageTitle } from '@/components/app/PageTitle';
-import {
-  Button,
-  Chip,
-  Dialog,
-  Empty,
-  ErrorNote,
-  Waiting,
-  useToast,
-} from '@/components/ui';
-import { ApiError, api } from '@/lib/api/client';
-import { useRound, useTimetables } from '@/lib/api/hooks';
+import { Button, ButtonLink, Dialog, Empty, ErrorNote, Waiting, useToast } from '@/components/ui';
+import { api } from '@/lib/api/client';
+import type { ApiError } from '@/lib/api/client';
+import { useExaminers, useRooms, useRound, useStudents, useTimetables } from '@/lib/api/hooks';
 import type { Timetable, TimetableSummary } from '@/lib/api/types';
-import { formatIstDateTime } from '@/lib/time';
+import { HistoryEntry } from './HistoryEntry';
+import { toError } from './shared';
 import styles from './history.module.css';
-
-const GOAL_LABELS: Record<string, string> = {
-  fairest: 'Fairest load',
-  fewest_days: 'Fewest examiner days',
-  earliest_finish: 'Earliest finish',
-};
-
-function toError(error: unknown): ApiError {
-  if (error instanceof ApiError) {
-    return error;
-  }
-  return new ApiError(0, 'ERROR', error instanceof Error ? error.message : 'Something went wrong.');
-}
-
-function goalLabel(goal: string | null): string {
-  if (!goal) {
-    return 'None';
-  }
-  return GOAL_LABELS[goal] ?? goal;
-}
 
 export function HistoryPage({ roundId }: { roundId: string }) {
   const router = useRouter();
@@ -50,8 +23,18 @@ export function HistoryPage({ roundId }: { roundId: string }) {
   const [restoring, setRestoring] = useState(false);
   const [deletingNumber, setDeletingNumber] = useState<number | null>(null);
 
-  const timetables = timetablesQuery.data ?? [];
+  const studentsQuery = useStudents(roundId);
+  const examinersQuery = useExaminers(roundId);
+  const roomsQuery = useRooms(roundId);
+
+  const timetables = (timetablesQuery.data ?? []).toSorted((x, y) => y.number - x.number);
   const live = timetables.find((item) => item.is_live) ?? null;
+  const people = {
+    students: new Map((studentsQuery.data ?? []).map((item) => [item.id, item])),
+    examiners: new Map((examinersQuery.data ?? []).map((item) => [item.id, item])),
+    rooms: new Map((roomsQuery.data ?? []).map((item) => [item.id, item])),
+    slots: new Map((roundQuery.data?.slots ?? []).map((item) => [item.id, item])),
+  };
 
   async function handleRestore() {
     if (!restoreTarget) {
@@ -97,131 +80,51 @@ export function HistoryPage({ roundId }: { roundId: string }) {
   const loading = timetablesQuery.isLoading || roundQuery.isLoading;
   const loadError: unknown = timetablesQuery.error ?? roundQuery.error;
 
+  const earlier = timetables.filter((item) => item.number !== live?.number).length;
+  let title = 'Earlier timetables';
+  let detail: string | undefined;
+  if (!loading && !loadError) {
+    title = live ? `Timetable ${live.number} is published.` : 'Nothing is published yet.';
+    if (timetables.length === 0) {
+      detail = 'Nothing has been saved.';
+    } else if (earlier === 0) {
+      detail = 'It is the only one saved.';
+    } else {
+      detail = `${earlier} ${earlier === 1 ? 'other is' : 'others are'} saved here, newest first.`;
+    }
+  }
+
   return (
     <>
-      <PageTitle
-        title="Earlier timetables"
-        subtitle={
-          timetables.length > 0
-            ? `${timetables.length} timetable${timetables.length === 1 ? '' : 's'}${live ? `, Timetable ${live.number} is live` : ''}`
-            : undefined
-        }
-      />
+      <PageTitle title={title} subtitle={detail} />
 
       <div className={styles.content}>
-        {loading ? <Waiting label="Loading timetable history." /> : null}
+        {loading ? <Waiting label="Loading earlier timetables." /> : null}
         {loadError ? <ErrorNote error={toError(loadError)} /> : null}
         <ErrorNote error={actionError} />
 
         {!loading && !loadError && timetables.length === 0 ? (
           <Empty
             title="No timetables yet"
-            description="Generate a timetable on the Timetable page to start the history."
-            actions={
-              <Link className={styles.linkAction} href={`/rounds/${roundId}`}>
-                Go to timetable
-              </Link>
-            }
+            description="Each one you make is kept here, so you can see what changed and go back."
+            actions={<ButtonLink href={`/rounds/${roundId}`}>Go to the timetable</ButtonLink>}
           />
         ) : null}
 
-        {!loading && timetables.length > 0 ? (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">Timetable</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Goal</th>
-                  <th scope="col">Saved</th>
-                  <th scope="col" className={styles.numCol}>
-                    Scheduled
-                  </th>
-                  <th scope="col" className={styles.numCol}>
-                    Unscheduled
-                  </th>
-                  <th scope="col" className={styles.numCol}>
-                    Spread
-                  </th>
-                  <th scope="col" className={styles.numCol}>
-                    Moved
-                  </th>
-                  <th scope="col" className={styles.actionCol}>
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {timetables.map((item) => {
-                  const canRestore = item.status === 'published' && !item.is_live;
-                  const compareAgainst = live && live.number !== item.number ? live.number : null;
-
-                  return (
-                    <tr
-                      key={item.number}
-                      className={item.is_live ? styles.liveRow : undefined}
-                    >
-                      <td className={styles.mono}>Timetable {item.number}</td>
-                      <td>
-                        <div className={styles.statusCell}>
-                          {item.is_live ? (
-                            <Chip tone="published">Live</Chip>
-                          ) : item.status === 'published' ? (
-                            <Chip tone="neutral">Published</Chip>
-                          ) : (
-                            <Chip tone="draft">Draft</Chip>
-                          )}
-                        </div>
-                      </td>
-                      <td>{goalLabel(item.goal)}</td>
-                      <td className={styles.mono}>
-                        {formatIstDateTime(item.published_at ?? item.created_at)}
-                      </td>
-                      <td className={styles.numCol}>{item.metrics.scheduled}</td>
-                      <td className={styles.numCol}>{item.metrics.unscheduled}</td>
-                      <td className={styles.numCol}>{item.metrics.load_spread}</td>
-                      <td className={styles.numCol}>{item.metrics.moved}</td>
-                      <td className={styles.actionCol}>
-                        <div className={styles.actionsCell}>
-                          {compareAgainst !== null ? (
-                            <Link
-                              className={styles.linkAction}
-                              href={`/rounds/${roundId}/compare?a=${compareAgainst}&b=${item.number}`}
-                            >
-                              Compare with Timetable {compareAgainst}
-                            </Link>
-                          ) : null}
-                          {canRestore ? (
-                            <Button
-                              variant="secondary"
-                              size="compact"
-                              onClick={() => setRestoreTarget(item)}
-                            >
-                              Restore as draft
-                            </Button>
-                          ) : null}
-                          {item.status === 'draft' ? (
-                            <Button
-                              variant="quiet"
-                              size="compact"
-                              busy={deletingNumber === item.number}
-                              disabled={deletingNumber !== null}
-                              onClick={() => {
-                                void handleDeleteDraft(item.number);
-                              }}
-                            >
-                              Discard
-                            </Button>
-                          ) : null}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
+        <ol className={styles.list}>
+          {timetables.map((item) => (
+            <HistoryEntry
+              key={item.number}
+              roundId={roundId}
+              item={item}
+              people={people}
+              compareWith={live && live.number !== item.number ? live.number : null}
+              deletingNumber={deletingNumber}
+              onRestore={setRestoreTarget}
+              onDiscard={(number) => void handleDeleteDraft(number)}
+            />
+          ))}
+        </ol>
       </div>
 
       <Dialog

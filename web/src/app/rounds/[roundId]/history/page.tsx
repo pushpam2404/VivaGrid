@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import { HistoryPage } from '@/features/history/HistoryPage';
 
+export const metadata = { title: "Earlier timetables · VivaGrid" };
+
 async function HistoryRouteInner({
   params,
 }: {

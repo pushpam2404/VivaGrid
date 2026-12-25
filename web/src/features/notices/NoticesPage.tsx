@@ -20,7 +20,7 @@ function previewWords({ waiting, sent, failed }: EmailStatus, blocked: boolean) 
       heading: 'Who hasn’t been emailed, and what they’ll read',
       note: blocked
         ? 'These are the messages from the latest publish. None has been emailed.'
-        : 'These are the messages from the latest publish. None has been sent yet.',
+        : 'These are the messages from the latest publish. None has been sent yet. Unsent invitations and older messages go out with them.',
     };
   }
   if (waiting === 0 && failed.length === 0) {
