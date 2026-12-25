@@ -1,27 +1,18 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { Button, Chip, ErrorNote, Waiting, useToast } from '@/components/ui';
+import { StatusBand } from '@/components/app/StatusBand';
+import { Button, ButtonLink, ErrorNote, Waiting, useToast } from '@/components/ui';
 import { ApiError, api } from '@/lib/api/client';
 import type { MyBooking, MyPage } from '@/lib/api/types';
-import { formatIstDateTime, formatIstDay, formatIstDayKey, formatIstTime } from '@/lib/time';
+import { formatIstDateTime, formatIstDay, formatIstDayKey } from '@/lib/time';
 import { AvailabilityEditor } from './AvailabilityEditor';
 import { CantMakeDialog } from './CantMakeDialog';
+import { latestChangedLines } from './parseNotices';
+import { PrivateBookings } from './PrivateBookings';
+import { PrivateMessages } from './PrivateMessages';
 import styles from './private.module.css';
-
-function requestStatusLabel(status: string): string {
-  if (status === 'open') {
-    return 'Waiting for coordinator';
-  }
-  if (status === 'declined') {
-    return 'Declined';
-  }
-  if (status === 'resolved') {
-    return 'Resolved';
-  }
-  return status;
-}
 
 function subscribeHash(callback: () => void): () => void {
   window.addEventListener('hashchange', callback);
@@ -39,48 +30,26 @@ function getServerHashToken(): string | null {
   return null;
 }
 
-function calendarPath(calendarUrl: string): string {
-  const url = new URL(calendarUrl, 'http://calendar.local');
-  return `${url.pathname}${url.search}`;
-}
-
-interface CalendarActionsProps {
-  calendarUrl: string;
-  hasBookings: boolean;
-  copied: boolean;
-  onCopy: () => void;
-}
-
-function CalendarActions({
-  calendarUrl,
-  hasBookings,
-  copied,
-  onCopy,
-}: CalendarActionsProps) {
+function PrivateShell({
+  roundName,
+  children,
+}: {
+  roundName?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <>
-      <div className={styles.calendarActions}>
-        <Button
-          variant="secondary"
-          className={styles.calendarButton}
-          onClick={onCopy}
-        >
-          {copied ? 'Calendar link copied' : 'Copy calendar link'}
-        </Button>
-        {hasBookings ? (
-          <a
-            className={styles.calendarButton}
-            href={calendarPath(calendarUrl)}
-            download="my-vivas.ics"
-          >
-            Download .ics
-          </a>
-        ) : null}
-      </div>
-      <p className={styles.calendarNote}>
-        Paste the link into your calendar app and it will follow changes, though that can take a few hours. The downloaded file won&apos;t update.
-      </p>
-    </>
+    <div className={styles.shell}>
+      <header className={styles.header}>
+        <div className={styles.headerInner}>
+          <Link href="/" className={styles.brand}>
+            VivaGrid
+          </Link>
+          {roundName ? <span className={styles.roundName}>{roundName}</span> : null}
+        </div>
+      </header>
+      <main className={styles.main}>{children}</main>
+      <footer className={styles.footer}>All times are IST. Bookmark this private link.</footer>
+    </div>
   );
 }
 
@@ -90,6 +59,7 @@ export function PrivatePageView() {
   const [data, setData] = useState<MyPage | null>(null);
   const [loadError, setLoadError] = useState<ApiError | null>(null);
   const [resolvedToken, setResolvedToken] = useState<string | null>(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
 
   const [savingAvailability, setSavingAvailability] = useState(false);
   const [availabilityError, setAvailabilityError] = useState<ApiError | null>(null);
@@ -102,26 +72,22 @@ export function PrivatePageView() {
   const [copiedCalendar, setCopiedCalendar] = useState(false);
   const markedReadRef = useRef(false);
 
-  useEffect(() => {
-    if (!token) {
-      return;
-    }
-
+  const loadPage = useCallback((activeToken: string) => {
     let active = true;
 
-    api<MyPage>('/my', { token })
+    api<MyPage>('/my', { token: activeToken })
       .then((page) => {
         if (!active) {
           return;
         }
         setData(page);
         setLoadError(null);
-        setResolvedToken(token);
+        setResolvedToken(activeToken);
 
         const hasUnread = page.notices.some((notice) => notice.read_at === null);
         if (hasUnread && !markedReadRef.current) {
           markedReadRef.current = true;
-          void api<void>('/my/notices/read', { method: 'POST', token }).catch(() => {
+          void api<void>('/my/notices/read', { method: 'POST', token: activeToken }).catch(() => {
             markedReadRef.current = false;
           });
         }
@@ -138,13 +104,20 @@ export function PrivatePageView() {
             new ApiError(0, 'LOAD_FAILED', 'This page could not be loaded. Try again.'),
           );
         }
-        setResolvedToken(token);
+        setResolvedToken(activeToken);
       });
 
     return () => {
       active = false;
     };
-  }, [token]);
+  }, []);
+
+  useEffect(() => {
+    if (!token) {
+      return;
+    }
+    return loadPage(token);
+  }, [token, reloadNonce, loadPage]);
 
   const bookingsByDay = useMemo(() => {
     if (!data) {
@@ -182,6 +155,11 @@ export function PrivatePageView() {
     }
     return map;
   }, [data]);
+
+  const latestChanges = useMemo(
+    () => (data ? latestChangedLines(data.notices) : []),
+    [data],
+  );
 
   async function handleCopyCalendar() {
     if (!data) {
@@ -262,258 +240,129 @@ export function PrivatePageView() {
 
   if (loading) {
     return (
-      <main className={styles.page}>
-        <div className={styles.sheet}>
-          <header className={styles.header}>
-            <Link href="/" className={styles.brand}>
-              VivaGrid
-            </Link>
-          </header>
-          <div className={styles.stateBlock}>
-            <Waiting label="Loading your page." />
-          </div>
+      <PrivateShell>
+        <StatusBand title="Loading your page." detail="One moment." />
+        <div className={styles.stateBlock}>
+          <Waiting label="Loading your viva details." />
         </div>
-      </main>
+      </PrivateShell>
     );
   }
 
   if (token === '' || loadError?.status === 401) {
     return (
-      <main className={styles.page}>
-        <div className={styles.sheet}>
-          <header className={styles.header}>
-            <Link href="/" className={styles.brand}>
-              VivaGrid
-            </Link>
-          </header>
-          <div className={styles.stateBlock}>
-            <h1 className={styles.stateTitle}>This link no longer works</h1>
-            <p className={styles.stateText}>
-              Ask the coordinator for a new private link to view your viva and availability.
-            </p>
-          </div>
+      <PrivateShell>
+        <StatusBand
+          tone="broken"
+          title="This link no longer works."
+          detail="Ask the coordinator for a new private link."
+          actions={<ButtonLink href="/">Go to VivaGrid</ButtonLink>}
+        />
+        <div className={styles.stateBlock}>
+          <p className={styles.stateText}>
+            Private links stop working if the coordinator replaces them or the round is
+            removed. Ask them to send your current link.
+          </p>
         </div>
-      </main>
+      </PrivateShell>
     );
   }
 
   if (loadError?.status === 404) {
     return (
-      <main className={styles.page}>
-        <div className={styles.sheet}>
-          <header className={styles.header}>
-            <Link href="/" className={styles.brand}>
-              VivaGrid
-            </Link>
-          </header>
-          <div className={styles.stateBlock}>
-            <h1 className={styles.stateTitle}>This demo has ended</h1>
-            <p className={styles.stateText}>
-              Demos last 24 hours. Start a new demo from the home page if you want to explore again.
-            </p>
-            <Link href="/" className={styles.brand}>
-              Go to VivaGrid
-            </Link>
-          </div>
+      <PrivateShell>
+        <StatusBand
+          title="This demo has ended."
+          detail="Demos last 24 hours."
+          actions={<ButtonLink href="/">Go to VivaGrid</ButtonLink>}
+        />
+        <div className={styles.stateBlock}>
+          <p className={styles.stateText}>
+            Start a new demo from the home page if you want to explore again.
+          </p>
         </div>
-      </main>
+      </PrivateShell>
     );
   }
 
   if (loadError || !data) {
     return (
-      <main className={styles.page}>
-        <div className={styles.sheet}>
-          <header className={styles.header}>
-            <Link href="/" className={styles.brand}>
-              VivaGrid
-            </Link>
-          </header>
-          <div className={styles.stateBlock}>
-            <ErrorNote error={loadError ?? { message: 'This page could not be loaded.' }} />
-          </div>
+      <PrivateShell>
+        <StatusBand
+          tone="broken"
+          title="Couldn't load your page."
+          detail="Try again in a moment."
+          actions={
+            <Button
+              variant="primary"
+              onClick={() => {
+                setResolvedToken(null);
+                setReloadNonce((n) => n + 1);
+              }}
+            >
+              Try again
+            </Button>
+          }
+        />
+        <div className={styles.stateBlock}>
+          <ErrorNote error={loadError ?? { message: 'This page could not be loaded.' }} />
         </div>
-      </main>
+      </PrivateShell>
     );
   }
 
   const isStudent = data.kind === 'student';
+  const hasBookings = data.bookings.length > 0;
+  const hasChanges = latestChanges.length > 0;
+
+  const bandTone: 'calm' | 'changes' = hasChanges ? 'changes' : 'calm';
+  const bandTitle = hasChanges
+    ? isStudent
+      ? 'Your viva changed.'
+      : latestChanges.length === 1
+        ? '1 viva changed.'
+        : `${latestChanges.length} vivas changed.`
+    : hasBookings
+      ? isStudent
+        ? 'Your viva is set.'
+        : data.bookings.length === 1
+          ? '1 viva scheduled.'
+          : `${data.bookings.length} vivas scheduled.`
+      : 'No viva scheduled yet.';
+  const bandDetail = hasChanges
+    ? 'Check the new time and room below.'
+    : !hasBookings && data.writable && !data.submitted_at
+      ? 'Save when you are free below.'
+      : data.name;
 
   return (
-    <main className={styles.page}>
-      <div className={styles.sheet}>
-        <header className={styles.header}>
-          <Link href="/" className={styles.brand}>
-            VivaGrid
-          </Link>
-          <span className={styles.roundName}>{data.round_name}</span>
-        </header>
+    <PrivateShell roundName={data.round_name}>
+      <StatusBand tone={bandTone} title={bandTitle} detail={bandDetail} />
 
-        <section className={styles.section}>
-          <h1 className={styles.personName}>{data.name}</h1>
-        </section>
+      <div className={styles.stack}>
+        <PrivateBookings
+          isStudent={isStudent}
+          personName={data.name}
+          bookings={data.bookings}
+          bookingsByDay={bookingsByDay}
+          latestChanges={latestChanges}
+          openRequestSlotIds={openRequestSlotIds}
+          calendarUrl={data.calendar_url}
+          copiedCalendar={copiedCalendar}
+          onCopyCalendar={() => {
+            void handleCopyCalendar();
+          }}
+          onCantMake={(booking) => {
+            setRequestError(null);
+            setRequestTarget(booking);
+          }}
+        />
 
-        <section className={styles.section} aria-labelledby="viva-heading">
-          <h2 className={styles.sectionTitle} id="viva-heading">
-            {isStudent ? 'Your viva' : `Your vivas (${data.bookings.length})`}
-          </h2>
-
-          {data.bookings.length === 0 ? (
-            <p className={styles.mutedText}>
-              {isStudent
-                ? 'Your viva has not been published yet.'
-                : 'No vivas are assigned to you in the published timetable yet.'}
-            </p>
-          ) : isStudent ? (
-            data.bookings.map((booking) => (
-              <div key={booking.slot_id} className={styles.vivaCard}>
-                <div className={styles.vivaDay}>{formatIstDay(booking.start_at)}</div>
-                <div className={styles.vivaTime}>
-                  {formatIstTime(booking.start_at)} to {formatIstTime(booking.end_at)} IST
-                </div>
-                <dl className={styles.vivaDetails}>
-                  <dt className={styles.detailLabel}>Room</dt>
-                  <dd className={styles.detailValue}>{booking.room_name}</dd>
-                  <dt className={styles.detailLabel}>Examiners</dt>
-                  <dd className={styles.detailValue}>
-                    {booking.examiner_names.join(', ') || 'None listed'}
-                  </dd>
-                </dl>
-                <div className={styles.actionsRow}>
-                  <CalendarActions
-                    calendarUrl={data.calendar_url}
-                    hasBookings={data.bookings.length > 0}
-                    copied={copiedCalendar}
-                    onCopy={() => {
-                      void handleCopyCalendar();
-                    }}
-                  />
-                  {openRequestSlotIds.has(booking.slot_id) ? (
-                    <Chip tone="marked">Request sent</Chip>
-                  ) : (
-                    <Button
-                      variant="secondary"
-                      className={styles.touchButton}
-                      onClick={() => {
-                        setRequestError(null);
-                        setRequestTarget(booking);
-                      }}
-                    >
-                      I can&apos;t make this
-                    </Button>
-                  )}
-                </div>
-              </div>
-            ))
-          ) : (
-            <>
-              {bookingsByDay.map(([dayKey, group]) => (
-                <div key={dayKey} className={styles.examinerDayGroup}>
-                  <h3 className={styles.dayHeading}>{group.label}</h3>
-                  {group.items.map((booking) => {
-                    const otherExaminers = booking.examiner_names.filter(
-                      (name) => name !== data.name,
-                    );
-                    return (
-                      <div
-                        key={`${booking.slot_id}-${booking.student_name}`}
-                        className={styles.examinerBooking}
-                      >
-                        <div className={styles.examinerBookingTop}>
-                          <span className={styles.examinerSlotTime}>
-                            {formatIstTime(booking.start_at)} to {formatIstTime(booking.end_at)}
-                          </span>
-                          <span className={styles.examinerRoom}>{booking.room_name}</span>
-                        </div>
-                        <span className={styles.detailValue}>{booking.student_name}</span>
-                        {otherExaminers.length > 0 ? (
-                          <span className={styles.examinerMeta}>
-                            With {otherExaminers.join(', ')}
-                          </span>
-                        ) : null}
-                        <div className={styles.inlineAction}>
-                          {openRequestSlotIds.has(booking.slot_id) ? (
-                            <Chip tone="marked">Request sent</Chip>
-                          ) : (
-                            <Button
-                              variant="secondary"
-                              size="compact"
-                              onClick={() => {
-                                setRequestError(null);
-                                setRequestTarget(booking);
-                              }}
-                            >
-                              I can&apos;t make this
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-              <CalendarActions
-                calendarUrl={data.calendar_url}
-                hasBookings={data.bookings.length > 0}
-                copied={copiedCalendar}
-                onCopy={() => {
-                  void handleCopyCalendar();
-                }}
-              />
-            </>
-          )}
-        </section>
-
-        {data.notices.length > 0 ? (
-          <section className={styles.section} aria-labelledby="notices-heading">
-            <h2 className={styles.sectionTitle} id="notices-heading">
-              Notices ({data.notices.length})
-            </h2>
-            <div className={styles.noticeList}>
-              {data.notices.map((notice) => (
-                <article
-                  key={notice.id}
-                  className={[
-                    styles.noticeItem,
-                    notice.read_at === null ? styles.noticeItemUnread : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  <div className={styles.noticeHead}>
-                    {notice.read_at === null ? <Chip tone="marked">New</Chip> : <span>Notice</span>}
-                    <span>{formatIstDateTime(notice.created_at)}</span>
-                  </div>
-                  <p className={styles.noticeBody}>{notice.body}</p>
-                </article>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        {data.requests.length > 0 ? (
-          <section className={styles.section} aria-labelledby="requests-heading">
-            <h2 className={styles.sectionTitle} id="requests-heading">
-              Your requests ({data.requests.length})
-            </h2>
-            <div className={styles.requestList}>
-              {data.requests.map((request) => (
-                <div
-                  key={`${request.slot_id}-${request.created_at}`}
-                  className={styles.requestItem}
-                >
-                  <div className={styles.requestTop}>
-                    <strong>{slotLabelById.get(request.slot_id) ?? 'Requested slot'}</strong>
-                    <Chip tone={request.status === 'open' ? 'marked' : 'neutral'}>
-                      {requestStatusLabel(request.status)}
-                    </Chip>
-                  </div>
-                  <span className={styles.mutedText}>{request.reason}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
+        <PrivateMessages
+          notices={data.notices}
+          requests={data.requests}
+          slotLabelById={slotLabelById}
+        />
 
         <AvailabilityEditor
           key={availabilityVersion}
@@ -521,12 +370,11 @@ export function PrivatePageView() {
           writable={data.writable}
           submittedAt={data.submitted_at}
           saving={savingAvailability}
+          primarySave={!hasBookings}
           error={availabilityError}
           onSave={handleSaveAvailability}
         />
       </div>
-
-      <p className={styles.footerNote}>All times are IST. Bookmark this private link.</p>
 
       <CantMakeDialog
         booking={requestTarget}
@@ -538,6 +386,6 @@ export function PrivatePageView() {
         }}
         onSubmit={handleSendRequest}
       />
-    </main>
+    </PrivateShell>
   );
 }

@@ -13,6 +13,7 @@ export interface AvailabilityEditorProps {
   writable: boolean;
   submittedAt: string | null;
   saving: boolean;
+  primarySave?: boolean;
   error: ErrorLike | null;
   onSave: (slotIds: Array<number>) => Promise<void>;
 }
@@ -34,6 +35,7 @@ export function AvailabilityEditor({
   writable,
   submittedAt,
   saving,
+  primarySave = false,
   error,
   onSave,
 }: AvailabilityEditorProps) {
@@ -81,25 +83,27 @@ export function AvailabilityEditor({
       </h2>
 
       {!writable ? (
-        <p className={styles.mutedText}>
-          Availability is closed. Ask the coordinator to change it.
+        <p className={styles.sectionSubtitle}>
+          Availability is closed. Ask the coordinator if you need to change a time.
         </p>
-      ) : null}
-
-      {writable && !submittedAt ? (
-        <p className={styles.mutedText} style={{ marginBottom: 12 }}>
-          Select every slot when you can attend, then save.
+      ) : !submittedAt ? (
+        <p className={styles.sectionSubtitle}>
+          Tap every time you can attend, then save.
         </p>
-      ) : null}
+      ) : (
+        <p className={styles.sectionSubtitle}>
+          Tap any time to switch whether you can attend, then save.
+        </p>
+      )}
 
       {slots.length === 0 ? (
-        <p className={styles.mutedText}>This round does not have any slots yet.</p>
+        <p className={styles.stateText}>This round does not have any slots yet.</p>
       ) : (
         <>
           <div className={styles.availabilityLegend} aria-label="Availability key">
             <span className={styles.legendItem}>
               <span className={styles.legendSwatchOpen} aria-hidden="true">
-                <Check size={11} strokeWidth={2.2} />
+                <Check size={12} strokeWidth={2.4} />
               </span>
               <span>Available</span>
             </span>
@@ -108,6 +112,7 @@ export function AvailabilityEditor({
               <span>Not available</span>
             </span>
           </div>
+
           <div className={styles.availabilityGroups}>
             {dayGroups.map(([dayKey, group]) => (
               <div key={dayKey} className={styles.availabilityDay}>
@@ -130,7 +135,7 @@ export function AvailabilityEditor({
                         disabled={!writable || saving}
                         onClick={() => toggleSlot(slot.id)}
                       >
-                        {open ? <Check size={13} strokeWidth={2.2} aria-hidden="true" /> : null}
+                        {open ? <Check size={14} strokeWidth={2.4} aria-hidden="true" /> : null}
                         <span>{formatIstTime(slot.start_at)}</span>
                       </button>
                     );
@@ -143,7 +148,7 @@ export function AvailabilityEditor({
       )}
 
       {error ? (
-        <div style={{ marginTop: 12 }}>
+        <div className={styles.errorSpacer}>
           <ErrorNote error={error} />
         </div>
       ) : null}
@@ -151,8 +156,8 @@ export function AvailabilityEditor({
       {writable && slots.length > 0 ? (
         <div className={styles.saveBar}>
           <Button
-            variant="primary"
-            className={styles.touchButton}
+            variant={primarySave ? 'primary' : 'secondary'}
+            size="large"
             busy={saving}
             disabled={!isDirty && submittedAt !== null}
             onClick={() => {
@@ -164,7 +169,6 @@ export function AvailabilityEditor({
           {isDirty ? (
             <Button
               variant="quiet"
-              className={styles.touchButton}
               disabled={saving}
               onClick={() => setSelected(new Set(initialOpen))}
             >

@@ -53,7 +53,7 @@ export function CantMakeDialog({
       footer={
         <>
           <Button variant="quiet" onClick={handleClose} disabled={busy}>
-            Close
+            Cancel
           </Button>
           <Button
             variant="primary"
@@ -70,12 +70,11 @@ export function CantMakeDialog({
       {booking ? (
         <>
           <p className={styles.dialogSlot}>
-            {formatIstDay(booking.start_at)}, {formatIstTime(booking.start_at)} to{' '}
-            {formatIstTime(booking.end_at)} IST, {booking.room_name}
+            {`${formatIstDay(booking.start_at)}, ${formatIstTime(booking.start_at)} to ${formatIstTime(booking.end_at)} IST, ${booking.room_name}`}
           </p>
           <p className={styles.dialogCopy}>
-            This removes the slot from your availability and tells the coordinator. Your viva
-            doesn&apos;t move until the coordinator repairs the timetable.
+            This marks you unavailable for this slot and sends a message to the coordinator.
+            Your viva stays as it is until the coordinator repairs the timetable.
           </p>
           <TextareaField
             label="Reason"
@@ -93,7 +92,7 @@ export function CantMakeDialog({
             placeholder="For example: travelling out of town or another obligation"
           />
           {error ? (
-            <div style={{ marginTop: 12 }}>
+            <div className={styles.errorSpacer}>
               <ErrorNote error={error} />
             </div>
           ) : null}
