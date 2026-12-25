@@ -39,8 +39,8 @@ function roundStateLine(round: Round, nowMs: number | null): string {
   }
 
   return round.live_timetable_id !== null
-    ? 'Published. Open it to handle changes or send messages.'
-    : 'Not published yet. Add people and rooms, or make the first timetable.';
+    ? 'Published. Open it to see the timetable or make changes.'
+    : 'Not published yet. Open it to see the next step.';
 }
 
 function getRoundsBand({

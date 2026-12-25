@@ -73,50 +73,53 @@ export function SignInForm() {
       />
 
       <div className={styles.body}>
-        {alreadySignedIn ? (
-          <p className={styles.note}>
-            Or start a separate demo round with fictional data below.
-          </p>
-        ) : (
-          <form
-            className={styles.form}
-            onSubmit={(event) => {
-              void handleSubmit(event);
-            }}
-            noValidate
-          >
-            <Field
-              label="Coordinator password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value);
-                if (error) {
-                  setError(null);
-                }
+        <div className={styles.formColumn}>
+          {alreadySignedIn ? (
+            <p className={styles.note}>
+              You have coordinator access for this browser. Use the button above to open your
+              rounds, or try a separate fictional demo round alongside it.
+            </p>
+          ) : (
+            <form
+              className={styles.form}
+              onSubmit={(event) => {
+                void handleSubmit(event);
               }}
-              error={error?.fields?.password ?? null}
-              required
-            />
+              noValidate
+            >
+              <Field
+                label="Coordinator password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  if (error) {
+                    setError(null);
+                  }
+                }}
+                error={error?.fields?.password ?? null}
+                required
+              />
 
-            {error ? <ErrorNote error={error} /> : null}
+              {error ? <ErrorNote error={error} /> : null}
 
-            <div className={styles.submitRow}>
-              <Button type="submit" variant="primary" size="large" busy={busy}>
-                {busy ? 'Signing in' : 'Sign in'}
-              </Button>
-            </div>
-          </form>
-        )}
+              <div className={styles.submitRow}>
+                <Button type="submit" variant="primary" size="large" busy={busy}>
+                  {busy ? 'Signing in' : 'Sign in'}
+                </Button>
+              </div>
+            </form>
+          )}
+        </div>
 
         <section className={styles.secondChoice} aria-labelledby="demo-choice-heading">
           <h2 className={styles.secondHeading} id="demo-choice-heading">
             Just looking around?
           </h2>
           <p className={styles.note}>
-            Try a demo round with fictional data. It opens straight away, needs no password,
-            and deletes itself after 24 hours.
+            Open a demo round with fictional students, examiners and rooms. It needs no
+            password and deletes itself after 24 hours.
           </p>
           <DemoButton label="Try the demo" variant="secondary" inlineStatus />
         </section>
