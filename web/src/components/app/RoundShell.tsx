@@ -88,8 +88,9 @@ export function RoundShell({ roundId, children }: { roundId: string; children: R
   }, [switcherOpen]);
 
   const openRequests = requests?.filter((req) => req.status === 'open').length ?? 0;
-  const waitingEmails = emailStatus?.waiting ?? 0;
-  const failedEmails = emailStatus?.failed.length ?? 0;
+  const sendable = round?.is_demo ? undefined : emailStatus;
+  const waitingEmails = sendable?.waiting ?? 0;
+  const failedEmails = sendable?.failed.length ?? 0;
   const messagesCount = openRequests + waitingEmails + failedEmails;
   const messagesMeaning = [
     waitingEmails > 0 ? `${waitingEmails} ${waitingEmails === 1 ? 'email' : 'emails'} not sent yet` : '',

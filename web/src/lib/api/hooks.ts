@@ -7,6 +7,7 @@ import type {
   EmailStatus,
   Examiner,
   Me,
+  Messages,
   Room,
   RoundDetail,
   RoundRequest,
@@ -28,6 +29,7 @@ export const apiKeys = {
   conflicts: (roundId: string) => `/rounds/${roundId}/conflicts`,
   requests: (roundId: string) => `/rounds/${roundId}/requests`,
   emails: (roundId: string) => `/rounds/${roundId}/emails`,
+  messages: (roundId: string) => `/rounds/${roundId}/messages`,
   links: (roundId: string) => `/rounds/${roundId}/links`,
   compare: (roundId: string, a: number, b: number) =>
     `/rounds/${roundId}/timetables/compare?a=${a}&b=${b}`,
@@ -89,4 +91,8 @@ export function useRequests(id: string | null | undefined) {
 
 export function useEmails(id: string | null | undefined) {
   return useSWR<EmailStatus>(roundKey(id, apiKeys.emails), fetcher);
+}
+
+export function useMessages(id: string | null | undefined) {
+  return useSWR<Messages>(roundKey(id, apiKeys.messages), fetcher);
 }

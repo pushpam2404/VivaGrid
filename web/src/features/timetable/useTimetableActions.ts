@@ -98,6 +98,7 @@ export function useTimetableActions({
         : Promise.resolve(),
       mutate(apiKeys.conflicts(roundId)),
       mutate(apiKeys.emails(roundId)),
+      mutate(apiKeys.messages(roundId)),
     ]);
   }, [mutate, roundId, resolvedNumber]);
 
@@ -240,6 +241,7 @@ export function useTimetableActions({
         mutate(apiKeys.timetables(roundId)),
         mutate(apiKeys.timetable(roundId, published.number), published, false),
         mutate(apiKeys.emails(roundId)),
+        mutate(apiKeys.messages(roundId)),
         mutate(apiKeys.conflicts(roundId)),
       ]);
       pushToast({

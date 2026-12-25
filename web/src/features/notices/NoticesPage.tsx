@@ -6,11 +6,10 @@ import { StatusBand } from '@/components/app/StatusBand';
 import { blockRows } from '@/components/board/blockRows';
 import { Button, ButtonLink, ErrorNote, Waiting } from '@/components/ui';
 import { toError } from '@/features/history/shared';
-import { useEmails, useMe, useRequests, useRound } from '@/lib/api/hooks';
+import { useEmails, useMe, useMessages, useRequests, useRound } from '@/lib/api/hooks';
 import type { EmailStatus } from '@/lib/api/types';
 import { Letter } from './Letter';
 import { MessagePreview } from './MessagePreview';
-import { invitationLine } from './messageText';
 import { Requests } from './Requests';
 import { useSendEmails } from './useSendEmails';
 import styles from './notices.module.css';
@@ -39,16 +38,18 @@ function previewWords({ waiting, sent, failed }: EmailStatus, blocked: boolean) 
 export function NoticesPage({ roundId }: { roundId: string }) {
   const roundQuery = useRound(roundId);
   const emailsQuery = useEmails(roundId);
+  const messagesQuery = useMessages(roundId);
   const requestsQuery = useRequests(roundId);
   const me = useMe();
-  const mail = useSendEmails(roundId, emailsQuery.data, () => emailsQuery.mutate());
+  const mail = useSendEmails(roundId, emailsQuery.data, () => Promise.all([emailsQuery.mutate(), messagesQuery.mutate()]));
 
   const round = roundQuery.data;
   const emails = emailsQuery.data;
+  const messages = messagesQuery.data;
   const requests = requestsQuery.data;
-  const loadError: unknown = roundQuery.error ?? emailsQuery.error ?? requestsQuery.error;
+  const loadError: unknown = roundQuery.error ?? emailsQuery.error ?? messagesQuery.error ?? requestsQuery.error;
 
-  if (!round || !emails || !requests) {
+  if (!round || !emails || !messages || !requests) {
     return (
       <>
         <PageTitle title="Messages" />
@@ -113,14 +114,13 @@ export function NoticesPage({ roundId }: { roundId: string }) {
   }
 
   const total = waiting + sent + failed;
-  const risen = sent + (mail.sending && progress ? progress.sent : 0);
   const picture = total === 0 ? undefined : {
     rows: blockRows([
-      ...Array<string>(Math.min(risen, total)).fill('#'),
-      ...Array<string>(Math.max(0, total - risen - failed)).fill('.'),
-      ...Array<string>(Math.min(failed, total - risen)).fill('*'),
+      ...Array<string>(sent).fill('#'),
+      ...Array<string>(waiting).fill('.'),
+      ...Array<string>(failed).fill('*'),
     ]),
-    caption: `One place per email. ${risen} of ${total} sent${failed > 0 ? `, ${failed} failed` : ''}`,
+    caption: `One place per email. ${sent} of ${total} sent${failed > 0 ? `, ${failed} failed` : ''}`,
   };
 
   return (
@@ -173,7 +173,7 @@ export function NoticesPage({ roundId }: { roundId: string }) {
         ) : null}
 
         {round.live_timetable_id === null ? null : (
-          <MessagePreview round={round} {...previewWords(emails, blocked)} />
+          <MessagePreview messages={messages.published} {...previewWords(emails, blocked)} />
         )}
 
         <div className={styles.columns}>
@@ -201,11 +201,7 @@ export function NoticesPage({ roundId }: { roundId: string }) {
             </p>
             <details className={styles.answered}>
               <summary>Read the invitation</summary>
-              <Letter
-                subject={`Your private page for ${round.name}`}
-                name="(their name)"
-                lines={[invitationLine(round.name)]}
-              />
+              <Letter subject={messages.invitation.subject} text={messages.invitation.text} />
             </details>
             {blocked ? null : (
               <div>

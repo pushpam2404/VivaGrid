@@ -133,10 +133,6 @@
   line-height: 1.25;
 }
 
-.letterBeside .letterFoot {
-  margin-top: auto;
-}
-
 .letterBelow {
   display: none;
 }
@@ -191,8 +187,8 @@
   font-weight: 600;
 }
 
-.letterFoot {
-  color: var(--ink-soft);
+.letterText {
+  white-space: pre-line;
 }
 
 .names {

@@ -22,6 +22,7 @@ export type InvitationsResult = Schemas['InvitationsOut'];
 export type Link = Schemas['LinkOut'];
 export type Login = Schemas['Login'];
 export type Me = Schemas['Me'];
+export type Messages = Schemas['MessagesOut'];
 export type Metrics = Schemas['MetricsOut'];
 export type Move = Schemas['MoveOut'];
 export type MyBooking = Schemas['MyBooking'];
