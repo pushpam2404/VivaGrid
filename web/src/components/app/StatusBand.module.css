@@ -40,7 +40,7 @@
 .broken {
   --band: var(--correction);
   --band-ink: #fff;
-  --band-soft: var(--correction-wash);
+  --band-soft: var(--correction-wash); --btn-secondary-border: rgb(255 255 255 / 75%);
 }
 
 .top {

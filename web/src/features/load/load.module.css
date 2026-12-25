@@ -97,7 +97,8 @@
   bottom: -6px;
   width: 2px;
   margin-left: -2px;
-  background: var(--marker-line);
+  background: var(--ink-deep);
+  box-shadow: 0 0 0 2px var(--sheet);
 }
 
 .total {
@@ -115,7 +116,7 @@
 .axis span {
   position: absolute;
   bottom: 0;
-  color: var(--marker-line);
+  color: var(--ink-deep);
   white-space: nowrap;
 }
 
