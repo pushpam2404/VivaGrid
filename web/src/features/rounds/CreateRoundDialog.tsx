@@ -23,6 +23,16 @@ function defaultDates(): { first: string; last: string } {
   };
 }
 
+const ADVANCED_FIELDS = new Set([
+  'day_start',
+  'day_end',
+  'viva_minutes',
+  'gap_minutes',
+  'daily_limit',
+  'notice_minutes',
+  'breaks',
+]);
+
 export function CreateRoundDialog({ open, onClose, onCreated }: CreateRoundDialogProps) {
   const defaults = defaultDates();
   const [name, setName] = useState('');
@@ -39,6 +49,7 @@ export function CreateRoundDialog({ open, onClose, onCreated }: CreateRoundDialo
   const [noticeMinutes, setNoticeMinutes] = useState('360');
   const [requireSubject, setRequireSubject] = useState(true);
   const [availabilityOpen, setAvailabilityOpen] = useState(true);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
 
@@ -61,6 +72,15 @@ export function CreateRoundDialog({ open, onClose, onCreated }: CreateRoundDialo
     if (busy) {
       return;
     }
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      setError(
+        new ApiError(400, 'EMPTY_NAME', 'Give the round a name.', {
+          name: 'Enter a name for this round.',
+        }),
+      );
+      return;
+    }
     setBusy(true);
     setError(null);
 
@@ -68,7 +88,7 @@ export function CreateRoundDialog({ open, onClose, onCreated }: CreateRoundDialo
       const created = await api<Round>('/rounds', {
         method: 'POST',
         body: {
-          name: name.trim(),
+          name: trimmedName,
           first_day: firstDay,
           last_day: lastDay,
           day_start: dayStart,
@@ -84,16 +104,25 @@ export function CreateRoundDialog({ open, onClose, onCreated }: CreateRoundDialo
       });
       onCreated(created);
     } catch (error_: unknown) {
-      if (error_ instanceof ApiError) {
-        setError(error_);
-      } else {
-        setError(new ApiError(0, 'CREATE_FAILED', 'Could not create the round. Try again.'));
+      const apiErr =
+        error_ instanceof ApiError
+          ? error_
+          : new ApiError(0, 'CREATE_FAILED', 'Could not create the round. Try again.');
+      setError(apiErr);
+      if (apiErr.fields && Object.keys(apiErr.fields).some((key) => ADVANCED_FIELDS.has(key))) {
+        setAdvancedOpen(true);
       }
       setBusy(false);
     }
   }
 
   const fields = error?.fields ?? {};
+  const breakSummary =
+    breaks.length === 0
+      ? 'no breaks'
+      : breaks.length === 1 && breaks[0]
+        ? `a ${breaks[0].start} to ${breaks[0].end} break`
+        : `${breaks.length} breaks`;
 
   return (
     <Dialog
@@ -103,7 +132,7 @@ export function CreateRoundDialog({ open, onClose, onCreated }: CreateRoundDialo
       footer={
         <>
           <Button variant="quiet" onClick={onClose} disabled={busy}>
-            Close
+            Cancel
           </Button>
           <Button type="submit" form="create-round-form" variant="primary" busy={busy}>
             {busy ? 'Creating round' : 'Create round'}
@@ -113,162 +142,178 @@ export function CreateRoundDialog({ open, onClose, onCreated }: CreateRoundDialo
     >
       <form
         id="create-round-form"
-        className={styles.formGrid}
+        className={styles.formStack}
         onSubmit={(event) => {
           void handleSubmit(event);
         }}
         noValidate
       >
-        <div className={styles.fullSpan}>
+        <div className={styles.formGrid}>
+          <div className={styles.fullSpan}>
+            <Field
+              label="Round name"
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                if (error?.fields?.name) {
+                  setError(null);
+                }
+              }}
+              placeholder="Winter project vivas 2027"
+              maxLength={120}
+              required
+              error={fields.name ?? null}
+            />
+          </div>
+
           <Field
-            label="Round name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="Spring finals 2027"
-            maxLength={120}
+            label="First day"
+            type="date"
+            value={firstDay}
+            onChange={(event) => setFirstDay(event.target.value)}
             required
-            error={fields.name ?? null}
+            error={fields.first_day ?? null}
+          />
+
+          <Field
+            label="Last day"
+            type="date"
+            value={lastDay}
+            onChange={(event) => setLastDay(event.target.value)}
+            required
+            error={fields.last_day ?? null}
           />
         </div>
 
-        <Field
-          label="First day"
-          type="date"
-          value={firstDay}
-          onChange={(event) => setFirstDay(event.target.value)}
-          required
-          error={fields.first_day ?? null}
-        />
+        <p className={styles.defaultsNote}>
+          {`Starts with ${dayStart} to ${dayEnd} IST, ${breakSummary}, ${vivaMinutes} min vivas, and up to ${dailyLimit} per examiner a day.`}
+        </p>
 
-        <Field
-          label="Last day"
-          type="date"
-          value={lastDay}
-          onChange={(event) => setLastDay(event.target.value)}
-          required
-          error={fields.last_day ?? null}
-        />
+        <details
+          className={styles.advanced}
+          open={advancedOpen}
+          onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
+        >
+          <summary className={styles.advancedSummary}>Change times and rules</summary>
+          <div className={styles.advancedBody}>
+            <Field
+              label="Day start (IST)"
+              type="time"
+              value={dayStart}
+              onChange={(event) => setDayStart(event.target.value)}
+              required
+              error={fields.day_start ?? null}
+            />
 
-        <Field
-          label="Day start (IST)"
-          type="time"
-          value={dayStart}
-          onChange={(event) => setDayStart(event.target.value)}
-          required
-          error={fields.day_start ?? null}
-        />
+            <Field
+              label="Day end (IST)"
+              type="time"
+              value={dayEnd}
+              onChange={(event) => setDayEnd(event.target.value)}
+              required
+              error={fields.day_end ?? null}
+            />
 
-        <Field
-          label="Day end (IST)"
-          type="time"
-          value={dayEnd}
-          onChange={(event) => setDayEnd(event.target.value)}
-          required
-          error={fields.day_end ?? null}
-        />
+            <Field
+              label="Viva length (minutes)"
+              type="number"
+              min={5}
+              max={240}
+              value={vivaMinutes}
+              onChange={(event) => setVivaMinutes(event.target.value)}
+              required
+              error={fields.viva_minutes ?? null}
+            />
 
-        <Field
-          label="Viva length (minutes)"
-          type="number"
-          min={5}
-          max={240}
-          value={vivaMinutes}
-          onChange={(event) => setVivaMinutes(event.target.value)}
-          required
-          error={fields.viva_minutes ?? null}
-        />
+            <Field
+              label="Gap between vivas (minutes)"
+              type="number"
+              min={0}
+              max={120}
+              value={gapMinutes}
+              onChange={(event) => setGapMinutes(event.target.value)}
+              required
+              error={fields.gap_minutes ?? null}
+            />
 
-        <Field
-          label="Gap between vivas (minutes)"
-          type="number"
-          min={0}
-          max={120}
-          value={gapMinutes}
-          onChange={(event) => setGapMinutes(event.target.value)}
-          required
-          error={fields.gap_minutes ?? null}
-        />
+            <Field
+              label="Examiner daily limit"
+              type="number"
+              min={0}
+              max={20}
+              value={dailyLimit}
+              onChange={(event) => setDailyLimit(event.target.value)}
+              hint="0 means guide only."
+              required
+              error={fields.daily_limit ?? null}
+            />
 
-        <Field
-          label="Examiner daily limit"
-          type="number"
-          min={0}
-          max={20}
-          value={dailyLimit}
-          onChange={(event) => setDailyLimit(event.target.value)}
-          hint="0 means guide only."
-          required
-          error={fields.daily_limit ?? null}
-        />
+            <Field
+              label="Notice period (minutes)"
+              type="number"
+              min={0}
+              max={10_080}
+              value={noticeMinutes}
+              onChange={(event) => setNoticeMinutes(event.target.value)}
+              hint="360 is 6 hours. Bookings starting sooner stay frozen during repairs."
+              required
+              error={fields.notice_minutes ?? null}
+            />
 
-        <Field
-          label="Notice period (minutes)"
-          type="number"
-          min={0}
-          max={10_080}
-          value={noticeMinutes}
-          onChange={(event) => setNoticeMinutes(event.target.value)}
-          hint="360 is 6 hours. Bookings inside this window are frozen during repairs."
-          required
-          error={fields.notice_minutes ?? null}
-        />
-
-        <div className={`${styles.fullSpan} ${styles.breaksBox}`}>
-          <div className={styles.breaksHeader}>
-            <span className={styles.breaksTitle}>Breaks (IST)</span>
-            <Button variant="quiet" size="compact" onClick={addBreak}>
-              Add break
-            </Button>
-          </div>
-          {breaks.length === 0 ? (
-            <span className="sr-only">No breaks</span>
-          ) : (
-            breaks.map((brk, index) => (
-              <div key={index} className={styles.breakRow}>
-                <Field
-                  label="Start"
-                  type="time"
-                  value={brk.start}
-                  onChange={(event) => updateBreak(index, 'start', event.target.value)}
-                />
-                <Field
-                  label="End"
-                  type="time"
-                  value={brk.end}
-                  onChange={(event) => updateBreak(index, 'end', event.target.value)}
-                />
-                <Button variant="quiet" size="compact" onClick={() => removeBreak(index)}>
-                  Remove
+            <div className={`${styles.fullSpan} ${styles.breaksBox}`}>
+              <div className={styles.breaksHeader}>
+                <span className={styles.breaksTitle}>Breaks (IST)</span>
+                <Button variant="quiet" size="compact" onClick={addBreak}>
+                  Add break
                 </Button>
               </div>
-            ))
-          )}
-          {fields.breaks ? <ErrorNote error={{ message: fields.breaks }} /> : null}
-        </div>
+              {breaks.length === 0 ? (
+                <p className={styles.defaultsNote}>No breaks scheduled.</p>
+              ) : (
+                breaks.map((brk, index) => (
+                  <div key={index} className={styles.breakRow}>
+                    <Field
+                      label="Start"
+                      type="time"
+                      value={brk.start}
+                      onChange={(event) => updateBreak(index, 'start', event.target.value)}
+                    />
+                    <Field
+                      label="End"
+                      type="time"
+                      value={brk.end}
+                      onChange={(event) => updateBreak(index, 'end', event.target.value)}
+                    />
+                    <Button variant="quiet" size="compact" onClick={() => removeBreak(index)}>
+                      Remove
+                    </Button>
+                  </div>
+                ))
+              )}
+              {fields.breaks ? <ErrorNote error={{ message: fields.breaks }} /> : null}
+            </div>
 
-        <label className={`${styles.fullSpan} ${styles.checkboxRow}`}>
-          <input
-            type="checkbox"
-            checked={requireSubject}
-            onChange={(event) => setRequireSubject(event.target.checked)}
-          />
-          <span>Require examiners to match the student&apos;s subject</span>
-        </label>
+            <label className={`${styles.fullSpan} ${styles.checkboxRow}`}>
+              <input
+                type="checkbox"
+                checked={requireSubject}
+                onChange={(event) => setRequireSubject(event.target.checked)}
+              />
+              <span>Require examiners to match the student&apos;s subject</span>
+            </label>
 
-        <label className={`${styles.fullSpan} ${styles.checkboxRow}`}>
-          <input
-            type="checkbox"
-            checked={availabilityOpen}
-            onChange={(event) => setAvailabilityOpen(event.target.checked)}
-          />
-          <span>Allow students and examiners to update their availability</span>
-        </label>
-
-        {error ? (
-          <div className={styles.fullSpan}>
-            <ErrorNote error={error} />
+            <label className={`${styles.fullSpan} ${styles.checkboxRow}`}>
+              <input
+                type="checkbox"
+                checked={availabilityOpen}
+                onChange={(event) => setAvailabilityOpen(event.target.checked)}
+              />
+              <span>Allow students and examiners to update their availability</span>
+            </label>
           </div>
-        ) : null}
+        </details>
+
+        {error ? <ErrorNote error={error} /> : null}
       </form>
     </Dialog>
   );

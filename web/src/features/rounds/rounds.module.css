@@ -1,148 +1,193 @@
-.shell {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background-color: var(--desk);
-  color: var(--ink);
-}
-
-.main {
-  flex: 1;
-  width: 100%;
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 0 0 72px;
-}
-
-.sheet {
-  background-color: var(--sheet);
-  border-bottom: 1px solid var(--rule);
-}
-
-.titleBand {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 24px;
-  padding: 36px 32px 24px;
-  border-bottom: 1px solid var(--rule);
-}
-
-.titleGroup {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 16px;
-}
-
-.title {
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 4.6vw, 4rem);
-  font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-}
-
-.subtitle {
-  font-size: 0.9375rem;
-  color: var(--ink-soft);
-}
-
-.titleActions {
-  display: flex;
-  flex-wrap: wrap;
+.headerLink {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-}
-
-.tableWrap {
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-
-.table th {
-  text-align: left;
-  padding: 12px 32px;
-  font-size: 0.8125rem;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: var(--r-control);
+  border: 0;
+  background: transparent;
+  color: var(--sheet);
+  font-size: 0.875rem;
   font-weight: 500;
-  color: var(--ink-soft);
-  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+  cursor: pointer;
   white-space: nowrap;
 }
 
-.table td {
-  padding: 16px 32px;
-  border-bottom: 1px solid var(--rule);
-  vertical-align: middle;
+.headerLink:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--sheet) 12%, transparent);
 }
 
-.table tbody tr {
-  cursor: pointer;
+.headerLink:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.bandLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: var(--r-control);
+  color: var(--band-ink, var(--sheet));
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+.bandLink:hover {
+  background-color: var(--btn-hover, color-mix(in srgb, var(--sheet) 14%, transparent));
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding-top: 8px;
+}
+
+.noticeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+}
+
+.sectionHeading {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.sectionNote {
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+  max-width: 60ch;
+  margin-bottom: 14px;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--rule);
   transition: background-color 120ms var(--ease);
 }
 
-.table tbody tr:hover {
-  background-color: var(--desk);
+.rowDemo {
+  background-color: color-mix(in srgb, var(--sheet) 55%, transparent);
+  padding-inline: 16px;
 }
 
-.table tr:last-child td {
-  border-bottom: 0;
-}
-
-.numeric {
-  text-align: right;
-  font-family: var(--font-data);
-  font-variant-numeric: tabular-nums;
-}
-
-.table th.numeric,
-.table td.numeric {
-  padding-inline: 32px;
-  text-align: right;
-}
-
-.roundNameCell {
+.rowMain {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
-.roundLink {
+.rowTitle {
+  font-size: 1.25rem;
   font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.rowLink {
   color: var(--ink);
   text-decoration: none;
 }
 
-.roundLink:hover {
+.rowLink:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-.dateText {
-  font-family: var(--font-data);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.rowState {
+  font-size: 0.9375rem;
+  color: var(--ink);
+  line-height: 1.4;
 }
 
-.demoBanner {
-  padding: 12px 32px;
-  border-bottom: 1px solid var(--rule);
-  background-color: var(--desk);
-  font-size: 0.875rem;
+.rowStateDraft {
   color: var(--ink);
+  font-weight: 500;
+}
+
+.rowMeta {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowAction {
+  flex-shrink: 0;
+  align-self: center;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+  padding: 8px 0;
+}
+
+.rowAction:hover {
+  background-color: var(--marker-wash);
+}
+
+.demoFooter {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 12px 20px;
+  padding-top: 16px;
+}
+
+.inlineLink {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.inlineLink:hover {
+  background-color: var(--marker-wash);
+}
+
+/* Create round dialog */
+
+.formStack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .formGrid {
@@ -155,13 +200,44 @@
   grid-column: 1 / -1;
 }
 
+.defaultsNote {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.advanced {
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+
+.advancedSummary {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 4px 0;
+  user-select: none;
+}
+
+.advancedSummary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.advancedBody {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
 .breaksBox {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--rule);
-  border-radius: var(--r-control);
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
 }
 
 .breaksHeader {
@@ -186,49 +262,44 @@
 
 .checkboxRow {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   color: var(--ink);
   cursor: pointer;
+  line-height: 1.4;
 }
 
 .checkboxRow input {
   width: 16px;
   height: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
   accent-color: var(--ink);
 }
 
-.statePad {
-  padding: 28px 32px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 @media (max-width: 767px) {
-  .main {
-    padding: 20px 12px 48px;
+  .headerLink {
+    min-height: 44px;
   }
 
-  .titleBand {
-    padding: 24px 20px 20px;
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: 18px;
+    gap: 8px;
   }
 
-  .table th,
-  .table td {
-    padding: 12px 20px;
+  .rowAction {
+    align-self: flex-start;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
   }
 
-  .demoBanner {
-    padding: 12px 20px;
-  }
-
-  .statePad {
-    padding: 24px 20px;
-  }
-
-  .formGrid {
+  .formGrid,
+  .advancedBody {
     grid-template-columns: 1fr;
   }
 

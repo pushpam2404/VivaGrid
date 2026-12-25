@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import useSWR from 'swr';
-import { SiteFooter } from '@/components/site/SiteFooter';
-import { SiteHeader } from '@/components/site/SiteHeader';
-import { Button, Chip, Empty, ErrorNote, Waiting, useToast } from '@/components/ui';
+import { StatusBand } from '@/components/app/StatusBand';
+import { DemoButton } from '@/components/site/DemoButton';
+import { Button, ButtonLink, Empty, ErrorNote, Waiting, useToast } from '@/components/ui';
+import { AppFrame } from '@/features/auth/AppFrame';
 import { ApiError, api } from '@/lib/api/client';
 import { apiKeys, useMe } from '@/lib/api/hooks';
 import type { Round } from '@/lib/api/types';
@@ -18,8 +19,126 @@ function formatDayLabel(isoDate: string): string {
   return formatIstDay(`${isoDate}T12:00:00+05:30`);
 }
 
-function fetcher<T>(path: string): Promise<T> {
-  return api<T>(path);
+function formatExpiry(expiresAt: string, nowMs: number): string {
+  const diffMs = Math.max(0, new Date(expiresAt).getTime() - nowMs);
+  const totalMinutes = Math.floor(diffMs / 60_000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${hours} h ${minutes} min`;
+}
+
+function roundStateLine(round: Round, nowMs: number | null): string {
+  if (round.is_demo) {
+    const expiry =
+      round.expires_at && nowMs !== null
+        ? ` Deletes itself in ${formatExpiry(round.expires_at, nowMs)}.`
+        : ' Deletes itself after 24 hours.';
+    return round.live_timetable_id !== null
+      ? `Fictional demo data, published.${expiry}`
+      : `Fictional demo data, not published yet.${expiry}`;
+  }
+
+  return round.live_timetable_id !== null
+    ? 'Published. Open it to handle changes or send messages.'
+    : 'Not published yet. Add people and rooms, or make the first timetable.';
+}
+
+function getRoundsBand({
+  isLoading,
+  isAuthError,
+  hasError,
+  totalCount,
+  realRounds,
+  demoCount,
+}: {
+  isLoading: boolean;
+  isAuthError: boolean;
+  hasError: boolean;
+  totalCount: number;
+  realRounds: Array<Round>;
+  demoCount: number;
+}): { tone: 'calm' | 'broken'; title: string; detail: string } {
+  if (isLoading) {
+    return { tone: 'calm', title: 'Loading your rounds.', detail: 'One moment.' };
+  }
+  if (isAuthError) {
+    return {
+      tone: 'calm',
+      title: 'Sign in to open your rounds.',
+      detail: 'Or try the demo with fictional data.',
+    };
+  }
+  if (hasError) {
+    return { tone: 'broken', title: "Couldn't load your rounds.", detail: 'Nothing was changed.' };
+  }
+  if (totalCount === 0) {
+    return {
+      tone: 'calm',
+      title: 'No rounds yet.',
+      detail: 'Start with a name and dates to build a timetable.',
+    };
+  }
+  if (realRounds.length === 0 && demoCount > 0) {
+    return {
+      tone: 'calm',
+      title: 'No coordinator rounds yet.',
+      detail: 'Try the demo below, or create your first round.',
+    };
+  }
+  if (realRounds.length === 1) {
+    const only = realRounds[0];
+    return {
+      tone: 'calm',
+      title: '1 round.',
+      detail:
+        only && only.live_timetable_id !== null
+          ? 'It is published and ready for changes.'
+          : 'It still needs setup before publishing.',
+    };
+  }
+  const publishedCount = realRounds.filter((round) => round.live_timetable_id !== null).length;
+  const draftCount = realRounds.length - publishedCount;
+  const detail =
+    draftCount === 0
+      ? 'All published and ready for changes.'
+      : publishedCount === 0
+        ? 'None are published yet.'
+        : `${publishedCount} published. ${draftCount} still being set up.`;
+  return { tone: 'calm', title: `${realRounds.length} rounds.`, detail };
+}
+
+interface RoundRowProps {
+  round: Round;
+  nowMs: number | null;
+}
+
+function RoundRow({ round, nowMs }: RoundRowProps) {
+  const isPublished = round.live_timetable_id !== null;
+  const dateRange =
+    round.last_day !== round.first_day
+      ? `${formatDayLabel(round.first_day)} to ${formatDayLabel(round.last_day)}`
+      : formatDayLabel(round.first_day);
+
+  return (
+    <li className={`${styles.row} ${round.is_demo ? styles.rowDemo : ''}`}>
+      <div className={styles.rowMain}>
+        <h3 className={styles.rowTitle}>
+          <Link href={`/rounds/${round.id}`} className={styles.rowLink}>
+            {round.name}
+          </Link>
+        </h3>
+        <p className={`${styles.rowState} ${isPublished ? '' : styles.rowStateDraft}`}>
+          {roundStateLine(round, nowMs)}
+        </p>
+        <p className={styles.rowMeta}>
+          {`${dateRange} · ${round.day_start.slice(0, 5)} to ${round.day_end.slice(0, 5)} IST · ${round.viva_minutes} min vivas`}
+        </p>
+      </div>
+      <Link href={`/rounds/${round.id}`} className={styles.rowAction}>
+        {isPublished ? 'Open timetable' : 'Continue setup'}
+      </Link>
+    </li>
+  );
 }
 
 export function RoundsListView() {
@@ -28,10 +147,25 @@ export function RoundsListView() {
   const { data: me } = useMe();
   const { data: rounds, error, isLoading, mutate } = useSWR<Array<Round>, Error>(
     apiKeys.rounds(),
-    fetcher,
+    (path: string) => api<Array<Round>>(path),
   );
   const [dialogOpen, setDialogOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [nowMs, setNowMs] = useState<number | null>(null);
+
+  const hasDemoRound = rounds?.some((round) => round.is_demo && round.expires_at) ?? false;
+
+  useEffect(() => {
+    if (!hasDemoRound) {
+      return;
+    }
+    const immediate = window.setTimeout(() => setNowMs(Date.now()), 0);
+    const interval = window.setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => {
+      window.clearTimeout(immediate);
+      window.clearInterval(interval);
+    };
+  }, [hasDemoRound]);
 
   async function handleSignOut() {
     setSigningOut(true);
@@ -54,146 +188,139 @@ export function RoundsListView() {
 
   const isAuthError = error instanceof ApiError && error.status === 401;
   const canCreate = me?.is_coordinator === true;
+  const isSignedIn = me?.is_coordinator === true || Boolean(me?.demo_round_id);
+
+  const realRounds = (rounds ?? []).filter((round) => !round.is_demo);
+  const demoRounds = (rounds ?? []).filter((round) => round.is_demo);
+
+  const band = getRoundsBand({
+    isLoading,
+    isAuthError,
+    hasError: Boolean(error),
+    totalCount: rounds?.length ?? 0,
+    realRounds,
+    demoCount: demoRounds.length,
+  });
 
   return (
-    <div className={styles.shell}>
-      <SiteHeader />
-
-      <main className={styles.main}>
-        <div className={styles.sheet}>
-          <div className={styles.titleBand}>
-            <div className={styles.titleGroup}>
-              <h1 className={styles.title}>Rounds</h1>
-              {rounds ? (
-                <span className={styles.subtitle}>
-                  {rounds.length} {rounds.length === 1 ? 'round' : 'rounds'}
-                </span>
-              ) : null}
-            </div>
-            <div className={styles.titleActions}>
-              {canCreate ? (
-                <Button variant="primary" onClick={() => setDialogOpen(true)}>
-                  New round
-                </Button>
-              ) : null}
-              {me?.is_coordinator || me?.demo_round_id ? (
-                <Button
-                  variant="secondary"
-                  busy={signingOut}
-                  onClick={() => {
-                    void handleSignOut();
-                  }}
-                >
-                  Sign out
-                </Button>
-              ) : null}
-            </div>
-          </div>
-
-          {me && !me.is_coordinator && me.demo_round_id ? (
-            <div className={styles.demoBanner}>
-              <span>A demo has one round. Sign in as coordinator to create others.</span>
-              <Link href="/sign-in" className={styles.roundLink}>
-                Coordinator sign in
-              </Link>
-            </div>
-          ) : null}
-
-          {isLoading ? (
-            <div className={styles.statePad}>
-              <Waiting label="Loading rounds." />
-            </div>
-          ) : isAuthError ? (
-            <Empty
-              title="Sign in to view rounds"
-              description="Sign in as coordinator, or start a demo round from the home page."
-              actions={
-                <>
-                  <Link href="/sign-in" className={styles.roundLink}>
-                    Coordinator sign in
-                  </Link>
-                  <Link href="/" className={styles.roundLink}>
-                    Home
-                  </Link>
-                </>
-              }
-            />
+    <AppFrame
+      headerAction={
+        isSignedIn ? (
+          <button
+            type="button"
+            className={styles.headerLink}
+            disabled={signingOut}
+            onClick={() => {
+              void handleSignOut();
+            }}
+          >
+            Sign out
+          </button>
+        ) : (
+          <Link href="/sign-in" className={styles.headerLink}>
+            Coordinator sign in
+          </Link>
+        )
+      }
+    >
+      <StatusBand
+        tone={band.tone}
+        title={band.title}
+        detail={band.detail}
+        actions={
+          isAuthError ? (
+            <>
+              <ButtonLink href="/sign-in">Coordinator sign in</ButtonLink>
+              <DemoButton label="Try the demo" variant="secondary" />
+            </>
           ) : error ? (
-            <div className={styles.statePad}>
-              <ErrorNote error={error} />
-            </div>
-          ) : !rounds || rounds.length === 0 ? (
-            <Empty
-              title="No rounds yet"
-              description="Set the dates, daily hours, and viva length for your first round."
-            />
-          ) : (
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Round</th>
-                    <th>Dates</th>
-                    <th className={styles.numeric}>Hours (IST)</th>
-                    <th className={styles.numeric}>Viva length</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rounds.map((round) => (
-                    <tr
-                      key={round.id}
-                      onClick={() => {
-                        router.push(`/rounds/${round.id}`);
-                      }}
-                    >
-                      <td>
-                        <div className={styles.roundNameCell}>
-                          <Link
-                            href={`/rounds/${round.id}`}
-                            className={styles.roundLink}
-                            onClick={(event) => {
-                              event.stopPropagation();
-                            }}
-                          >
-                            {round.name}
-                          </Link>
-                          {round.is_demo ? <Chip tone="neutral">Demo</Chip> : null}
-                        </div>
-                      </td>
-                      <td className={styles.dateText}>
-                        {formatDayLabel(round.first_day)}
-                        {round.last_day !== round.first_day
-                          ? ` to ${formatDayLabel(round.last_day)}`
-                          : ''}
-                      </td>
-                      <td className={styles.numeric}>
-                        {round.day_start.slice(0, 5)} to {round.day_end.slice(0, 5)}
-                      </td>
-                      <td className={styles.numeric}>{round.viva_minutes} min</td>
-                      <td>
-                        {round.live_timetable_id !== null ? (
-                          <Chip tone="published">Published</Chip>
-                        ) : (
-                          <Chip tone="draft">Draft</Chip>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      </main>
+            <Button variant="primary" onClick={() => void mutate()}>
+              Try again
+            </Button>
+          ) : canCreate ? (
+            <Button variant="primary" onClick={() => setDialogOpen(true)}>
+              New round
+            </Button>
+          ) : null
+        }
+      />
 
-      <SiteFooter />
+      <div className={styles.content}>
+        {me && !me.is_coordinator && me.demo_round_id ? (
+          <div className={styles.noticeRow}>
+            <span>A demo has one fictional round. Sign in as coordinator to create your own.</span>
+            <Link href="/sign-in" className={styles.inlineLink}>
+              Coordinator sign in
+            </Link>
+          </div>
+        ) : null}
+
+        {isLoading ? (
+          <Waiting label="Loading your rounds." />
+        ) : isAuthError ? (
+          <Empty
+            title="Coordinator access needed"
+            description="Sign in with the coordinator password to open or create your own rounds, or try a fictional demo round without signing in."
+          />
+        ) : error ? (
+          <ErrorNote error={error} />
+        ) : !rounds || rounds.length === 0 ? (
+          <section className={styles.section} aria-labelledby="demo-heading">
+            <h2 className={styles.sectionHeading} id="demo-heading">
+              Try the demo (fictional data)
+            </h2>
+            <p className={styles.sectionNote}>
+              Want to see a full timetable first? Start a demo filled with fictional students,
+              examiners and rooms. It deletes itself after 24 hours.
+            </p>
+            <div className={styles.demoFooter}>
+              <DemoButton label="Start a fictional demo" variant="secondary" inlineStatus />
+            </div>
+          </section>
+        ) : (
+          <>
+            {realRounds.length > 0 ? (
+              <section className={styles.section} aria-label="Your rounds">
+                <ul className={styles.list}>
+                  {realRounds.map((round) => (
+                    <RoundRow key={round.id} round={round} nowMs={nowMs} />
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            <section className={styles.section} aria-labelledby="demo-heading">
+              <h2 className={styles.sectionHeading} id="demo-heading">
+                Demo (fictional data)
+              </h2>
+              <p className={styles.sectionNote}>
+                Fictional students, examiners and rooms for testing repairs. Real rounds are never
+                touched.
+              </p>
+              {demoRounds.length > 0 ? (
+                <ul className={styles.list}>
+                  {demoRounds.map((round) => (
+                    <RoundRow key={round.id} round={round} nowMs={nowMs} />
+                  ))}
+                </ul>
+              ) : null}
+              <div className={styles.demoFooter}>
+                <DemoButton
+                  label={demoRounds.length > 0 ? 'Start a fresh demo' : 'Try the demo'}
+                  variant="secondary"
+                  inlineStatus
+                />
+              </div>
+            </section>
+          </>
+        )}
+      </div>
 
       <CreateRoundDialog
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         onCreated={handleCreated}
       />
-    </div>
+    </AppFrame>
   );
 }
