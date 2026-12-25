@@ -87,8 +87,16 @@ export function RoundShell({ roundId, children }: { roundId: string; children: R
   }, [switcherOpen]);
 
   const openRequests = requests?.filter((req) => req.status === 'open').length ?? 0;
-  const pendingEmails = (emailStatus?.waiting ?? 0) + (emailStatus?.failed.length ?? 0);
-  const noticesCount = openRequests + pendingEmails;
+  const waitingEmails = emailStatus?.waiting ?? 0;
+  const failedEmails = emailStatus?.failed.length ?? 0;
+  const messagesCount = openRequests + waitingEmails + failedEmails;
+  const messagesMeaning = [
+    waitingEmails > 0 ? `${waitingEmails} not sent yet` : '',
+    failedEmails > 0 ? `${failedEmails} failed to send` : '',
+    openRequests > 0 ? `${openRequests} to answer` : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   const base = `/rounds/${roundId}`;
   const views = [
@@ -104,7 +112,8 @@ export function RoundShell({ roundId, children }: { roundId: string; children: R
       href: `${base}/notices`,
       label: 'Messages',
       active: pathname === `${base}/notices`,
-      count: noticesCount > 0 ? noticesCount : undefined,
+      count: messagesCount > 0 ? messagesCount : undefined,
+      meaning: messagesMeaning,
     },
   ];
 
@@ -176,10 +185,14 @@ export function RoundShell({ roundId, children }: { roundId: string; children: R
                 href={item.href}
                 aria-current={item.active ? 'page' : undefined}
                 className={`${styles.navItem} ${item.active ? styles.navItemActive : ''}`}
+                title={item.meaning || undefined}
               >
                 {item.label}
                 {item.count !== undefined ? (
-                  <span className={styles.navCount}>{item.count}</span>
+                  <>
+                    <span className={styles.navCount} aria-hidden="true">{item.count}</span>
+                    <span className="sr-only">: {item.meaning}</span>
+                  </>
                 ) : null}
               </Link>
             ))}
