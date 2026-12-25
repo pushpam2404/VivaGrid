@@ -219,6 +219,9 @@ export function PeoplePage({ roundId }: { roundId: string }) {
     rooms: rooms.data.map((room) => ({ item: room, facts: room.code })),
   };
 
+  const hasTimetable = Boolean(timetables.data?.length);
+  // One "add" button per screen: hidden here when the band already carries it.
+  const bandAdds = step.kind === tab || (step.kind === 'ready' && hasTimetable);
   const query = search.trim().toLowerCase();
   const inTab = entries[tab].filter((entry) => showRemoved || entry.item.active);
   const visible = inTab.filter((entry) =>
@@ -263,7 +266,7 @@ export function PeoplePage({ roundId }: { roundId: string }) {
           roundId={roundId}
           step={step}
           counts={counts}
-          hasTimetable={Boolean(timetables.data?.length)}
+          hasTimetable={hasTimetable}
           addLabel={ADD[tab]}
           onAdd={() => open(tab, null)}
           onStep={(kind) => open(kind, null)}
@@ -317,7 +320,7 @@ export function PeoplePage({ roundId }: { roundId: string }) {
                 <Upload size={15} strokeWidth={1.75} aria-hidden="true" />
                 Import CSV
               </Button>
-              {inTab.length > 0 && step.kind !== tab ? (
+              {inTab.length > 0 && !bandAdds ? (
                 <Button onClick={() => open(tab, null)}>{ADD[tab]}</Button>
               ) : null}
             </div>
@@ -351,8 +354,7 @@ export function PeoplePage({ roundId }: { roundId: string }) {
               actions={
                 tab === 'students' && activeExaminers.length === 0 ? (
                   <Button onClick={() => setTab('examiners')}>Go to examiners</Button>
-                ) : step.kind === tab ? null : (
-                  // The band already offers this when it is the next step.
+                ) : bandAdds ? null : (
                   <Button onClick={() => open(tab, null)}>{ADD[tab]}</Button>
                 )
               }
