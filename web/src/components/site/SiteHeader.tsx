@@ -13,7 +13,7 @@ export function SiteHeader() {
           Coordinator sign in
         </Link>
         <div className={styles.demo}>
-          <DemoButton variant="secondary" inlineStatus />
+          <DemoButton inlineStatus />
         </div>
       </div>
     </header>

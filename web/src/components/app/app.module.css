@@ -11,8 +11,9 @@
   top: 0;
   z-index: 40;
   min-height: var(--app-header-h);
-  background-color: var(--ink);
-  color: var(--sheet);
+  border-bottom: 1px solid var(--rule);
+  background-color: var(--sheet);
+  color: var(--ink);
 }
 
 .headerInner {
@@ -33,12 +34,12 @@
 }
 
 .brand {
-  font-family: var(--font-data);
+  font-family: var(--font-display);
   font-size: 1.1875rem;
   font-weight: 600;
-  letter-spacing: 0;
+  letter-spacing: var(--track-head);
   text-decoration: none;
-  color: var(--sheet);
+  color: var(--ink);
   white-space: nowrap;
 }
 
@@ -56,14 +57,14 @@
   border: 0;
   border-radius: var(--r-control);
   background: transparent;
-  color: var(--sheet);
+  color: var(--ink);
   font-size: 0.9375rem;
   font-weight: 500;
   cursor: pointer;
 }
 
 .roundButton:hover {
-  background-color: color-mix(in srgb, var(--sheet) 12%, transparent);
+  background-color: var(--desk);
 }
 
 .roundName {
@@ -126,21 +127,21 @@
   gap: 5px;
   min-height: var(--app-header-h);
   padding: 0 2px;
-  border-block: 4px solid transparent;
+  border-block: 2px solid transparent;
   font-size: 1.0625rem;
   font-weight: 600;
-  color: var(--on-ink-soft);
+  color: var(--ink-soft);
   text-decoration: none;
   white-space: nowrap;
 }
 
 .navItem:hover {
-  color: var(--sheet);
+  color: var(--ink);
 }
 
 .navItemActive {
-  color: var(--sheet);
-  border-bottom-color: var(--on-ink-soft);
+  color: var(--ink);
+  border-bottom-color: var(--viva-top);
 }
 
 .navCount {
@@ -159,7 +160,7 @@
   border: 0;
   border-radius: var(--r-control);
   background: transparent;
-  color: var(--sheet);
+  color: var(--ink-soft);
   font-size: 0.9375rem;
   font-weight: 500;
   cursor: pointer;
@@ -167,14 +168,14 @@
 }
 
 .signOut:hover {
-  color: var(--sheet);
-  background-color: color-mix(in srgb, var(--sheet) 12%, transparent);
+  color: var(--ink);
+  background-color: var(--desk);
 }
 
 .demoStrip {
   padding: 5px var(--gutter);
-  background-color: var(--ink-deep);
-  color: var(--on-ink-soft);
+  background-color: var(--desk-deep);
+  color: var(--ink-soft);
   font-size: 0.875rem;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -276,13 +277,8 @@
   text-underline-offset: 6px;
 }
 
-.header :focus-visible,
-.subHeader :focus-visible {
-  outline-color: var(--sheet);
-}
-
 .subHeader {
-  background: var(--ink);
+  background: var(--sheet);
 }
 
 @media (max-width: 767px) {

@@ -7,6 +7,7 @@
   margin-top: -17rem;
   padding: 36px 40px 40px;
   visibility: hidden;
+  border-radius: 16px;
   background: var(--sheet);
   color: var(--ink);
   transform-origin: 0 0;
@@ -57,6 +58,7 @@
 }
 
 .now {
+  border-radius: 10px;
   background: var(--marker);
 }
 
@@ -74,7 +76,8 @@
     linear-gradient(var(--ink), var(--ink)) 54% 27% / 52% 2.4% no-repeat,
     linear-gradient(var(--ink), var(--ink)) 54% 33% / 34% 2% no-repeat,
     linear-gradient(var(--ink), var(--ink)) 54% 79% / 24% 1.4% no-repeat,
-    var(--marker);
+    #f3f14b;
+  border-radius: inherit;
   opacity: calc((1 - var(--open)) * 6);
   transform: perspective(1800px) rotateY(calc(var(--open) * -105deg));
   transform-origin: 0 50%;

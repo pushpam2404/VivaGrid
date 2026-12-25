@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui';
-import { VivaBlockFace } from '@/components/ui/VivaBlock';
 import type { Student, Unscheduled } from '@/lib/api/types';
 import { extractNearMissSlotIds } from './helpers';
 import styles from './rail.module.css';
@@ -26,7 +25,7 @@ function formatFactValue(value: unknown): string {
   return String(value);
 }
 
-/** Students without a slot, as blocks standing beside the board. */
+/** Students without a slot, one row each, beside the board. */
 export function WaitingRail({
   unscheduled,
   students,
@@ -50,6 +49,7 @@ export function WaitingRail({
         <h2 className={styles.title}>
           {unscheduled.length === 0 ? 'Everyone has a slot' : 'No slot yet'}
         </h2>
+        {unscheduled.length > 0 ? <span className={styles.count}>{unscheduled.length}</span> : null}
         <Button variant="quiet" size="compact" className={styles.close} onClick={onClose}>
           Close
         </Button>
@@ -67,16 +67,17 @@ export function WaitingRail({
           const isPlacing = placingStudentId === item.student_id;
 
           return (
-            <li key={item.student_id}>
-              <VivaBlockFace
-                data-block={item.student_id}
-                data-place="waiting"
-                state={isPlacing ? 'moved' : 'waiting'}
-                name={student?.name ?? 'Unknown student'}
-                detail={[student?.code ?? `#${item.student_id}`, student?.subject]
-                  .filter(Boolean)
-                  .join(', ')}
-              />
+            <li
+              key={item.student_id}
+              data-active={isPlacing || isNearMiss ? '' : undefined}
+              data-block={item.student_id}
+              data-place="waiting"
+            >
+              <p className={styles.person}>
+                {student?.name ?? 'Unknown student'}
+                <span>{student?.code ?? `#${item.student_id}`}</span>
+              </p>
+              {student?.subject ? <p className={styles.subject}>{student.subject}</p> : null}
               <p className={styles.reason}>{item.message}</p>
               <div className={styles.actions}>
                 {isDraft ? (
@@ -100,7 +101,7 @@ export function WaitingRail({
                 ) : null}
                 {factEntries.length > 0 ? (
                   <Button
-                    variant="quiet"
+                    variant={isDraft ? 'quiet' : 'secondary'}
                     size="compact"
                     aria-expanded={showFacts}
                     onClick={() =>

@@ -47,7 +47,6 @@ function lookClasses(
 function BlockBody({ name, detail, note, icons }: VivaBlockLook) {
   return (
     <>
-      <span className={styles.shadow} aria-hidden="true" />
       <span className={styles.body} data-block-body="">
         <span className={styles.face}>
           <span className={styles.nameRow}>

@@ -11,8 +11,9 @@
   top: 0;
   z-index: 40;
   min-height: var(--app-header-h);
-  background-color: var(--ink);
-  color: var(--sheet);
+  border-bottom: 1px solid var(--rule);
+  background-color: var(--sheet);
+  color: var(--ink);
 }
 
 .headerInner {
@@ -27,11 +28,11 @@
 }
 
 .brand {
-  font-family: var(--font-data);
+  font-family: var(--font-display);
   font-size: 1.1875rem;
   font-weight: 600;
   letter-spacing: 0;
-  color: var(--sheet);
+  color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
@@ -39,16 +40,12 @@
 
 .roundName {
   font-size: 0.9375rem;
-  color: var(--on-ink-soft);
+  color: var(--ink-soft);
   text-align: right;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
-}
-
-.header :focus-visible {
-  outline-color: var(--sheet);
 }
 
 .main {
@@ -151,7 +148,7 @@
   color: var(--ink-soft);
 }
 
-/* Large solid booking block (matches VivaBlock geometry and tokens) */
+/* Large solid booking block */
 
 .heroBlockGroup {
   display: flex;
@@ -160,63 +157,17 @@
 }
 
 .heroBlock {
-  --depth: 10px;
   --face-top: var(--viva-top);
-  --face-front: var(--viva-front);
-  --face-side: var(--viva-side);
   --face-ink: var(--sheet);
   --face-soft: color-mix(in srgb, var(--sheet) 78%, transparent);
-  position: relative;
-  margin-right: var(--depth);
-  margin-bottom: var(--depth);
-  color: var(--face-ink);
   min-width: 0;
+  color: var(--face-ink);
 }
 
 .heroBlockMoved {
   --face-top: var(--marker);
-  --face-front: var(--marker-front);
-  --face-side: var(--marker-right);
   --face-ink: var(--ink-deep);
   --face-soft: var(--ink);
-}
-
-.heroBlockShadow {
-  position: absolute;
-  inset: 0;
-  background: rgb(14 20 64 / 32%);
-  filter: blur(6px);
-  transform: translate(var(--depth), calc(var(--depth) + 2px));
-}
-
-.heroBlockBody {
-  position: relative;
-}
-
-.heroBlockBody::before,
-.heroBlockBody::after {
-  position: absolute;
-  content: '';
-}
-
-.heroBlockBody::before {
-  top: 0;
-  left: 100%;
-  width: var(--depth);
-  height: 100%;
-  background: var(--face-side);
-  transform: skewY(45deg);
-  transform-origin: 0 0;
-}
-
-.heroBlockBody::after {
-  top: 100%;
-  left: 0;
-  width: 100%;
-  height: var(--depth);
-  background: var(--face-front);
-  transform: skewX(45deg);
-  transform-origin: 0 0;
 }
 
 .heroBlockFace {
@@ -224,6 +175,7 @@
   flex-direction: column;
   gap: 10px;
   padding: 24px 26px 26px;
+  border-radius: 18px;
   background: var(--face-top);
   min-width: 0;
 }
@@ -286,7 +238,6 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  margin-right: 10px;
 }
 
 .traceConnector {
@@ -315,7 +266,8 @@
   flex-direction: column;
   gap: 4px;
   padding: 14px 20px;
-  border: 1.5px solid var(--marker-line);
+  border: 1.5px dashed var(--marker-line);
+  border-radius: 14px;
   background-color: var(--marker-wash);
   color: var(--ink-deep);
   min-width: 0;
@@ -504,8 +456,6 @@
 .bookingBlockSlot {
   flex: 1 1 auto;
   min-width: 0;
-  padding-right: var(--block-depth);
-  padding-bottom: var(--block-depth);
 }
 
 .bookingAction {
@@ -781,10 +731,6 @@
 
   .heroBlockFace {
     padding: 20px 18px 22px;
-  }
-
-  .traceWrap {
-    margin-right: 8px;
   }
 
   .primaryActions {

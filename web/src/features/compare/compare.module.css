@@ -17,7 +17,7 @@
   flex-direction: column;
   gap: 28px;
   margin: 0;
-  padding: 0 var(--block-depth) var(--block-depth) 0;
+  padding: 0 0 8px 0;
   list-style: none;
 }
 
@@ -26,8 +26,9 @@
   margin-bottom: 14px;
   padding: 8px 14px;
   overflow-wrap: anywhere;
+  border: 1px dashed var(--marker-line);
+  border-radius: var(--r-cell);
   background: var(--marker-wash);
-  box-shadow: inset 0 0 0 2px var(--marker-line);
   color: var(--ink-deep);
   font-size: 0.9375rem;
 }

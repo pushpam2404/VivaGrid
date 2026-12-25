@@ -66,7 +66,7 @@ Where things live:
 - `backend/tests/` and `backend/scripts/` hold the pytest suite and the solver benchmark script.
 - `web/src/app/` holds the Next.js App Router pages, including coordinator round pages and `/p` private pages.
 - `web/src/features/` holds the UI modules by feature (timetable, people, load, compare, history, notices, private, rounds, auth).
-- `web/src/components/landing/` is the front page: one scroll through a viva day, drawn on a canvas. `story.ts` decides what every moment looks like, `departmentPainter.ts` draws it.
+- `web/src/components/landing/` is the front page: one scroll through a viva day, drawn on a canvas. `story.ts` decides what every moment looks like, `departmentPainter.ts` draws it. The sections under it use one saved solve of the demo round, in `exampleRound.ts`.
 - `tools/scenery/` is the C++ path tracer that renders the front page's department. `make && ./render-all.sh`, then `node ../tools/scenery/encode.mjs` from `web/`, rebuilds every picture (macOS on Apple silicon; run `fetch.py` first for the CC0 models and the denoiser).
 - `web/src/lib/api/` holds the API client, SWR hooks, and generated OpenAPI types (`schema.d.ts`).
 - `web/scripts/api-types.mjs` generates and checks `schema.d.ts` against the FastAPI OpenAPI schema.

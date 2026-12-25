@@ -7,11 +7,11 @@ import { createPainter } from './departmentPainter';
 import { frameAt, mix, onStage, REPORT_CORNERS } from './story';
 import type { Frame, Point } from './story';
 
-/** The page behind the model at each time of day: --desk, a hazy afternoon, --ink. */
+/** The page behind the model at each time of day: --desk, a hazy afternoon, --night. */
 const SKIES = [
-  [237, 240, 251],
+  [244, 241, 234],
   [226, 215, 224],
-  [24, 33, 94],
+  [23, 29, 79],
 ];
 
 function skyAt(hour: number) {

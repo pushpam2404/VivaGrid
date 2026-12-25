@@ -101,14 +101,17 @@ export function DepartmentStory() {
         </div>
 
         <div className={`${styles.note} ${styles.viva}`}>
+          <p className={styles.label}>Booked</p>
           <h2>09:00 in Lab 5</h2>
           <p>Rohan’s viva needs two examiners: Patel and Nair. (All names here are made up.)</p>
         </div>
         <div className={`${styles.note} ${styles.away}`}>
+          <p className={styles.label}>One examiner short</p>
           <h2>Nair can’t make it</h2>
           <p>Now Rohan has one examiner, and nobody else is free at 09:00.</p>
         </div>
         <div className={`${styles.note} ${styles.move}`}>
+          <p className={styles.label}>Moved</p>
           <h2>Rohan’s viva moves to Room 301</h2>
           <p>09:30, with Patel and Iyer. Both are free then, and so is the room.</p>
         </div>

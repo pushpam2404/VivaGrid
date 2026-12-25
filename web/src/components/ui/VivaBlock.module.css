@@ -1,8 +1,5 @@
-/* A solid block seen from the front-left: a top face plus a front and a right
-   wall, mitred at the corner. Lifting slides it up along the same axis the walls
-   run on, so the shadow left on the board shows how high it is. */
+/* A booking: a light card with its colour on the left edge. */
 .block {
-  --depth: var(--block-depth);
   --lift: 0px;
   position: relative;
   display: block;
@@ -15,47 +12,11 @@
   text-align: left;
 }
 
-.body,
-.shadow {
+.body {
   position: absolute;
   inset: 0;
-}
-
-.body {
-  transform: translate(calc(var(--lift) * -1), calc(var(--lift) * -1));
+  transform: translateY(calc(var(--lift) * -1));
   transition: transform 160ms var(--ease-out);
-}
-
-.body::before,
-.body::after {
-  position: absolute;
-  content: '';
-}
-
-.body::before {
-  top: 0;
-  left: 100%;
-  width: var(--depth);
-  height: 100%;
-  background: var(--face-side);
-  transform: skewY(45deg);
-  transform-origin: 0 0;
-}
-
-.body::after {
-  top: 100%;
-  left: 0;
-  width: 100%;
-  height: var(--depth);
-  background: var(--face-front);
-  transform: skewX(45deg);
-  transform-origin: 0 0;
-}
-
-.shadow {
-  background: rgb(14 20 64 / 34%);
-  filter: blur(5px);
-  transform: translate(var(--depth), calc(var(--depth) + 2px));
 }
 
 .face {
@@ -63,10 +24,13 @@
   flex-direction: column;
   justify-content: center;
   height: 100%;
-  padding: 0 var(--block-pad, 14px);
+  padding: 0 var(--block-pad, 12px) 0 calc(var(--block-pad, 12px) + 4px);
   overflow: hidden;
-  background: var(--face-top);
-  transition: background-color 160ms var(--ease-out);
+  border-radius: var(--r-cell);
+  background:
+    linear-gradient(var(--face-edge), var(--face-edge)) 5px 50% / 3px calc(100% - 12px) no-repeat,
+    var(--face);
+  transition: background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
 }
 
 .nameRow {
@@ -102,7 +66,7 @@
 }
 
 .detail {
-  opacity: 0.88;
+  opacity: 0.8;
 }
 
 .note {
@@ -113,75 +77,61 @@
   cursor: pointer;
 }
 
-.pressable:active {
-  --lift: -4px;
-}
-
 .pressable:focus-visible {
   outline: none;
 }
 
 .pressable:focus-visible .face {
-  outline: 3px solid currentcolor;
-  outline-offset: -3px;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
 }
 
 @media (hover: hover) {
   .pressable:hover:not(:active, .fixed) {
-    --lift: 3px;
+    --lift: 1px;
+  }
+
+  .pressable:hover .face {
+    box-shadow: inset 0 0 0 1px var(--face-edge);
   }
 }
 
 .still {
-  --face-top: var(--viva-top);
-  --face-front: var(--viva-front);
-  --face-side: var(--viva-side);
-  --face-ink: var(--sheet);
+  --face: var(--viva-wash);
+  --face-edge: var(--viva-top);
+  --face-ink: var(--viva-text);
 }
 
 .moved {
-  --face-top: var(--marker);
-  --face-front: var(--marker-front);
-  --face-side: var(--marker-right);
+  --face: var(--marker);
+  --face-edge: var(--marker-line);
   --face-ink: var(--ink-deep);
 }
 
 .conflict {
-  --face-top: var(--correction);
-  --face-front: var(--correction-front);
-  --face-side: var(--correction-side);
-  --face-ink: #fff;
+  --face: var(--correction-wash);
+  --face-edge: var(--correction);
+  --face-ink: var(--correction-text);
 }
 
 .waiting {
-  --face-top: var(--sheet);
-  --face-front: var(--block-front);
-  --face-side: var(--block-right);
+  --face: var(--sheet);
+  --face-edge: var(--ink-faint);
   --face-ink: var(--ink);
 }
 
 .quiet {
-  --face-top: var(--desk-deep);
-  --face-front: var(--block-left);
-  --face-side: var(--block-back);
+  --face: var(--desk-deep);
+  --face-edge: var(--block-front);
   --face-ink: var(--ink-soft);
 }
 
-.fixed {
-  --depth: 3px;
-}
-
 .slim {
-  --depth: 5px;
   height: 2rem;
 }
 
 .slimNote {
   height: 3.125rem;
-}
-
-.slim.fixed {
-  --depth: 2px;
 }
 
 .slim .face {
@@ -190,7 +140,7 @@
   align-content: center;
   align-items: baseline;
   column-gap: 8px;
-  padding: 0 10px;
+  padding: 0 10px 0 15px;
 }
 
 .slim .note {
@@ -198,8 +148,8 @@
 }
 
 .selected .face {
-  outline: 2px solid currentcolor;
-  outline-offset: -3px;
+  outline: 2px solid var(--face-edge);
+  outline-offset: 1px;
 }
 
 /* The real block waits, invisible but still focusable, while its copy travels. */

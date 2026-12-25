@@ -68,24 +68,21 @@ function HeroBookingBlock({ booking, withText, changed = null }: HeroBookingBloc
   return (
     <div className={styles.heroBlockGroup}>
       <div className={`${styles.heroBlock} ${changed ? styles.heroBlockMoved : ''}`}>
-        <span className={styles.heroBlockShadow} aria-hidden="true" />
-        <div className={styles.heroBlockBody}>
-          <div className={styles.heroBlockFace}>
-            <div className={styles.bigDay}>{formatIstDay(booking.start_at)}</div>
-            <div className={styles.bigTime}>
-              {`${formatIstTime(booking.start_at)} to ${formatIstTime(booking.end_at)} IST`}
-            </div>
-            <dl className={styles.bigMetaList}>
-              <div className={styles.bigMetaRow}>
-                <dt className={styles.metaLabel}>Where</dt>
-                <dd className={styles.metaValueLarge}>{booking.room_name}</dd>
-              </div>
-              <div className={styles.bigMetaRow}>
-                <dt className={styles.metaLabel}>With</dt>
-                <dd className={styles.metaValueLarge}>{withText}</dd>
-              </div>
-            </dl>
+        <div className={styles.heroBlockFace}>
+          <div className={styles.bigDay}>{formatIstDay(booking.start_at)}</div>
+          <div className={styles.bigTime}>
+            {`${formatIstTime(booking.start_at)} to ${formatIstTime(booking.end_at)} IST`}
           </div>
+          <dl className={styles.bigMetaList}>
+            <div className={styles.bigMetaRow}>
+              <dt className={styles.metaLabel}>Where</dt>
+              <dd className={styles.metaValueLarge}>{booking.room_name}</dd>
+            </div>
+            <div className={styles.bigMetaRow}>
+              <dt className={styles.metaLabel}>With</dt>
+              <dd className={styles.metaValueLarge}>{withText}</dd>
+            </div>
+          </dl>
         </div>
       </div>
 

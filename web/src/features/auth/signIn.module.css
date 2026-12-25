@@ -63,7 +63,7 @@
   min-height: 40px;
   padding: 0 10px;
   border-radius: var(--r-control);
-  color: var(--band-ink, var(--sheet));
+  color: var(--ink);
   font-size: 0.9375rem;
   font-weight: 600;
   text-decoration: underline;
@@ -72,7 +72,7 @@
 }
 
 .bandLink:hover {
-  background-color: var(--btn-hover, color-mix(in srgb, var(--sheet) 14%, transparent));
+  background-color: var(--desk);
 }
 
 .headerLink {
@@ -81,7 +81,7 @@
   min-height: 36px;
   padding: 0 8px;
   border-radius: var(--r-control);
-  color: var(--sheet);
+  color: var(--ink);
   font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
@@ -89,7 +89,7 @@
 }
 
 .headerLink:hover {
-  background-color: color-mix(in srgb, var(--sheet) 12%, transparent);
+  background-color: var(--desk);
 }
 
 .inlineLink {

@@ -28,8 +28,8 @@
     margin: calc(var(--main-pad-top) * -1) calc(var(--gutter) * -1) 0 0;
     padding: 0 var(--gutter) 32px;
     overflow: hidden auto;
-    background: var(--desk);
-    box-shadow: -14px 0 32px -12px rgb(14 20 64 / 34%);
+    border-left: 1px solid var(--rule);
+    background: var(--sheet);
   }
 
   /* Sticky things in here stick to the panel's own top edge. */

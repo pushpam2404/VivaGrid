@@ -54,44 +54,29 @@
   margin-top: 20px;
 }
 
-/* What just happened, on the colour that means it everywhere else in VivaGrid. */
+/* What just happened: one card, with the colour that means it everywhere else in VivaGrid on its label. */
 .note {
-  --depth: 12px;
-  --top: var(--sheet);
-  --front: var(--block-left);
-  --edge: var(--block-right);
+  --label: var(--viva-wash);
+  --label-ink: var(--viva-text);
   position: absolute;
   bottom: 40px;
   left: var(--side);
   width: min(27rem, 38vw);
-  padding: 22px 26px 26px;
-  background: var(--top);
+  padding: 22px 24px 24px;
+  border-radius: 18px;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: var(--float);
 }
 
-.note::before,
-.note::after {
-  position: absolute;
-  content: '';
-}
-
-.note::before {
-  top: 0;
-  left: 100%;
-  width: var(--depth);
-  height: 100%;
-  background: var(--edge);
-  transform: skewY(45deg);
-  transform-origin: 0 0;
-}
-
-.note::after {
-  top: 100%;
-  left: 0;
-  width: 100%;
-  height: var(--depth);
-  background: var(--front);
-  transform: skewX(45deg);
-  transform-origin: 0 0;
+.label {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 3px 11px 4px;
+  border-radius: 99px;
+  background: var(--label);
+  color: var(--label-ink);
+  font-weight: 600;
 }
 
 .note h2 {
@@ -102,24 +87,21 @@
   text-wrap: balance;
 }
 
-.note p {
+.note h2 + p {
   margin-top: 8px;
+  color: var(--ink-soft);
   font-size: 1.125rem;
   line-height: 1.4;
 }
 
 .away {
-  --top: var(--correction);
-  --front: var(--correction-front);
-  --edge: var(--correction-side);
-  color: #fff;
+  --label: var(--correction);
+  --label-ink: #fff;
 }
 
 .move {
-  --top: var(--marker);
-  --front: var(--marker-front);
-  --edge: var(--marker-right);
-  color: var(--ink-deep);
+  --label: var(--marker);
+  --label-ink: var(--ink-deep);
 }
 
 /* Only the words for this moment show. All of them stay readable to a screen reader. */
@@ -171,14 +153,12 @@
   display: grid;
   padding: 5px 11px 7px;
   translate: -50% 0;
-  background: var(--ink);
-  color: var(--sheet);
+  border-radius: 10px;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: var(--card);
   font-size: 1rem;
   line-height: 1.3;
-}
-
-.stage[data-dark='true'] .room {
-  background: var(--viva-top);
 }
 
 .room b {
@@ -203,6 +183,7 @@
 .stage[data-step='4'] [data-changed]:last-child .evening {
   padding-inline: 5px;
   margin-left: -5px;
+  border-radius: 4px;
   background: var(--marker);
   color: var(--ink-deep);
 }
@@ -210,8 +191,9 @@
 .seatsInLab span,
 .seatsIn301 span {
   display: block;
-  padding: 3px 9px 4px;
+  padding: 3px 11px 4px;
   translate: -50% -50%;
+  border-radius: 99px;
   background: var(--ink);
   color: var(--sheet);
   font-size: 1.0625rem;
@@ -252,8 +234,8 @@
   }
 
   .note {
-    right: calc(var(--side) + var(--depth));
-    bottom: 32px;
+    right: var(--side);
+    bottom: 24px;
     width: auto;
     padding: 16px 18px 20px;
   }

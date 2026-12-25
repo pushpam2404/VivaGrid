@@ -11,8 +11,9 @@
   top: 0;
   z-index: 40;
   min-height: var(--app-header-h);
-  background-color: var(--ink);
-  color: var(--sheet);
+  border-bottom: 1px solid var(--rule);
+  background-color: var(--sheet);
+  color: var(--ink);
 }
 
 .headerInner {
@@ -34,18 +35,18 @@
 }
 
 .brand {
-  font-family: var(--font-data);
+  font-family: var(--font-display);
   font-size: 1.1875rem;
   font-weight: 600;
-  letter-spacing: 0;
+  letter-spacing: var(--track-head);
   text-decoration: none;
-  color: var(--sheet);
+  color: var(--ink);
   white-space: nowrap;
 }
 
 .context {
   font-size: 0.9375rem;
-  color: var(--on-ink-soft);
+  color: var(--ink-soft);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -64,7 +65,7 @@
   min-height: 36px;
   padding: 0 8px;
   border-radius: var(--r-control);
-  color: var(--sheet);
+  color: var(--ink);
   font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
@@ -72,11 +73,7 @@
 }
 
 .headerLink:hover {
-  background-color: color-mix(in srgb, var(--sheet) 12%, transparent);
-}
-
-.header :focus-visible {
-  outline-color: var(--sheet);
+  background-color: var(--desk);
 }
 
 .main {

@@ -1,48 +1,52 @@
 :root {
   color-scheme: only light;
-  --desk: #edf0fb;
-  --desk-deep: #dbe1f6;
-  --sheet: #fbfcff;
-  --ink: #18215e;
-  --ink-soft: #434c81;
-  --ink-faint: #545d8c;
-  --ink-deep: #0e1440;
-  --rule: rgb(24 33 94 / 0.16);
-  --rule-strong: rgb(24 33 94 / 0.6);
-  --marker: #f3f14b;
-  --marker-wash: #f8f7a8;
+  --desk: #f4f1ea;
+  --desk-deep: #eae5da;
+  --sheet: #fffefb;
+  --ink: #1c1e2b;
+  --ink-soft: #565867;
+  --ink-faint: #6b6d7a;
+  --ink-deep: #12141f;
+  --rule: rgb(28 30 43 / 0.12);
+  --rule-strong: rgb(28 30 43 / 0.28);
+  --marker: #ffe14a;
+  --marker-wash: #fff6cc;
   /* Ink for lines and marks on paper, where the highlighter is too pale to see. */
-  --marker-line: #2e3aac;
-  --on-ink-soft: #bec6f2;
-  --correction: #c4161c;
-  --correction-wash: #fde5e4;
-  --correction-text: #a00f15;
-  --correction-side: #94090f;
-  --correction-front: #740509;
-  --block-top: #f2f4fd;
-  --block-left: #aeb8e4;
-  --block-front: #6470b4;
-  --block-right: #8792cc;
-  --block-back: #c8cfee;
-  --marker-left: #26317c;
-  --marker-front: #18215e;
-  --marker-right: #27317f;
-  --marker-back: #fffe94;
+  --marker-line: #c79500;
+  --on-ink-soft: #c3cdf6;
+  --correction: #cf3a24;
+  --correction-wash: #fdebe6;
+  --correction-text: #a92a17;
+  --correction-side: #9c2817;
+  --correction-front: #7d1d0f;
+  --block-top: #fffefb;
+  --block-left: #d8d2c4;
+  --block-front: #c2bbaa;
+  --block-right: #cec7b7;
+  --block-back: #e9e4d9;
+  --marker-left: #c79500;
+  --marker-front: #c79500;
+  --marker-right: #dcae1c;
+  --marker-back: #fff6cc;
   --block-ink-side: #27317f;
   --block-ink-front: #0e1440;
 
   --surface-raised: #ffffff;
-  --surface-muted: #f1f3fc;
+  --surface-muted: #faf8f3;
   --focus-ring: #2e3aac;
 
   /* A booking on the board: solid ballpoint blue, seen from the front-left. */
   --viva-top: #2e3aac;
-  --viva-front: #131a52;
-  --viva-side: #202a7a;
+  --viva-front: #1b2478;
+  --viva-side: #242f92;
+  --viva-wash: #e6eaff;
+  --viva-text: #232d8c;
+  --night: #171d4f;
+  --card: 0 1px 2px rgb(28 30 43 / 0.06), 0 10px 24px -18px rgb(28 30 43 / 0.35);
   --block-depth: 0.5rem;
   --block-h: 3.75rem;
   --block-gap: 16px;
-  --socket: #dce2f8;
+  --socket: #f5f2ea;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -58,11 +62,11 @@
   --font-data: var(--font-sign), "Arial Narrow", sans-serif;
   --track-head: -0.02em;
 
-  --r-sheet: 0px;
-  --r-cell: 2px;
-  --r-control: 4px;
-  --r-pop: 6px;
-  --float: 0 10px 28px -8px color-mix(in srgb, var(--ink) 28%, transparent), 0 0 0 1px var(--rule-strong);
+  --r-sheet: 14px;
+  --r-cell: 5px;
+  --r-control: 9px;
+  --r-pop: 12px;
+  --float: 0 18px 40px -16px rgb(28 30 43 / 0.32), 0 0 0 1px var(--rule);
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 

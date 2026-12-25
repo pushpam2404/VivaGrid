@@ -10,8 +10,8 @@
 }
 
 .step {
-  border-top: 6px solid rgb(251 252 255 / 22%);
-  color: var(--on-ink-soft);
+  border-top: 3px solid var(--rule);
+  color: var(--ink-soft);
   font-size: 1rem;
   font-weight: 500;
 }
@@ -30,12 +30,12 @@
 }
 
 .done {
-  border-top-color: var(--block-right);
+  border-top-color: var(--viva-top);
 }
 
 .current {
-  border-top-color: var(--marker);
-  color: var(--sheet);
+  border-top-color: var(--viva-top);
+  color: var(--viva-text);
   font-weight: 600;
 }
 

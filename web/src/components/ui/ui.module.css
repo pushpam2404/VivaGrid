@@ -22,10 +22,6 @@
     transform 120ms var(--ease);
 }
 
-.button:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
 .button:active:not(:disabled) {
   transform: translateY(1px);
 }
@@ -38,18 +34,12 @@
 
 /* A coloured surface such as StatusBand sets the --btn-* values for its own buttons. */
 .buttonPrimary {
-  background-color: var(--btn-primary-bg, var(--marker));
-  color: var(--btn-primary-ink, var(--ink-deep));
-  box-shadow: 0 4px 0 var(--btn-primary-edge, var(--marker-front));
+  background-color: var(--btn-primary-bg, var(--viva-top));
+  color: var(--btn-primary-ink, #fff);
 }
 
 .buttonPrimary:hover:not(:disabled) {
-  box-shadow: 0 5px 0 var(--btn-primary-edge, var(--marker-front));
-}
-
-.buttonPrimary:active:not(:disabled) {
-  box-shadow: 0 1px 0 var(--btn-primary-edge, var(--marker-front));
-  transform: translateY(3px);
+  background-color: var(--btn-primary-hover, var(--viva-front));
 }
 
 .buttonSecondary {
@@ -208,7 +198,7 @@
   min-height: 44px;
   padding: 8px 0 6px;
   border: 0;
-  border-bottom: 4px solid transparent;
+  border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--ink-soft);
   font-size: 1.1875rem;
@@ -225,7 +215,7 @@
 
 .tabActive {
   color: var(--ink);
-  border-bottom-color: var(--ink);
+  border-bottom-color: var(--viva-top);
 }
 
 .tabCount {
@@ -248,8 +238,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 7px;
-  border-radius: var(--r-cell);
+  padding: 2px 8px;
+  border-radius: 99px;
   font-family: var(--font-data);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -265,19 +255,19 @@
 }
 
 .chipPublished {
-  border: 1px solid var(--ink);
-  background-color: var(--ink);
-  color: var(--sheet);
+  border: 1px solid transparent;
+  background-color: var(--viva-wash);
+  color: var(--viva-text);
 }
 
 .chipMarked {
-  border: 1px solid var(--marker-line);
-  background-color: var(--marker-wash);
+  border: 1px solid transparent;
+  background-color: var(--marker);
   color: var(--ink);
 }
 
 .chipCorrection {
-  border: 1px solid var(--correction);
+  border: 1px solid transparent;
   background-color: var(--correction-wash);
   color: var(--correction-text);
 }
@@ -299,7 +289,7 @@
   border-radius: var(--r-sheet);
   background-color: var(--sheet);
   color: var(--ink);
-  box-shadow: 0 22px 60px -22px rgb(14 20 64 / 55%), 0 0 0 1px var(--rule-strong);
+  box-shadow: 0 22px 60px -22px rgb(18 20 31 / 55%), 0 0 0 1px var(--rule-strong);
 }
 
 .dialog::backdrop {
@@ -357,10 +347,10 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: var(--r-sheet);
+  border-radius: var(--r-pop);
   background-color: var(--ink-deep);
   color: var(--sheet);
-  box-shadow: 0 10px 28px -8px rgb(14 20 64 / 45%);
+  box-shadow: 0 10px 28px -8px rgb(18 20 31 / 45%);
   font-size: 0.9375rem;
 }
 
@@ -400,8 +390,8 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 14px;
-  border: 1px solid var(--correction);
-  border-radius: var(--r-sheet);
+  border-left: 4px solid var(--correction);
+  border-radius: var(--r-cell);
   background-color: var(--correction-wash);
   color: var(--correction-text);
   font-size: 0.9375rem;
@@ -488,8 +478,8 @@
 .waiting::before {
   width: 54px;
   height: 12px;
+  border-radius: 99px;
   background: var(--viva-top);
-  box-shadow: 0 5px 0 var(--viva-front);
   content: '';
   animation: waiting-block 850ms var(--ease) infinite alternate;
 }
