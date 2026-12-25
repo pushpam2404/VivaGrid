@@ -9,13 +9,13 @@ VivaGrid schedules college project vivas around student, examiner, and room avai
 Each visitor gets their own copy of a demo round with fictional people that is deleted after 24 hours, so nothing you do affects anyone else.
 
 1. Open https://vivagrid.vercel.app and click "Try the demo". You land on a published timetable for a five-day round with 40 students, 12 examiners, and 4 rooms.
-2. Switch across the day tabs (Monday to Friday), click any booking to inspect the rules checked for it, and read the `Unscheduled` panel on the right (click "Facts" to see why a student could not be placed).
-3. Click "Repair", pick an examiner and a day when they have vivas (for example, Dr. Harpreet Kaur on Tuesday), and click "Preview repair". The solver finds a valid timetable while moving as few existing bookings as possible and highlights the moved ones.
+2. Switch across the day tabs (Monday to Friday), click any booking to inspect the rules checked for it, and read "No slot yet" on the right to see why a student could not be placed.
+3. Click "Someone can't make it", pick an examiner and a day when they have vivas (for example, Dr. Harpreet Kaur on Tuesday), and click "See what moves". The solver finds a valid timetable while moving as few existing bookings as possible and highlights the moved ones.
 
 ![Previewing a repair after marking an examiner unavailable](docs/images/repair.png)
 
-4. Click "Publish" in the preview bar and confirm in the dialog. Open "Notices" in the top bar to see the notices written for the students and examiners whose vivas changed (email sending is turned off in demos).
-5. Go back to "Timetable", open the "Choose generation goal" menu next to "Generate", and generate a draft for another goal such as "Fewest examiner days" or "Finish earliest". Open "Compare" to see the trade-offs and booking differences side by side.
+4. Click "Publish these changes" and confirm in the dialog. Open "Messages" in the top bar to see what was written for the students and examiners whose vivas changed (email sending is turned off in demos).
+5. Go back to "Timetable", open "More", choose "Make a new timetable" and pick another goal such as "Fewest days in" or "Finish earliest". Open "Compare two timetables" from the same menu to see the trade-offs and booking differences side by side.
 
 ![Comparing two timetables with different goals](docs/images/compare.png)
 
