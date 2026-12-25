@@ -14,7 +14,7 @@ export function GatheringBoard() {
           </span>
         ))}
         {ROWS.flatMap((line, row) =>
-          [...line].map((mark, col) => {
+          line.split('').map((mark, col) => {
             const seed = row * 10 + col;
             return (
               <span key={seed} className={styles.socket}>

@@ -34,7 +34,7 @@ function emptyRows(width: number, height: number) {
 
 function makeCells(rows: FieldRows, still: boolean): Array<Cell> {
   return rows.flatMap((line, row) =>
-    [...line].flatMap((mark, col) =>
+    line.split('').flatMap((mark, col) =>
       mark === ' '
         ? []
         : [{ mark, col, row, height: still && mark !== '.' ? 1 : 0, speed: 0, startsAt: (col / line.length) * 420 + row * 24 }],

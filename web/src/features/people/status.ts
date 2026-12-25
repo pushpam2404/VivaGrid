@@ -67,12 +67,13 @@ export function nextStep(
   return { kind: 'ready' };
 }
 
+const mark = (item: Examiner | Student) => (item.submitted_at ? '#' : '*');
+
 /** One block per examiner, student and room; the ones who haven’t said when they’re free stand out. */
 export function peoplePicture(examiners: Array<Examiner>, students: Array<Student>, rooms: Array<Room>) {
-  const mark = (item: Examiner | Student) => (item.submitted_at ? '#' : '*');
-  const groups = [examiners.map(mark), students.map(mark), rooms.map(() => '#')]
-    .filter((marks) => marks.length > 0)
-    .map((marks) => blockRows(marks));
+  const groups = [examiners.map(mark), students.map(mark), rooms.map(() => '#')].flatMap((marks) =>
+    marks.length > 0 ? [blockRows(marks)] : [],
+  );
   return {
     rows: [0, 1, 2, 3].map((row) => groups.map((rows) => rows[row].padEnd(rows[0].length)).join(' ')),
     caption: 'Examiners, students, rooms',

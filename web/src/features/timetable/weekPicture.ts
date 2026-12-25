@@ -4,7 +4,7 @@ import type { People } from './status';
 
 /** The whole round as board rows: times down, each day's rooms across, a gap between days. */
 export function weekPicture(round: RoundDetail, timetable: Timetable, people: People) {
-  const roomIds = [...people.rooms.values()].filter((room) => room.active).map((room) => room.id);
+  const roomIds = [...people.rooms.values()].flatMap((room) => (room.active ? [room.id] : []));
   const days = Map.groupBy(round.slots, (slot) => formatIstDayKey(slot.start_at));
   const booked = new Set(timetable.bookings.map((item) => `${item.slot_id}-${item.room_id}`));
   const marked = new Set(

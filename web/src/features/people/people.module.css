@@ -9,6 +9,10 @@
   gap: var(--space-4);
 }
 
+.body:focus-visible {
+  outline: none;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
