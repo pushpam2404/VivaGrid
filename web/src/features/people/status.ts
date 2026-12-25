@@ -1,4 +1,5 @@
 import type { Examiner, Room, Student } from '@/lib/api/types';
+import { blockRows } from '@/components/board/blockRows';
 import type { RosterKind } from './helpers';
 
 /** A viva takes two examiners and neither may be the student's guide. */
@@ -64,4 +65,16 @@ export function nextStep(
     return { kind: 'times', people: silent };
   }
   return { kind: 'ready' };
+}
+
+/** One block per examiner, student and room; the ones who haven’t said when they’re free stand out. */
+export function peoplePicture(examiners: Array<Examiner>, students: Array<Student>, rooms: Array<Room>) {
+  const mark = (item: Examiner | Student) => (item.submitted_at ? '#' : '*');
+  const groups = [examiners.map(mark), students.map(mark), rooms.map(() => '#')]
+    .filter((marks) => marks.length > 0)
+    .map((marks) => blockRows(marks));
+  return {
+    rows: [0, 1, 2, 3].map((row) => groups.map((rows) => rows[row].padEnd(rows[0].length)).join(' ')),
+    caption: 'Examiners, students, rooms',
+  };
 }

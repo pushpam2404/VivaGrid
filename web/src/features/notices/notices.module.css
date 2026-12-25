@@ -16,7 +16,6 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-width: 1040px;
 }
 
 .section h2 {
@@ -81,17 +80,92 @@
   cursor: pointer;
 }
 
-.message summary {
+.message button {
   display: grid;
-  grid-template-columns: minmax(0, 220px) 170px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 13rem) 6rem minmax(0, 1fr);
   gap: 2px 20px;
   align-items: baseline;
-  padding: 12px 0;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  text-align: left;
   cursor: pointer;
 }
 
-.message[open] .gist {
-  visibility: hidden;
+.message button:hover {
+  background: color-mix(in srgb, var(--sheet) 45%, transparent);
+}
+
+.message button[aria-pressed='true'] {
+  background: var(--sheet);
+}
+
+/* The open message lies next to the list on a wide window, and under its own row on a narrow one. */
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.letterBeside {
+  position: sticky;
+  top: calc(var(--app-header-h) + 16px);
+  animation: lay-letter 260ms var(--ease-out);
+}
+
+.letterBeside .letter {
+  max-width: none;
+  min-height: 24rem;
+  margin: 0;
+  padding: 36px 40px;
+  font-size: 1.125rem;
+}
+
+.letterBeside .letter p {
+  max-width: 60ch;
+}
+
+.letterBeside .subject {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  line-height: 1.25;
+}
+
+.letterBeside .letterFoot {
+  margin-top: auto;
+}
+
+.letterBelow {
+  display: none;
+}
+
+@keyframes lay-letter {
+  from {
+    transform: translateX(-32px);
+    opacity: 0;
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 40px 64px;
+}
+
+@media (max-width: 1099px) {
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .letterBeside {
+    display: none;
+  }
+
+  .letterBelow {
+    display: block;
+  }
 }
 
 .gist {
@@ -105,7 +179,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-width: 640px;
+  max-width: 72ch;
   margin: 0 0 16px;
   padding: 20px 24px;
   background: var(--sheet);
@@ -129,7 +203,6 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: 640px;
 }
 
 .track {
@@ -145,8 +218,13 @@
 }
 
 @media (max-width: 767px) {
-  .message summary {
+  .message button {
     grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline: 0;
+  }
+
+  .message button[aria-pressed='true'] {
+    background: none;
   }
 
   .gist {

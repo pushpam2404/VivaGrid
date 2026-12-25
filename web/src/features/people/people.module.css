@@ -25,7 +25,7 @@
 }
 
 .search {
-  width: 220px;
+  width: 17.5rem;
   height: 36px;
   padding: 0 var(--space-3);
   border: 1px solid var(--rule-strong);
@@ -96,6 +96,80 @@
   color: var(--ink-soft);
 }
 
+.facts > span:not(:last-child, :has(+ :empty))::after {
+  content: ', ';
+}
+
+.row:hover {
+  background: color-mix(in srgb, var(--sheet) 45%, transparent);
+}
+
+/* With the room for it every fact gets a column, so a list reads down as well as across. */
+@media (min-width: 1200px) {
+  .row {
+    grid-template-columns: 1.3fr 6.5rem 1fr 1.3fr 1.2fr auto;
+    gap: var(--space-2) var(--space-6);
+    min-height: 3.5rem;
+    padding: var(--space-2) 0;
+  }
+
+  .row .who,
+  .row .facts {
+    display: contents;
+  }
+
+  .row .facts > span::after {
+    content: none;
+  }
+
+  .row .facts > span {
+    font-size: 1rem;
+    color: var(--ink-soft);
+  }
+
+  .row .says,
+  .row .saved {
+    display: block;
+    grid-column: 5;
+  }
+
+  .row .saved {
+    color: var(--ink-soft);
+  }
+
+  .row .rowActions {
+    grid-column: 6;
+    min-width: 13.5rem;
+  }
+
+  .rows[data-kind='rooms'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 80px;
+  }
+
+  .rows[data-kind='rooms'] .row {
+    grid-template-columns: 1fr 6.5rem auto;
+  }
+
+  .rows[data-kind='rooms'] .rowActions {
+    grid-column: 3;
+  }
+
+  .rows[data-kind='links'] .row {
+    grid-template-columns: 1fr 6.5rem 6.5rem 1.6fr auto;
+  }
+
+  .rows[data-kind='links'] .url {
+    grid-column: 4;
+  }
+
+  .rows[data-kind='links'] .rowActions {
+    grid-column: 5;
+  }
+}
+
+.removed .name,
 .removed .who {
   color: var(--ink-faint);
   text-decoration: line-through;
@@ -107,6 +181,10 @@
   font-weight: 600;
   color: var(--correction-text);
   overflow-wrap: anywhere;
+}
+
+.saved {
+  display: none;
 }
 
 .rowActions {

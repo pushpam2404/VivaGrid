@@ -6,6 +6,7 @@ import { pictureBoard, travel } from '@/features/timetable/travel';
 import type { BoardPicture } from '@/features/timetable/travel';
 import { changedBetween, moveByHand, repair, START, TIMES } from './exampleBoard';
 import type { ExampleBoard } from './exampleBoard';
+import { prefersReducedMotion } from '@/lib/motion';
 
 interface Status {
   tone: StatusTone;
@@ -81,7 +82,7 @@ export function useExampleBoard() {
     const { picture, carried } = pending;
     const held = carried ? picture.blocks.get(carried) : undefined;
     const landed = carried ? now.blocks.get(carried) : undefined;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (prefersReducedMotion()) {
       return;
     }
     if (carried && held && landed) {

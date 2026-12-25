@@ -1,0 +1,70 @@
+.field {
+  --field-socket: var(--socket);
+  --field-top: var(--viva-top);
+  --field-side: var(--viva-side);
+  --field-front: var(--viva-front);
+  --field-mark: var(--marker);
+  --field-mark-side: var(--marker-right);
+  --field-mark-front: var(--marker-front);
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.beside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 32px 72px;
+}
+
+.board {
+  height: clamp(20rem, 100svh - 24rem, 46rem);
+}
+
+.bleed {
+  flex: 1;
+  margin-bottom: -48px;
+}
+
+.bleed > .board {
+  --socket: color-mix(in srgb, var(--ink) 9%, transparent);
+  position: relative;
+  height: auto;
+  min-height: 30rem;
+  margin: -14px calc(var(--gutter) * -1) 0 0;
+  background: var(--desk-deep);
+}
+
+.bleed .field {
+  position: absolute;
+  inset: 24px 40px 40px 24px;
+  width: calc(100% - 64px);
+  height: calc(100% - 64px);
+}
+
+.floor {
+  height: clamp(0px, 100svh - 42rem, 40rem);
+  margin: 48px 0 0 -24px;
+}
+
+@media (max-width: 899px) {
+  .beside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bleed {
+    margin-bottom: 0;
+  }
+
+  .board,
+  .floor {
+    display: none;
+  }
+}
+
+@media (max-height: 760px) {
+  .floor {
+    display: none;
+  }
+}

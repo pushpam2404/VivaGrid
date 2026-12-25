@@ -124,13 +124,14 @@ export function LinksPanel({ roundId, search }: LinksPanelProps) {
           />
         )
       ) : (
-        <ul className={styles.rows}>
+        <ul className={styles.rows} data-kind="links">
           {filtered.map((item) => (
             <li key={`${item.kind}-${item.id}`} className={styles.row}>
               <div className={styles.who}>
                 <span className={styles.name}>{item.name}</span>
                 <span className={styles.facts}>
-                  {item.code}, {item.kind}
+                  <span>{item.code}</span>
+                  <span>{item.kind}</span>
                 </span>
               </div>
               <span className={styles.url} title={item.url}>

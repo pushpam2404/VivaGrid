@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { PageTitle } from '@/components/app/PageTitle';
 import { StatusBand } from '@/components/app/StatusBand';
+import { blockRows } from '@/components/board/blockRows';
 import { Button, ButtonLink, ErrorNote, Waiting } from '@/components/ui';
 import { toError } from '@/features/history/shared';
 import { useEmails, useMe, useRequests, useRound } from '@/lib/api/hooks';
@@ -111,9 +112,21 @@ export function NoticesPage({ roundId }: { roundId: string }) {
     action = null;
   }
 
+  const total = waiting + sent + failed;
+  const risen = sent + (mail.sending && progress ? progress.sent : 0);
+  const picture = total === 0 ? undefined : {
+    rows: blockRows([
+      ...Array<string>(Math.min(risen, total)).fill('#'),
+      ...Array<string>(Math.max(0, total - risen - failed)).fill('.'),
+      ...Array<string>(Math.min(failed, total - risen)).fill('*'),
+    ]),
+    caption: `One place per email. ${risen} of ${total} sent${failed > 0 ? `, ${failed} failed` : ''}`,
+  };
+
   return (
     <>
       <StatusBand
+        picture={picture}
         tone={notSetUp || (failed > 0 && !blocked && !mail.sending) ? 'broken' : 'calm'}
         title={title}
         detail={detail}
@@ -163,44 +176,46 @@ export function NoticesPage({ roundId }: { roundId: string }) {
           <MessagePreview round={round} {...previewWords(emails, blocked)} />
         )}
 
-        <Requests roundId={roundId} requests={requests} refresh={() => requestsQuery.mutate()} />
+        <div className={styles.columns}>
+          <Requests roundId={roundId} requests={requests} refresh={() => requestsQuery.mutate()} />
 
-        {emails.no_email.length > 0 ? (
-          <section className={styles.section} aria-labelledby="no-email-heading">
-            <h2 id="no-email-heading">
-              {emails.no_email.length} {emails.no_email.length === 1 ? 'person has' : 'people have'} no email address
-            </h2>
+          {emails.no_email.length > 0 ? (
+            <section className={styles.section} aria-labelledby="no-email-heading">
+              <h2 id="no-email-heading">
+                {emails.no_email.length} {emails.no_email.length === 1 ? 'person has' : 'people have'} no email address
+              </h2>
+              <p className={styles.soft}>
+                They won’t be emailed. <Link href={`/rounds/${roundId}/people?links=1`}>Send them their private link.</Link>
+              </p>
+              <p className={styles.names}>{emails.no_email.join(', ')}</p>
+            </section>
+          ) : null}
+
+          <section className={styles.section} aria-labelledby="invite-heading">
+            <h2 id="invite-heading">Invitations</h2>
             <p className={styles.soft}>
-              They won’t be emailed. <Link href={`/rounds/${roundId}/people?links=1`}>Send them their private link.</Link>
+              An invitation asks someone to mark when they’re free.
+              {blocked
+                ? ''
+                : ' Write one for everyone with an email address who hasn’t had one. Nothing is sent until you press Send.'}
             </p>
-            <p className={styles.names}>{emails.no_email.join(', ')}</p>
+            <details className={styles.answered}>
+              <summary>Read the invitation</summary>
+              <Letter
+                subject={`Your private page for ${round.name}`}
+                name="(their name)"
+                lines={[invitationLine(round.name)]}
+              />
+            </details>
+            {blocked ? null : (
+              <div>
+                <Button busy={mail.inviting} disabled={mail.inviting || mail.sending} onClick={() => void mail.invite()}>
+                  Write invitations
+                </Button>
+              </div>
+            )}
           </section>
-        ) : null}
-
-        <section className={styles.section} aria-labelledby="invite-heading">
-          <h2 id="invite-heading">Invitations</h2>
-          <p className={styles.soft}>
-            An invitation asks someone to mark when they’re free.
-            {blocked
-              ? ''
-              : ' Write one for everyone with an email address who hasn’t had one. Nothing is sent until you press Send.'}
-          </p>
-          <details className={styles.answered}>
-            <summary>Read the invitation</summary>
-            <Letter
-              subject={`Your private page for ${round.name}`}
-              name="(their name)"
-              lines={[invitationLine(round.name)]}
-            />
-          </details>
-          {blocked ? null : (
-            <div>
-              <Button busy={mail.inviting} disabled={mail.inviting || mail.sending} onClick={() => void mail.invite()}>
-                Write invitations
-              </Button>
-            </div>
-          )}
-        </section>
+        </div>
       </div>
     </>
   );

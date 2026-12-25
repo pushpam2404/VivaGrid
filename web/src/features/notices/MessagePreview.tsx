@@ -28,6 +28,7 @@ export function MessagePreview({ round, heading, note }: { round: RoundDetail; h
   const examinersQuery = useExaminers(roundId);
   const roomsQuery = useRooms(roundId);
   const [showAll, setShowAll] = useState(false);
+  const [openKey, setOpenKey] = useState<string | null>(null);
 
   const timetables = timetablesQuery.data ?? [];
   const live = timetables.find((item) => item.is_live);
@@ -74,26 +75,39 @@ export function MessagePreview({ round, heading, note }: { round: RoundDetail; h
 
   const messages = publishedMessages(moves, names);
   const shown = showAll ? messages : messages.slice(0, FIRST_SHOWN);
+  const open = messages.find((message) => message.key === openKey) ?? messages[0];
+  const letter = open ? (
+    <Letter subject={`Your viva time: ${round.name}`} name={open.name} lines={open.lines} />
+  ) : null;
 
   return (
     <section className={styles.section} aria-labelledby="messages-heading">
       <h2 id="messages-heading">{heading}</h2>
       <p className={styles.soft}>{note}</p>
       {messages.length === 0 ? <p>The latest publish changed nobody’s viva, so it wrote no messages.</p> : null}
-      <div className={styles.list}>
-        {shown.map((message, index) => (
-          <details key={message.key} className={styles.message} open={index === 0}>
-            <summary>
-              <span className={styles.who}>{message.name}</span>
-              <span className={styles.soft}>
-                {message.role}
-                {message.hasEmail ? '' : ', no email address'}
-              </span>
-              <span className={styles.gist}>{message.lines.join(' ')}</span>
-            </summary>
-            <Letter subject={`Your viva time: ${round.name}`} name={message.name} lines={message.lines} />
-          </details>
-        ))}
+      <div className={styles.desk}>
+        <ul className={styles.list}>
+          {shown.map((message) => (
+            <li key={message.key} className={styles.message}>
+              <button
+                type="button"
+                aria-pressed={message === open}
+                onClick={() => setOpenKey(message.key)}
+              >
+                <span className={styles.who}>{message.name}</span>
+                <span className={styles.soft}>
+                  {message.role}
+                  {message.hasEmail ? '' : ', no email address'}
+                </span>
+                <span className={styles.gist}>{message.lines.join(' ')}</span>
+              </button>
+              {message === open ? <div className={styles.letterBelow}>{letter}</div> : null}
+            </li>
+          ))}
+        </ul>
+        <div key={open?.key} className={styles.letterBeside} aria-live="polite">
+          {letter}
+        </div>
       </div>
       {messages.length > shown.length ? (
         <div>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import useSWR from 'swr';
 import { StatusBand } from '@/components/app/StatusBand';
+import { BoardFloor } from '@/components/board/BesideBoard';
 import { DemoButton } from '@/components/site/DemoButton';
 import { Button, ButtonLink, Empty, ErrorNote, Waiting, useToast } from '@/components/ui';
 import { AppFrame } from '@/features/auth/AppFrame';
@@ -245,7 +246,7 @@ export function RoundsListView() {
         }
       />
 
-      <div className={styles.content}>
+      <div className={`${styles.content} ${realRounds.length > 0 ? styles.both : ''}`}>
         {me && !me.is_coordinator && me.demo_round_id ? (
           <div className={styles.noticeRow}>
             <span>A demo has one fictional round. Sign in as coordinator to create your own.</span>
@@ -280,7 +281,10 @@ export function RoundsListView() {
         ) : (
           <>
             {realRounds.length > 0 ? (
-              <section className={styles.section} aria-label="Your rounds">
+              <section className={styles.section} aria-labelledby="rounds-heading">
+                <h2 className={styles.sectionHeading} id="rounds-heading">
+                  Your rounds
+                </h2>
                 <ul className={styles.list}>
                   {realRounds.map((round) => (
                     <RoundRow key={round.id} round={round} nowMs={nowMs} />
@@ -315,6 +319,8 @@ export function RoundsListView() {
           </>
         )}
       </div>
+
+      {rounds && rounds.length < 4 ? <BoardFloor /> : null}
 
       <CreateRoundDialog
         open={dialogOpen}

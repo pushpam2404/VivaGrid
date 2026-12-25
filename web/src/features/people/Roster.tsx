@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui';
+import { formatIstDay } from '@/lib/time';
 import type { Examiner, Room, Student } from '@/lib/api/types';
 import type { RosterKind } from './helpers';
 import styles from './people.module.css';
 
 export interface RosterEntry {
   item: Student | Examiner | Room;
-  /** The facts that tell this one apart, as one line. */
-  facts: string;
+  /** The facts that tell this one apart: a column each on a wide window, one line on a narrow one. */
+  facts: ReadonlyArray<string>;
   /** What stands between this one and a booking, with the button that fixes it. */
   missing?: { says: string; fix: string; onFix: () => void };
 }
@@ -27,16 +28,23 @@ export function Roster({ kind, entries, onEdit, onTimes, onRestore, bulkAction }
   const ready = entries.filter((entry) => !entry.missing);
 
   const list = (rows: Array<RosterEntry>) => (
-    <ul className={styles.rows}>
+    <ul className={styles.rows} data-kind={kind}>
       {rows.map((entry) => {
         const { item } = entry;
         return (
           <li key={item.id} className={`${styles.row} ${item.active ? '' : styles.removed}`}>
             <div className={styles.who}>
               <span className={styles.name}>{item.name}</span>
-              <span className={styles.facts}>{entry.facts}</span>
+              <span className={styles.facts}>
+                {entry.facts.map((fact, index) => (
+                  <span key={index}>{fact}</span>
+                ))}
+              </span>
             </div>
             {entry.missing ? <p className={styles.says}>{entry.missing.says}</p> : null}
+            {!entry.missing && 'submitted_at' in item && item.submitted_at ? (
+              <p className={styles.saved}>Free times saved {formatIstDay(item.submitted_at)}</p>
+            ) : null}
             <div className={styles.rowActions}>
               {item.active ? null : (
                 <Button size="compact" onClick={() => onRestore(entry)}>

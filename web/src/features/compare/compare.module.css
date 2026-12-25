@@ -91,7 +91,7 @@
 }
 
 .measures table {
-  max-width: 720px;
+  width: 100%;
 }
 
 .differences td span {

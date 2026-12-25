@@ -47,7 +47,9 @@
 }
 
 .body {
-  max-width: 70ch;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 6px 48px;
   overflow-wrap: anywhere;
 }
 
@@ -75,7 +77,8 @@
 }
 
 @media (max-width: 767px) {
-  .entry {
+  .entry,
+  .body {
     grid-template-columns: minmax(0, 1fr);
   }
 

@@ -12,6 +12,7 @@ import { CantMakeDialog } from './CantMakeDialog';
 import { latestChangedLines, latestRemovedLines } from './parseNotices';
 import { PrivateBookings } from './PrivateBookings';
 import { PrivateMessages } from './PrivateMessages';
+import { myWeek } from './myWeek';
 import styles from './private.module.css';
 
 function subscribeHash(callback: () => void): () => void {
@@ -348,44 +349,50 @@ export function PrivatePageView() {
 
   return (
     <PrivateShell roundName={data.round_name}>
-      <StatusBand tone={bandTone} title={bandTitle} detail={bandDetail} />
+      <StatusBand picture={myWeek(data)} tone={bandTone} title={bandTitle} detail={bandDetail} />
 
       <div className={styles.stack}>
-        <PrivateBookings
-          isStudent={isStudent}
-          personName={data.name}
-          bookings={data.bookings}
-          bookingsByDay={bookingsByDay}
-          latestChanges={latestChanges}
-          latestRemoved={latestRemoved}
-          openRequestSlotIds={openRequestSlotIds}
-          calendarUrl={data.calendar_url}
-          copiedCalendar={copiedCalendar}
-          onCopyCalendar={() => {
-            void handleCopyCalendar();
-          }}
-          onCantMake={(booking) => {
-            setRequestError(null);
-            setRequestTarget(booking);
-          }}
-        />
+        <div className={styles.booking}>
+          <PrivateBookings
+            isStudent={isStudent}
+            personName={data.name}
+            bookings={data.bookings}
+            bookingsByDay={bookingsByDay}
+            latestChanges={latestChanges}
+            latestRemoved={latestRemoved}
+            openRequestSlotIds={openRequestSlotIds}
+            calendarUrl={data.calendar_url}
+            copiedCalendar={copiedCalendar}
+            onCopyCalendar={() => {
+              void handleCopyCalendar();
+            }}
+            onCantMake={(booking) => {
+              setRequestError(null);
+              setRequestTarget(booking);
+            }}
+          />
+        </div>
 
-        <PrivateMessages
-          notices={data.notices}
-          requests={data.requests}
-          slotLabelById={slotLabelById}
-        />
+        <div className={styles.aside}>
+          <PrivateMessages
+            notices={data.notices}
+            requests={data.requests}
+            slotLabelById={slotLabelById}
+          />
+        </div>
 
-        <AvailabilityEditor
-          key={availabilityVersion}
-          slots={data.slots}
-          writable={data.writable}
-          submittedAt={data.submitted_at}
-          saving={savingAvailability}
-          primarySave={!hasBookings}
-          error={availabilityError}
-          onSave={handleSaveAvailability}
-        />
+        <div className={styles.wide}>
+          <AvailabilityEditor
+            key={availabilityVersion}
+            slots={data.slots}
+            writable={data.writable}
+            submittedAt={data.submitted_at}
+            saving={savingAvailability}
+            primarySave={!hasBookings}
+            error={availabilityError}
+            onSave={handleSaveAvailability}
+          />
+        </div>
       </div>
 
       <CantMakeDialog

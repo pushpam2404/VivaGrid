@@ -50,6 +50,69 @@
   gap: 16px 40px;
 }
 
+.statement {
+  flex: 1 1 auto;
+}
+
+/* Gives up its room before the sentence has to wrap, and shows only when it fits. */
+.picture {
+  position: relative;
+  flex: 0 1000000 25rem;
+  align-self: stretch;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.pictureInner {
+  position: absolute;
+  inset: -4px 0 0;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--band-soft);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+
+@container (min-width: 13rem) {
+  .pictureInner {
+    display: flex;
+  }
+}
+
+.pictureField {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.pictureCells {
+  --field-socket: color-mix(in srgb, var(--band-ink) 11%, transparent);
+  --field-top: #b9d3c3;
+  --field-side: #7fa38f;
+  --field-front: #5d8a73;
+  position: absolute;
+  inset: 0;
+}
+
+.changes .pictureCells {
+  --field-top: #ffd2bb;
+  --field-side: var(--marker-right);
+  --field-front: var(--marker-front);
+  --field-mark: var(--ink);
+  --field-mark-side: var(--ink-deep);
+  --field-mark-front: var(--ink-deep);
+}
+
+.broken .pictureCells {
+  --field-top: #f0a9c1;
+  --field-side: var(--correction-side);
+  --field-front: var(--correction-front);
+  --field-mark: #fff;
+  --field-mark-side: #e3bccb;
+  --field-mark-front: #c98aa2;
+}
+
 .title,
 .detail {
   min-height: 1.15em;
@@ -100,6 +163,10 @@
 
   .top {
     flex-direction: column;
+  }
+
+  .picture {
+    display: none;
   }
 
   .row {

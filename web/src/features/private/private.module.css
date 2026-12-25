@@ -16,7 +16,7 @@
 }
 
 .headerInner {
-  width: min(100%, 760px);
+  width: 100%;
   min-height: var(--app-header-h);
   margin: 0 auto;
   padding: 0 var(--gutter);
@@ -53,7 +53,7 @@
 
 .main {
   flex: 1;
-  width: min(100%, 760px);
+  width: 100%;
   margin: 0 auto;
   padding: var(--main-pad-top) var(--gutter) 48px;
   min-width: 0;
@@ -63,6 +63,55 @@
   display: flex;
   flex-direction: column;
   gap: 36px;
+}
+
+.booking,
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  min-width: 0;
+}
+
+.aside:empty {
+  display: none;
+}
+
+/* The booking and what was said about it side by side, the free times a day per column below. */
+@media (min-width: 1000px) {
+  .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 40px 64px;
+    align-items: start;
+  }
+
+  .aside > .section:first-child {
+    padding-top: 10px;
+    border-top: 0;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  .wide .availabilityGroups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 24px 32px;
+  }
+
+  .wide .slotGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .booking .heroBlockFace {
+    padding: 36px 40px 40px;
+  }
+
+  .booking:has(+ .aside:empty) {
+    grid-column: 1 / -1;
+  }
 }
 
 .section {
@@ -181,7 +230,7 @@
 
 .bigDay {
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 8.5vw, 3.5rem);
+  font-size: clamp(2.25rem, 8.5vw, 5rem);
   font-weight: 600;
   line-height: 1;
   letter-spacing: var(--track-head);
@@ -190,8 +239,8 @@
 }
 
 .bigTime {
-  font-family: var(--font-data);
-  font-size: clamp(1.375rem, 4.5vw, 1.95rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 4.5vw, 2.5rem);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: 0;
@@ -713,7 +762,7 @@
 }
 
 .footer {
-  width: min(100%, 760px);
+  width: 100%;
   margin: 0 auto;
   padding: 0 var(--gutter) 24px;
   font-size: 0.875rem;

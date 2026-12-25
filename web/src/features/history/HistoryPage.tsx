@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { BoardFloor } from '@/components/board/BesideBoard';
 import { PageTitle } from '@/components/app/PageTitle';
 import { Button, ButtonLink, Dialog, Empty, ErrorNote, Waiting, useToast } from '@/components/ui';
 import { api } from '@/lib/api/client';
@@ -125,6 +126,7 @@ export function HistoryPage({ roundId }: { roundId: string }) {
             />
           ))}
         </ol>
+        {timetables.length > 0 && timetables.length < 3 ? <BoardFloor /> : null}
       </div>
 
       <Dialog

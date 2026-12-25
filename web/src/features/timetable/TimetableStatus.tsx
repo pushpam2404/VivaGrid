@@ -15,6 +15,7 @@ import {
   slugifyRoundName,
 } from './helpers';
 import { describeTimetable } from './status';
+import { weekPicture } from './weekPicture';
 import type { People } from './status';
 import styles from './status.module.css';
 
@@ -97,11 +98,13 @@ export function TimetableStatus({
   const isReview = isDraft && timetable.copied_from !== null;
   const { metrics } = timetable;
   const waiting = emailStatus?.waiting ?? 0;
+  const picture = weekPicture(round, timetable, people);
 
   if (solvingKind || awayForm) {
     const isRepair = solvingKind !== 'generate';
     return (
       <StatusBand
+        picture={picture}
         title={isRepair ? "Who can’t make it?" : 'Making a new timetable.'}
         detail={
           <span role="status">
@@ -128,6 +131,7 @@ export function TimetableStatus({
   const { tone, title, detail } = describeTimetable(timetable, people, invite);
   return (
     <StatusBand
+      picture={picture}
       tone={tone}
       title={title}
       detail={detail}

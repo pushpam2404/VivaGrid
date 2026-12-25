@@ -5,6 +5,7 @@ import type { Slot, Timetable } from '@/lib/api/types';
 import { formatIstDayKey } from '@/lib/time';
 import { pictureBoard, travel } from './travel';
 import type { BoardPicture } from './travel';
+import { prefersReducedMotion } from '@/lib/motion';
 
 function dayByStudent(timetable: Timetable, slots: ReadonlyMap<number, Slot>) {
   const days = new Map<string, string>();
@@ -66,7 +67,7 @@ export function useBlockTravel(
         area.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
       });
     }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (prefersReducedMotion()) {
       return;
     }
     landAllRef.current = travel(

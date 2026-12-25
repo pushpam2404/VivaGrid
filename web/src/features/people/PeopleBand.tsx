@@ -1,4 +1,5 @@
 import { StatusBand } from '@/components/app/StatusBand';
+import type { StatusBandProps } from '@/components/app/StatusBand';
 import { Button, ButtonLink } from '@/components/ui';
 import { plural } from './helpers';
 import type { NextStep, PersonRef } from './status';
@@ -8,6 +9,7 @@ interface PeopleBandProps {
   step: NextStep;
   counts: string;
   hasTimetable: boolean;
+  picture: StatusBandProps['picture'];
   addLabel: string;
   onAdd: () => void;
   onStep: (kind: 'examiners' | 'students' | 'rooms') => void;
@@ -21,6 +23,7 @@ export function PeopleBand({
   step,
   counts,
   hasTimetable,
+  picture,
   addLabel,
   onAdd,
   onStep,
@@ -50,6 +53,7 @@ export function PeopleBand({
     case 'examiners':
       return (
         <StatusBand
+          picture={picture}
           title={
             step.have === 0
               ? 'Start with your examiners.'
@@ -62,6 +66,7 @@ export function PeopleBand({
     case 'students':
       return (
         <StatusBand
+          picture={picture}
           title="Now add your students."
           detail="Each one needs a subject and a guide."
           actions={primary('Add a student', () => onStep('students'))}
@@ -70,6 +75,7 @@ export function PeopleBand({
     case 'rooms':
       return (
         <StatusBand
+          picture={picture}
           title="Now add a room."
           detail="Every viva is held in one."
           actions={primary('Add a room', () => onStep('rooms'))}
@@ -80,6 +86,7 @@ export function PeopleBand({
       const many = step.students.length;
       return (
         <StatusBand
+          picture={picture}
           title={`${many} ${plural(many, 'student has', 'students have')} a subject no examiner covers.`}
           detail="Change the student’s subject, or add it to an examiner."
           actions={primary('Change a subject', () => onSubject(first.id))}
@@ -90,6 +97,7 @@ export function PeopleBand({
       const many = step.people.length;
       return (
         <StatusBand
+          picture={picture}
           title={`${many} ${plural(many, "person hasn’t", "people haven’t")} said when they’re free.`}
           detail="They’ll be left out of the timetable until they do."
           actions={primary('Add their free times', () => onTimes(step.people[0]))}
@@ -99,6 +107,7 @@ export function PeopleBand({
     case 'ready':
       return (
         <StatusBand
+          picture={picture}
           title={hasTimetable ? 'Nothing is missing.' : 'Everyone is ready.'}
           detail={`${counts}.`}
           actions={

@@ -26,7 +26,7 @@ import { PeopleBand } from './PeopleBand';
 import { Roster } from './Roster';
 import type { RosterEntry } from './Roster';
 import { ExaminerDialog, RoomDialog, StudentDialog } from './RosterForms';
-import { nextStep, toRef, withoutTimes } from './status';
+import { nextStep, peoplePicture, toRef, withoutTimes } from './status';
 import type { PersonRef } from './status';
 import styles from './people.module.css';
 
@@ -209,7 +209,7 @@ export function PeoplePage({ roundId }: { roundId: string }) {
     }
     return {
       item: student,
-      facts: [student.code, student.subject, guide ? `guide ${guide.name}` : ''].filter(Boolean).join(', '),
+      facts: [student.code, student.subject, guide ? `guide ${guide.name}` : ''],
       missing,
     };
   }
@@ -222,10 +222,10 @@ export function PeoplePage({ roundId }: { roundId: string }) {
         examiner.code,
         examiner.subjects.join(' and '),
         `up to ${examiner.daily_limit ?? round.data?.daily_limit} a day`,
-      ].join(', '),
+      ],
       missing: noTimes('examiners', examiner),
     })),
-    rooms: rooms.data.map((room) => ({ item: room, facts: room.code })),
+    rooms: rooms.data.map((room) => ({ item: room, facts: [room.code] })),
   };
 
   const hasTimetable = Boolean(timetables.data?.length);
@@ -234,7 +234,7 @@ export function PeoplePage({ roundId }: { roundId: string }) {
   const query = search.trim().toLowerCase();
   const inTab = entries[tab].filter((entry) => showRemoved || entry.item.active);
   const visible = inTab.filter((entry) =>
-    `${entry.item.name} ${entry.item.code} ${entry.facts}`.toLowerCase().includes(query),
+    `${entry.item.name} ${entry.facts.join(' ')}`.toLowerCase().includes(query),
   );
   const hasRemoved = entries[tab].some((entry) => !entry.item.active);
   const counts = [
@@ -276,6 +276,7 @@ export function PeoplePage({ roundId }: { roundId: string }) {
           step={step}
           counts={counts}
           hasTimetable={hasTimetable}
+          picture={peoplePicture(activeExaminers, activeStudents, activeRooms)}
           addLabel={ADD[tab]}
           onAdd={() => open(tab, null)}
           onStep={(kind) => open(kind, null)}
