@@ -67,10 +67,10 @@ export function OptionPickerDialog({
                   className={styles.optionButton}
                   onClick={() => onPick(option)}
                 >
-                  <span className={styles.bookingStudent}>
+                  <span className={styles.optionName}>
                     {fullExaminerNames(option.examiner_ids, examiners)}
                   </span>
-                  <span className={styles.bookingExaminers}>
+                  <span className={styles.dialogMuted}>
                     {when} in {where}
                   </span>
                 </button>

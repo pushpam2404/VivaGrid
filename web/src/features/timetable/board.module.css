@@ -1,0 +1,249 @@
+.area {
+  position: relative;
+}
+
+.flights {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 32px;
+  min-height: 48px;
+  --tab-min: 168px;
+  --tab-gap: 16px;
+}
+
+.pickers {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.picker select {
+  max-width: 220px;
+  min-height: 40px;
+  font-size: 0.875rem;
+}
+
+/* Always one line tall: whatever it says, the board below stays where it is. */
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.hintStrong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 32px;
+  align-items: start;
+  margin-top: 4px;
+}
+
+.scroller {
+  position: relative;
+  min-width: 0;
+}
+
+.scroller[data-wide] {
+  overflow-x: auto;
+}
+
+.board {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.corner {
+  width: 72px;
+}
+
+.room {
+  position: sticky;
+  top: var(--app-header-h);
+  z-index: 3;
+  padding: 6px 0 8px;
+  background: var(--desk);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-align: left;
+}
+
+.room span {
+  margin-left: 4px;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.time {
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: var(--block-h);
+  text-align: left;
+  vertical-align: top;
+}
+
+.cell {
+  height: calc(var(--block-h) + var(--block-gap));
+  padding: 0 var(--block-gap) var(--block-gap) 0;
+  vertical-align: top;
+}
+
+.socket {
+  display: flex;
+  flex-direction: column;
+  gap: var(--block-gap);
+  min-height: var(--block-h);
+  background: var(--socket);
+}
+
+.socket > button {
+  z-index: 1;
+}
+
+.nearMiss {
+  box-shadow: inset 0 0 0 2px var(--correction);
+}
+
+.leftBehind {
+  gap: 0;
+  height: var(--block-h);
+  justify-content: center;
+  overflow: hidden;
+  background: var(--marker-wash);
+  box-shadow: inset 0 0 0 2px var(--marker-front);
+}
+
+.was {
+  padding: 0 14px;
+  color: var(--ink-deep);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.was > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.was span {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.target {
+  position: relative;
+  height: var(--block-h);
+  padding: 0 14px;
+  border: 2px dashed var(--ink);
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.target span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.target:hover,
+.target:focus-visible {
+  background: var(--marker);
+}
+
+.target:hover span,
+.target:focus-visible span {
+  color: var(--ink-deep);
+}
+
+.traces {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.traces path {
+  fill: none;
+  stroke: var(--marker-front);
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  animation: draw-trace 620ms cubic-bezier(0.65, 0, 0.2, 1) 180ms backwards;
+}
+
+.traces circle {
+  fill: var(--marker-front);
+}
+
+@keyframes draw-trace {
+  from {
+    stroke-dashoffset: -1;
+  }
+}
+
+.railToggle {
+  display: none;
+}
+
+@media (max-width: 1279px) {
+  .scroller {
+    overflow-x: auto;
+  }
+
+  .board {
+    min-width: 760px;
+  }
+
+  .room {
+    position: static;
+  }
+
+  .controls {
+    flex-wrap: wrap;
+  }
+
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .railToggle {
+    display: inline-flex;
+  }
+}

@@ -11,7 +11,7 @@ import type {
   Student,
 } from '@/lib/api/types';
 import { evaluateRulesForStudent, fullExaminerNames } from './helpers';
-import styles from './timetable.module.css';
+import styles from './rail.module.css';
 
 export interface InspectorPanelProps {
   booking: Booking;
@@ -24,7 +24,7 @@ export interface InspectorPanelProps {
   isDraft: boolean;
   started: boolean;
   busy: boolean;
-  drawerOpen: boolean;
+  open: boolean;
   onBack: () => void;
   onPlaceByHand: (studentId: number) => void;
   onChangeExaminer: (studentId: number) => void;
@@ -43,7 +43,7 @@ export function InspectorPanel({
   isDraft,
   started,
   busy,
-  drawerOpen,
+  open,
   onBack,
   onPlaceByHand,
   onChangeExaminer,
@@ -55,136 +55,80 @@ export function InspectorPanel({
   const guide = student ? examiners.get(student.guide_id) : undefined;
   const rules = evaluateRulesForStudent(booking.student_id, conflicts, round);
 
-  const panelClasses = [
-    styles.marginPanel,
-    drawerOpen ? styles.marginPanelOpen : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const cannotMove = isDraft && started;
 
   return (
-    <aside className={panelClasses} aria-label="Booking inspector">
-      <div className={styles.marginHead}>
-        <h2 className={styles.marginTitle}>Booking</h2>
+    <aside className={`${styles.rail} ${open ? styles.railOpen : ''}`} aria-label="Booking details">
+      <div className={styles.titleRow}>
+        <h2 className={styles.title}>{student?.name ?? `Student #${booking.student_id}`}</h2>
         <Button variant="quiet" size="compact" onClick={onBack}>
-          Back to unscheduled
+          Close
         </Button>
       </div>
 
-      <div className={styles.marginBody}>
-        <dl className={styles.inspectorList}>
-          <dt className={styles.inspectorTerm}>Student</dt>
-          <dd className={styles.inspectorVal}>
-            {student ? `${student.code} ${student.name}` : `#${booking.student_id}`}
-          </dd>
+      <div className={styles.booking}>
+        <p className={styles.when}>
+          {slot
+            ? `${formatIstDay(slot.start_at)}, ${formatIstTime(slot.start_at)} to ${formatIstTime(slot.end_at)}`
+            : `Slot ${booking.slot_id}`}
+          <br />
+          {room ? `${room.code} ${room.name}` : `Room ${booking.room_id}`}
+        </p>
 
-          <dt className={styles.inspectorTerm}>Subject</dt>
-          <dd className={styles.inspectorVal}>{student?.subject ?? 'Unknown'}</dd>
-
-          <dt className={styles.inspectorTerm}>Time</dt>
-          <dd className={styles.inspectorVal}>
-            {slot
-              ? `${formatIstDay(slot.start_at)}, ${formatIstTime(slot.start_at)} to ${formatIstTime(slot.end_at)} IST`
-              : `Slot ${booking.slot_id}`}
-          </dd>
-
-          <dt className={styles.inspectorTerm}>Room</dt>
-          <dd className={styles.inspectorVal}>
-            {room ? `${room.code} (${room.name})` : `Room ${booking.room_id}`}
-          </dd>
-
-          <dt className={styles.inspectorTerm}>Examiners</dt>
-          <dd className={styles.inspectorVal}>
-            {fullExaminerNames(booking.examiner_ids, examiners)}
-          </dd>
-
-          <dt className={styles.inspectorTerm}>Guide</dt>
-          <dd className={styles.inspectorVal}>
-            {guide ? `${guide.name}. Not an examiner.` : 'Not an examiner.'}
-          </dd>
+        <dl className={styles.people}>
+          <dt>Examiners</dt>
+          <dd>{fullExaminerNames(booking.examiner_ids, examiners)}</dd>
+          <dt>Guide</dt>
+          <dd>{guide ? `${guide.name}, so not an examiner here` : 'Not an examiner here'}</dd>
+          <dt>Student</dt>
+          <dd>{student ? `${student.code}, ${student.subject}` : `#${booking.student_id}`}</dd>
         </dl>
 
-        {booking.pinned ? (
-          <p className={styles.topBarSub}>
-            Pinned. Repairs and new runs leave it alone.
-          </p>
-        ) : null}
-
+        {booking.pinned ? <p>Pinned. Repairs and new runs leave it alone.</p> : null}
         {booking.frozen ? (
-          <p className={styles.topBarSub}>
-            Frozen. Starts within {Math.round(round.notice_minutes / 60)} hours; repairs never move it.
+          <p>
+            Frozen. It starts within {Math.round(round.notice_minutes / 60)} hours, so repairs
+            never move it.
           </p>
         ) : null}
+        {cannotMove ? <p>This viva has started, so it cannot move or be taken off.</p> : null}
 
-        {started ? (
-          <p className={styles.topBarSub}>
-            This viva has started, so it cannot move or be taken off.
-          </p>
-        ) : null}
-
-        <div className={styles.rulesHead}>Rules checked</div>
-        <ul className={styles.rulesList}>
-          {rules.map((rule) => (
-            <li key={rule.id} className={styles.ruleRow}>
-              {rule.passed ? (
-                <Check
-                  size={14}
-                  strokeWidth={1.5}
-                  className={styles.rulePassIcon}
-                  aria-label="Passed"
-                />
-              ) : (
-                <OctagonAlert
-                  size={14}
-                  strokeWidth={1.5}
-                  className={styles.ruleFailIcon}
-                  aria-label="Conflict"
-                />
-              )}
-              <span>
-                <span>{rule.label}</span>
-                {rule.detail ? (
-                  <span className={styles.ruleDetail}>{rule.detail}</span>
-                ) : null}
-              </span>
-            </li>
-          ))}
-        </ul>
-
-        <div className={styles.inspectorActions}>
+        <div className={styles.stack}>
           {isDraft && !started ? (
             <>
-              <Button
-                variant="secondary"
-                disabled={busy}
-                onClick={() => onChangeExaminer(booking.student_id)}
-              >
-                Change examiner
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={busy}
-                onClick={() => onPlaceByHand(booking.student_id)}
-              >
+              <Button disabled={busy} onClick={() => onPlaceByHand(booking.student_id)}>
                 Move to another slot
               </Button>
-              <Button
-                variant="danger"
-                busy={busy}
-                onClick={() => onTakeOff(booking.student_id)}
-              >
-                Take off timetable
+              <Button disabled={busy} onClick={() => onChangeExaminer(booking.student_id)}>
+                Change examiner
+              </Button>
+              <Button disabled={busy} onClick={() => onTakeOff(booking.student_id)}>
+                Take off the timetable
               </Button>
             </>
           ) : null}
-
-          <Button
-            variant="quiet"
-            onClick={() => onRecordWithdraw(booking.student_id)}
-          >
-            Record student withdrawal
+          <Button disabled={busy} onClick={() => onRecordWithdraw(booking.student_id)}>
+            This student has withdrawn
           </Button>
         </div>
+
+        <details className={styles.rules} open={conflicts.some((c) => c.student_id === booking.student_id)}>
+          <summary>
+            {rules.every((rule) => rule.passed) ? 'Keeps every rule' : 'Breaks a rule'}
+          </summary>
+          <ul className={styles.ruleList}>
+            {rules.map((rule) => (
+              <li key={rule.id} className={rule.passed ? undefined : styles.broken}>
+                {rule.passed ? (
+                  <Check size={14} aria-label="Passed" />
+                ) : (
+                  <OctagonAlert size={14} aria-label="Conflict" />
+                )}
+                <span>{rule.detail ?? rule.label}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
     </aside>
   );

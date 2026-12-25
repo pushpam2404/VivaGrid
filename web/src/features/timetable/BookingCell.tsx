@@ -1,20 +1,8 @@
-import { OctagonAlert, Pin } from 'lucide-react';
-import type {
-  Booking,
-  Conflict,
-  Examiner,
-  Move,
-  Room,
-  Slot,
-  Student,
-} from '@/lib/api/types';
+import { Lock, OctagonAlert, Pin } from 'lucide-react';
+import type { Booking, Conflict, Examiner, Move, Room, Slot, Student } from '@/lib/api/types';
 import { VivaBlock } from '@/components/ui/VivaBlock';
-import {
-  formatMoveNote,
-  formatMoveTargetNote,
-  shortExaminerLabel,
-} from './helpers';
-import styles from './timetable.module.css';
+import type { VivaBlockState } from '@/components/ui/VivaBlock';
+import { formatWasNote, shortExaminerLabel } from './helpers';
 
 export interface BookingCellProps {
   booking: Booking;
@@ -27,11 +15,15 @@ export interface BookingCellProps {
   started: boolean;
   noticeHours: number;
   selected: boolean;
-  highlighted: boolean;
-  dimmed: boolean;
-  untouchedPreview: boolean;
-  animateMove: boolean;
+  /** Stands back while something else on the board needs attention. */
+  quiet: boolean;
   onSelect: (studentId: number) => void;
+}
+
+function blockState(hasConflict: boolean, moved: boolean, quiet: boolean): VivaBlockState {
+  if (quiet) {return 'quiet';}
+  if (hasConflict) {return 'conflict';}
+  return moved ? 'moved' : 'still';
 }
 
 export function BookingCell({
@@ -45,117 +37,49 @@ export function BookingCell({
   started,
   noticeHours,
   selected,
-  highlighted,
-  dimmed,
-  untouchedPreview,
-  animateMove,
+  quiet,
   onSelect,
 }: BookingCellProps) {
   const hasConflict = conflicts.length > 0;
-  const isMoved = Boolean(move && move.after);
-  const moveNote = move
-    ? formatMoveNote(move, slots, rooms, examiners)
-    : '';
+  const cannotMove = started || booking.frozen;
 
-  const classNames = [
-    styles.bookingCard,
-    isMoved ? (animateMove ? 'marked' : 'marked-static') : '',
-    booking.pinned ? styles.bookingPinned : '',
-    hasConflict ? styles.bookingConflict : '',
-    started ? styles.bookingStarted : '',
-    selected ? styles.bookingSelected : '',
-    highlighted ? styles.bookingHighlighted : '',
-    dimmed ? styles.bookingDimmed : '',
-    untouchedPreview ? styles.bookingUntouchedPreview : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  let note: string | undefined;
+  if (hasConflict) {
+    note = conflicts[0].message;
+  } else if (move) {
+    note = formatWasNote(move, slots, rooms, examiners);
+  } else if (started) {
+    note = 'Started';
+  }
 
-  const tooltipParts: Array<string> = [];
-  if (booking.pinned) {
-    tooltipParts.push('Pinned. Repairs and new runs leave it alone.');
-  }
-  if (booking.frozen) {
-    tooltipParts.push(
-      `Starts within the notice period (${noticeHours} h). Repairs never move it.`,
-    );
-  }
+  const hints = [
+    booking.pinned ? 'Pinned. Repairs and new runs leave it alone.' : '',
+    booking.frozen
+      ? `Starts within the notice period (${noticeHours} h). Repairs never move it.`
+      : '',
+    hasConflict ? conflicts[0].message : '',
+  ].filter(Boolean);
 
   return (
     <VivaBlock
-      className={classNames}
-      state={
-        hasConflict
-          ? 'conflict'
-          : isMoved
-            ? 'moved'
-            : booking.frozen
-              ? 'frozen'
-              : booking.pinned
-                ? 'pinned'
-                : 'still'
+      data-block={booking.student_id}
+      data-place={`${booking.slot_id}:${booking.room_id}:${booking.examiner_ids.toSorted((a, b) => a - b).join()}`}
+      name={student?.name ?? 'Unknown student'}
+      detail={`${student?.code ?? `#${booking.student_id}`}, ${shortExaminerLabel(booking.examiner_ids, examiners)}`}
+      note={note}
+      icons={
+        <>
+          {hasConflict ? <OctagonAlert size={16} aria-label="Conflict" /> : null}
+          {booking.pinned ? <Pin size={16} aria-label="Pinned" /> : null}
+          {cannotMove ? <Lock size={16} aria-label="Can't move any more" /> : null}
+        </>
       }
-      title={tooltipParts.length > 0 ? tooltipParts.join(' ') : undefined}
+      state={blockState(hasConflict, Boolean(move), quiet)}
+      fixed={cannotMove}
+      selected={selected}
+      title={hints.length > 0 ? hints.join(' ') : undefined}
       aria-pressed={selected}
       onClick={() => onSelect(booking.student_id)}
-    >
-      <span className={styles.bookingTop}>
-        <span className={styles.bookingStudent}>
-          <span className={styles.bookingCode}>
-            {student?.code ?? `#${booking.student_id}`}
-          </span>
-          <span>{student?.name ?? 'Unknown student'}</span>
-        </span>
-        <span className={styles.bookingIcons}>
-          {hasConflict ? (
-            <OctagonAlert
-              size={14}
-              strokeWidth={1.5}
-              className={styles.bookingConflictIcon}
-              aria-label="Conflict"
-            />
-          ) : null}
-          {booking.pinned ? (
-            <Pin size={14} strokeWidth={1.5} aria-label="Pinned" />
-          ) : null}
-        </span>
-      </span>
-
-      <span className={styles.bookingExaminers}>
-        {shortExaminerLabel(booking.examiner_ids, examiners)}
-      </span>
-
-      {moveNote ? <span className={styles.bookingNote}>{moveNote}</span> : null}
-
-      {hasConflict ? (
-        <span className={styles.bookingConflictText}>{conflicts[0].message}</span>
-      ) : null}
-
-      {started ? (
-        <span className={styles.bookingTag}>Started</span>
-      ) : booking.frozen ? (
-        <span className={styles.bookingTag}>Frozen</span>
-      ) : null}
-    </VivaBlock>
-  );
-}
-
-export interface GhostCellProps {
-  move: Move;
-  student: Student | undefined;
-  slots: ReadonlyMap<number, Slot>;
-  rooms: ReadonlyMap<number, Room>;
-}
-
-export function GhostCell({ move, student, slots, rooms }: GhostCellProps) {
-  return (
-    <div className={styles.ghostCard}>
-      <span className={styles.ghostCode}>
-        {student?.code ?? `#${move.student_id}`} {student?.name ?? ''}
-      </span>
-      <span className={styles.ghostNote}>
-        {formatMoveTargetNote(move, slots, rooms)}
-      </span>
-    </div>
+    />
   );
 }

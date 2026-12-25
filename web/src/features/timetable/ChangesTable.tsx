@@ -24,14 +24,14 @@ export function ChangesTable({
   if (moves.length === 0) {return null;}
 
   return (
-    <section className={styles.changesSection} aria-label="Changes">
-      <h2 className={styles.changesTitle}>Changes</h2>
-      <div className={styles.gridColumn}>
-        <table className={styles.changesTable}>
+    <section id="changes" className={styles.changes}>
+      <h2>Everything that changes</h2>
+      <div className={styles.changesScroll}>
+        <table>
           <thead>
             <tr>
               <th>Student</th>
-              <th>Kind</th>
+              <th>What changes</th>
               <th>Before</th>
               <th>After</th>
             </tr>
@@ -52,14 +52,12 @@ export function ChangesTable({
               return (
                 <tr key={move.student_id}>
                   <td>
-                    <span className={styles.bookingCode}>
-                      {student?.code ?? `#${move.student_id}`}
-                    </span>
-                    <span>{student?.name ?? 'Unknown student'}</span>
+                    <strong>{student?.name ?? 'Unknown student'}</strong>{' '}
+                    {student?.code ?? `#${move.student_id}`}
                   </td>
                   <td>{kinds.join(', ')}</td>
                   <td>{beforeText}</td>
-                  <td className="marked-static">{afterText}</td>
+                  <td className={styles.changedTo}>{afterText}</td>
                 </tr>
               );
             })}

@@ -29,11 +29,11 @@ export function PublishDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title={`Publish Timetable ${timetable.number}?`}
+      title={timetable.copied_from === null ? 'Publish this timetable?' : 'Publish these changes?'}
       footer={
         <>
           <Button variant="quiet" disabled={busy} onClick={onClose}>
-            Close
+            Cancel
           </Button>
           <Button variant="primary" busy={busy} onClick={onPublish}>
             {busy ? 'Publishing' : 'Publish'}
@@ -44,18 +44,19 @@ export function PublishDialog({
       <div className={styles.dialogBodyStack}>
         <p>
           {liveNumber !== null
-            ? `It replaces Timetable ${liveNumber}, which is live.`
-            : 'It becomes the live timetable for this round.'}
+            ? `Students and examiners will see it instead of Timetable ${liveNumber}.`
+            : 'Students and examiners will see it on their own pages.'}
         </p>
         {timetable.copied_from !== null ? (
           <p className={styles.dialogMuted}>
             {timetable.moves.length}{' '}
             {timetable.moves.length === 1 ? 'booking changes' : 'bookings change'}{' '}
-            compared to Timetable {timetable.copied_from}. Publishing writes notices only for the people whose vivas changed.
+            compared with Timetable {timetable.copied_from}. Messages are written only for the people
+            whose vivas changed. You send them afterwards.
           </p>
         ) : (
           <p className={styles.dialogMuted}>
-            Publishing writes notices for placed students and examiners.
+            A message is written for every placed student and examiner. You send them afterwards.
           </p>
         )}
         {noEmailCount > 0 ? (

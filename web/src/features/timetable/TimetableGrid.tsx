@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import type { KeyboardEvent } from 'react';
 import { formatIstDay, formatIstTime } from '@/lib/time';
 import type {
@@ -11,9 +12,11 @@ import type {
   Slot,
   Student,
 } from '@/lib/api/types';
-import { BookingCell, GhostCell } from './BookingCell';
-import { isSlotStarted } from './helpers';
-import styles from './timetable.module.css';
+import { BookingCell } from './BookingCell';
+import { MoveTraces } from './MoveTraces';
+import { formatPlace, isSlotStarted } from './helpers';
+import type { PreviewFilter } from './helpers';
+import styles from './board.module.css';
 
 export interface TimetableGridProps {
   daySlots: ReadonlyArray<Slot>;
@@ -27,9 +30,8 @@ export interface TimetableGridProps {
   rooms: ReadonlyMap<number, Room>;
   selectedStudentId: number | null;
   highlight: string;
-  previewFilter: 'all' | 'moved' | 'untouched';
+  previewFilter: PreviewFilter;
   isPreview: boolean;
-  animateMove: boolean;
   noticeHours: number;
   nowMs: number;
   nearMissSlots: ReadonlySet<number>;
@@ -66,7 +68,6 @@ export function TimetableGrid({
   highlight,
   previewFilter,
   isPreview,
-  animateMove,
   noticeHours,
   nowMs,
   nearMissSlots,
@@ -133,8 +134,16 @@ export function TimetableGrid({
     }
   }
 
-  const isHighlighting = highlight !== 'everyone';
   const isPlacing = placingStudentId !== null;
+  const tableRef = useRef<HTMLTableElement>(null);
+
+  useEffect(() => {
+    if (validOptions.length > 0) {
+      tableRef.current
+        ?.querySelector<HTMLElement>('[data-valid-target]')
+        ?.focus({ preventScroll: true });
+    }
+  }, [validOptions]);
 
   function onTargetKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.key === 'Escape') {
@@ -167,17 +176,14 @@ export function TimetableGrid({
   }
 
   return (
-    <div className={styles.gridColumn}>
-      <table className={styles.gridTable}>
+    <div className={styles.scroller} data-wide={roomsList.length > 5 || undefined}>
+      <table ref={tableRef} className={styles.board}>
         <thead>
           <tr>
-            <th className={styles.timeHeadCell} scope="col">
-              Time
-            </th>
+            <td className={styles.corner} />
             {roomsList.map((room) => (
-              <th key={room.id} className={styles.gridHeadCell} scope="col">
-                <div>{room.code}</div>
-                <div className={styles.roomNameSub}>{room.name}</div>
+              <th key={room.id} className={styles.room} scope="col">
+                {room.code} <span>{room.name}</span>
               </th>
             ))}
           </tr>
@@ -185,111 +191,82 @@ export function TimetableGrid({
         <tbody>
           {daySlots.map((slot) => {
             const started = isSlotStarted(slot, nowMs);
-            const isNearMiss = nearMissSlots.has(slot.id);
             return (
               <tr key={slot.id}>
-                <th className={styles.timeCell} scope="row">
+                <th className={styles.time} scope="row">
                   {formatIstTime(slot.start_at)}
                 </th>
                 {roomsList.map((room) => {
                   const cellKey = `${slot.id}:${room.id}`;
-                  const cellBookings = bookingGrid.get(cellKey) ?? [];
-                  const cellGhosts = ghostGrid.get(cellKey) ?? [];
-                  const cellValidOptions = validTargetKeys.get(cellKey) ?? [];
-
-                  const visibleBookings = cellBookings.filter((booking) => {
+                  const options = validTargetKeys.get(cellKey) ?? [];
+                  const visibleBookings = (bookingGrid.get(cellKey) ?? []).filter((booking) => {
                     if (!isPreview || previewFilter === 'all') {return true;}
-                    const moved = moveByStudent.has(booking.student_id);
-                    return previewFilter === 'moved' ? moved : !moved;
+                    return moveByStudent.has(booking.student_id) === (previewFilter === 'moved');
                   });
-
-                  const showGhost =
-                    isPreview &&
-                    previewFilter !== 'untouched' &&
-                    cellGhosts.length > 0;
-
+                  const left =
+                    previewFilter === 'untouched' ? [] : (ghostGrid.get(cellKey) ?? []);
                   const slotLabel = `${formatIstDay(slot.start_at)} ${formatIstTime(slot.start_at)}, ${room.code}`;
 
                   return (
-                    <td
-                      key={room.id}
-                      className={[
-                        styles.gridSlotCell,
-                        isNearMiss ? styles.nearMissSlot : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                    >
-                      <div className={styles.cellStack}>
-                        {visibleBookings.map((booking) => {
-                          const move = moveByStudent.get(booking.student_id);
-                          const isMoved = Boolean(move && move.after);
-                          const hit = matchesHighlight(booking, highlight);
-                          const dimmed =
-                            (isHighlighting && !hit) || isPlacing;
-                          const untouchedPreview =
-                            isPreview && previewFilter === 'all' && !isMoved;
+                    <td key={room.id} className={styles.cell}>
+                      <div
+                        data-cell={cellKey}
+                        className={[
+                          styles.socket,
+                          nearMissSlots.has(slot.id) ? styles.nearMiss : '',
+                          left.length > 0 && visibleBookings.length === 0 ? styles.leftBehind : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                      >
+                        {visibleBookings.map((booking) => (
+                          <BookingCell
+                            key={booking.student_id}
+                            booking={booking}
+                            student={students.get(booking.student_id)}
+                            examiners={examiners}
+                            slots={slots}
+                            rooms={rooms}
+                            conflicts={conflictsByStudent.get(booking.student_id) ?? []}
+                            move={moveByStudent.get(booking.student_id)}
+                            started={started}
+                            noticeHours={noticeHours}
+                            selected={selectedStudentId === booking.student_id}
+                            quiet={
+                              isPlacing ||
+                              (highlight !== 'everyone' && !matchesHighlight(booking, highlight))
+                            }
+                            onSelect={onSelectBooking}
+                          />
+                        ))}
 
-                          return (
-                            <BookingCell
-                              key={booking.student_id}
-                              booking={booking}
-                              student={students.get(booking.student_id)}
-                              examiners={examiners}
-                              slots={slots}
-                              rooms={rooms}
-                              conflicts={
-                                conflictsByStudent.get(booking.student_id) ?? []
-                              }
-                              move={move}
-                              started={started}
-                              noticeHours={noticeHours}
-                              selected={selectedStudentId === booking.student_id}
-                              highlighted={isHighlighting && hit}
-                              dimmed={dimmed}
-                              untouchedPreview={untouchedPreview}
-                              animateMove={animateMove}
-                              onSelect={onSelectBooking}
-                            />
-                          );
-                        })}
-
-                        {showGhost
-                          ? cellGhosts.map((move) => (
-                              <GhostCell
-                                key={`ghost-${move.student_id}`}
-                                move={move}
-                                student={students.get(move.student_id)}
-                                slots={slots}
-                                rooms={rooms}
-                              />
-                            ))
-                          : null}
-
-                        {isPlacing && cellValidOptions.length > 0 ? (
+                        {isPlacing && options.length > 0 ? (
                           <button
                             type="button"
                             data-valid-target="true"
-                            className={styles.emptyTargetButton}
+                            className={styles.target}
                             onKeyDown={onTargetKeyDown}
-                            onFocus={() =>
-                              onAnnounce(`${slotLabel}. Valid target.`)
-                            }
+                            onFocus={() => onAnnounce(`${slotLabel}. Valid target.`)}
                             onClick={() => onPickTargetCell(slot.id, room.id)}
                           >
-                            Place here ({cellValidOptions.length}{' '}
-                            {cellValidOptions.length === 1 ? 'pair' : 'pairs'})
+                            Place here
+                            <span>
+                              {options.length === 1
+                                ? '1 pair of examiners is free'
+                                : `${options.length} pairs of examiners are free`}
+                            </span>
                           </button>
-                        ) : visibleBookings.length === 0 && !showGhost ? (
-                          <div
-                            className={[
-                              styles.emptySlot,
-                              isPlacing ? styles.emptyBlocked : '',
-                            ]
-                              .filter(Boolean)
-                              .join(' ')}
-                            aria-hidden="true"
-                          />
+                        ) : visibleBookings.length === 0 && left.length > 0 ? (
+                          left.map((move) => (
+                            <p key={move.student_id} className={styles.was}>
+                              <s>{students.get(move.student_id)?.name ?? `#${move.student_id}`}</s>
+                              <span>
+                                {move.after
+                                  ? `now ${formatPlace(move.after, move.before, slots, rooms)}`
+                                  : 'no slot now'}
+                              </span>
+                            </p>
+                          ))
                         ) : null}
                       </div>
                     </td>
@@ -300,6 +277,9 @@ export function TimetableGrid({
           })}
         </tbody>
       </table>
+      {isPreview && previewFilter !== 'untouched' && !isPlacing ? (
+        <MoveTraces moves={moves} />
+      ) : null}
     </div>
   );
 }

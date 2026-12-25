@@ -1,77 +1,132 @@
-import { formatIstTime } from '@/lib/time';
-import type { Booking, Examiner, Room, Slot, Student } from '@/lib/api/types';
-import { fullExaminerNames } from './helpers';
+'use client';
+
+import { Tabs } from '@/components/ui';
+import { VivaBlockFace } from '@/components/ui/VivaBlock';
+import { formatIstDay, formatIstTime } from '@/lib/time';
+import type { Booking, Conflict, Move, Slot, Unscheduled } from '@/lib/api/types';
+import { formatWasNote, fullExaminerNames, shortExaminerLabel } from './helpers';
 import type { DayGroup } from './helpers';
-import styles from './timetable.module.css';
+import type { People } from './status';
+import styles from './mobile.module.css';
 
 export interface MobileDayListProps {
   days: ReadonlyArray<DayGroup>;
+  dayKey: string;
+  onDayChange: (dayKey: string) => void;
   bookings: ReadonlyArray<Booking>;
-  students: ReadonlyMap<number, Student>;
-  examiners: ReadonlyMap<number, Examiner>;
-  rooms: ReadonlyMap<number, Room>;
+  moves: ReadonlyArray<Move>;
+  conflicts: ReadonlyArray<Conflict>;
+  unscheduled: ReadonlyArray<Unscheduled>;
+  people: People;
+  nowMs: number;
 }
 
 export function MobileDayList({
   days,
+  dayKey,
+  onDayChange,
   bookings,
-  students,
-  examiners,
-  rooms,
+  moves,
+  conflicts,
+  unscheduled,
+  people,
+  nowMs,
 }: MobileDayListProps) {
-  const bookingsBySlot = new Map<number, Array<Booking>>();
-  for (const booking of bookings) {
-    const list = bookingsBySlot.get(booking.slot_id);
-    if (list) {
-      list.push(booking);
-    } else {
-      bookingsBySlot.set(booking.slot_id, [booking]);
-    }
+  const { students, examiners, rooms, slots } = people;
+  const bySlot = Map.groupBy(
+    bookings.toSorted((a, b) => a.room_id - b.room_id),
+    (booking) => booking.slot_id,
+  );
+  const allSlots = days.flatMap((day) => day.slots);
+  const next = allSlots.find(
+    (slot) => new Date(slot.end_at).getTime() > nowMs && bySlot.has(slot.id),
+  );
+  const daySlots = days.find((day) => day.key === dayKey)?.slots ?? [];
+  const roomCode = (booking: Booking) =>
+    rooms.get(booking.room_id)?.code ?? `Room ${booking.room_id}`;
+
+  function noteFor(booking: Booking): string | undefined {
+    const conflict = conflicts.find((item) => item.student_id === booking.student_id);
+    if (conflict) {return conflict.message;}
+    const move = moves.find((item) => item.student_id === booking.student_id);
+    return move ? formatWasNote(move, slots, rooms, examiners) : undefined;
   }
 
-  function renderSlot(slot: Slot) {
-    const items = bookingsBySlot.get(slot.id) ?? [];
-    return items.map((booking) => {
-      const student = students.get(booking.student_id);
-      const room = rooms.get(booking.room_id);
-      return (
-        <div key={booking.student_id} className={styles.mobileRow}>
-          <div className={styles.mobileRowTop}>
-            <span>
-              {formatIstTime(slot.start_at)} to {formatIstTime(slot.end_at)} IST
-            </span>
-            <span>{room ? room.code : `Room ${booking.room_id}`}</span>
+  function renderNext(slot: Slot) {
+    const started = new Date(slot.start_at).getTime() <= nowMs;
+    return (
+      <section className={styles.next} aria-label="Next viva">
+        <h2>
+          {started ? 'On now, until' : 'Next is'} {started ? formatIstTime(slot.end_at) : `${formatIstDay(slot.start_at)}, ${formatIstTime(slot.start_at)}`}
+        </h2>
+        {(bySlot.get(slot.id) ?? []).map((booking) => (
+          <div key={booking.student_id} className={styles.nextRow}>
+            <p className={styles.nextRoom}>
+              {roomCode(booking)}
+              <span>{rooms.get(booking.room_id)?.name}</span>
+            </p>
+            <VivaBlockFace
+              name={students.get(booking.student_id)?.name ?? 'Unknown student'}
+              detail={shortExaminerLabel(booking.examiner_ids, examiners)}
+            />
           </div>
-          <div className={styles.bookingStudent}>
-            <span className={styles.bookingCode}>
-              {student?.code ?? `#${booking.student_id}`}
-            </span>
-            <span>{student?.name ?? 'Unknown student'}</span>
-          </div>
-          <div className={styles.bookingExaminers}>
-            {fullExaminerNames(booking.examiner_ids, examiners)}
-          </div>
-        </div>
-      );
-    });
+        ))}
+      </section>
+    );
   }
 
   return (
-    <div className={styles.mobileOnly}>
-      <p className={styles.mobileReadNotice}>Editing needs a larger screen.</p>
-      {days.map((day) => {
-        const rows = day.slots.flatMap((slot) => renderSlot(slot));
-        return (
-          <section key={day.key} className={styles.mobileDayGroup}>
-            <h2 className={styles.mobileDayHead}>{day.label}</h2>
-            {rows.length > 0 ? (
-              rows
-            ) : (
-              <p className={styles.mobileReadNotice}>No bookings on this day.</p>
-            )}
-          </section>
-        );
-      })}
+    <div className={styles.phone}>
+      {next ? renderNext(next) : <p>Every viva in this timetable is over.</p>}
+
+      {unscheduled.length > 0 ? (
+        <p className={styles.waiting}>
+          <strong>No slot yet:</strong>{' '}
+          {unscheduled
+            .map((item) => students.get(item.student_id)?.name ?? item.message)
+            .join(', ')}
+        </p>
+      ) : null}
+
+      <div className={styles.days}>
+        <Tabs
+          ariaLabel="Day"
+          value={dayKey}
+          onChange={onDayChange}
+          items={days.map((day) => ({ id: day.key, label: day.label }))}
+        />
+      </div>
+
+      <ol className={styles.agenda}>
+        {daySlots.flatMap((slot) => {
+          const items = bySlot.get(slot.id);
+          return items
+            ? [
+                <li key={slot.id} className={styles.slot}>
+                  <h3>{formatIstTime(slot.start_at)}</h3>
+                  <ul>
+                    {items.map((booking) => {
+                      const note = noteFor(booking);
+                      return (
+                        <li key={booking.student_id}>
+                          <span className={styles.roomTag}>{roomCode(booking)}</span>
+                          <span>
+                            <strong>
+                              {students.get(booking.student_id)?.name ?? 'Unknown student'}
+                            </strong>
+                            {fullExaminerNames(booking.examiner_ids, examiners)}
+                            {note ? <em>{note}</em> : null}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </li>,
+              ]
+            : [];
+        })}
+      </ol>
+      <p className={styles.quiet}>All times IST. To change anything, open this on a larger screen.</p>
     </div>
   );
 }

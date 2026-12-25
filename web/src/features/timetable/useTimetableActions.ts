@@ -6,6 +6,7 @@ import { useToast } from '@/components/ui';
 import type { ErrorLike } from '@/components/ui';
 import { api } from '@/lib/api/client';
 import { apiKeys } from '@/lib/api/hooks';
+import { countOf } from './helpers';
 import type {
   Booking,
   Goal,
@@ -36,6 +37,8 @@ interface UseTimetableActionsParams {
   activeStudentsCount: number;
   studentsMap: ReadonlyMap<number, Student>;
   onSelectNumber: (number: number | null) => void;
+  /** Runs just before new bookings are stored, so the board can animate the change. */
+  onBeforeChange: (focusStudentId?: number) => void;
   onClearSelection: () => void;
   onAnnounce: (message: string) => void;
 }
@@ -48,6 +51,7 @@ export function useTimetableActions({
   activeStudentsCount,
   studentsMap,
   onSelectNumber,
+  onBeforeChange,
   onClearSelection,
   onAnnounce,
 }: UseTimetableActionsParams) {
@@ -62,7 +66,6 @@ export function useTimetableActions({
   const [actionBusy, setActionBusy] = useState(false);
   const [staleReloadNeeded, setStaleReloadNeeded] = useState(false);
   const [actionError, setActionError] = useState<ErrorLike | null>(null);
-  const [animateMove, setAnimateMove] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
 
   const [placingStudentId, setPlacingStudentId] = useState<number | null>(null);
@@ -129,6 +132,17 @@ export function useTimetableActions({
     setValidOptions([]);
   }
 
+  // The new timetable is stored before the list learns about it, so the board
+  // goes straight from the old bookings to the new ones and never unmounts.
+  async function showCreated(created: Timetable) {
+    await mutate(apiKeys.timetable(roundId, created.number), created, false);
+    onBeforeChange();
+    onSelectNumber(created.number);
+    onClearSelection();
+    clearPlacing();
+    await mutate(apiKeys.timetables(roundId));
+  }
+
   async function handleGenerate(goal: Goal) {
     setActiveGoal(goal);
     setActionError(null);
@@ -139,17 +153,10 @@ export function useTimetableActions({
         `/rounds/${roundId}/timetables/generate`,
         { method: 'POST', body: { goal } },
       );
-      onSelectNumber(created.number);
-      onClearSelection();
-      clearPlacing();
-      await mutate(apiKeys.timetables(roundId));
-      await mutate(apiKeys.timetable(roundId, created.number), created, false);
-      const statusText = created.metrics.proven_best
-        ? 'Proven best.'
-        : 'Best found in time.';
-      pushToast({
-        message: `Timetable ${created.number} is ready. ${created.metrics.scheduled} of ${activeStudentsCount} students placed. ${statusText}`,
-      });
+      await showCreated(created);
+      onAnnounce(
+        `Timetable ${created.number} is ready. ${created.metrics.scheduled} of ${activeStudentsCount} students placed.`,
+      );
     } catch (error) {
       handleApiFailure(error);
     } finally {
@@ -157,8 +164,8 @@ export function useTimetableActions({
     }
   }
 
-  async function handleRepair(changes: Array<RepairChange>) {
-    if (!timetable) {return;}
+  async function handleRepair(changes: Array<RepairChange>): Promise<boolean> {
+    if (!timetable) {return false;}
     setActionError(null);
     setSolvingElapsed(0);
     setSolvingKind('repair');
@@ -170,18 +177,14 @@ export function useTimetableActions({
           body: { base: timetable.number, changes, move_nobody_else: false },
         },
       );
-      onSelectNumber(created.number);
-      onClearSelection();
-      clearPlacing();
-      setAnimateMove(true);
-      window.setTimeout(() => setAnimateMove(false), 600);
-      await mutate(apiKeys.timetables(roundId));
-      await mutate(apiKeys.timetable(roundId, created.number), created, false);
-      pushToast({
-        message: `Repair preview is ready in Timetable ${created.number}. ${created.moves.length} ${created.moves.length === 1 ? 'booking moves' : 'bookings move'}.`,
-      });
+      await showCreated(created);
+      onAnnounce(
+        `${countOf(created.metrics.moved, 'booking changes', 'bookings change')}. Publish these changes or go back.`,
+      );
+      return true;
     } catch (error) {
       handleApiFailure(error);
+      return false;
     } finally {
       setSolvingKind(null);
     }
@@ -195,11 +198,14 @@ export function useTimetableActions({
       await api(`/rounds/${roundId}/timetables/${timetable.number}`, {
         method: 'DELETE',
       });
-      onSelectNumber(liveSummary?.number ?? timetable.copied_from ?? null);
+      onBeforeChange();
+      onSelectNumber(timetable.copied_from ?? liveSummary?.number ?? null);
       onClearSelection();
       clearPlacing();
       await mutate(apiKeys.timetables(roundId));
-      pushToast({ message: `Discarded draft Timetable ${timetable.number}.` });
+      pushToast({
+        message: timetable.copied_from === null ? 'Draft discarded.' : 'Everything is back where it was.',
+      });
     } catch (error) {
       handleApiFailure(error);
     } finally {
@@ -226,7 +232,7 @@ export function useTimetableActions({
         mutate(apiKeys.conflicts(roundId)),
       ]);
       pushToast({
-        message: `Timetable ${published.number} is published. Notices are ready to send.`,
+        message: 'Published. The messages are written and ready to send.',
       });
     } catch (error) {
       handleApiFailure(error);
@@ -286,6 +292,8 @@ export function useTimetableActions({
           },
         },
       );
+      onBeforeChange(option.student_id);
+      onClearSelection();
       clearPlacing();
       setPickerOpen(false);
       await mutate(apiKeys.timetable(roundId, updated.number), updated, false);
@@ -357,6 +365,7 @@ export function useTimetableActions({
           },
         },
       );
+      onBeforeChange();
       onClearSelection();
       await mutate(apiKeys.timetable(roundId, updated.number), updated, false);
       await mutate(apiKeys.timetables(roundId));
@@ -373,12 +382,12 @@ export function useTimetableActions({
 
   return {
     activeGoal,
+    setActiveGoal,
     solvingKind,
     solvingElapsed,
     actionBusy,
     staleReloadNeeded,
     actionError,
-    animateMove,
     publishOpen,
     setPublishOpen,
     placingStudentId,

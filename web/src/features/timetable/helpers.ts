@@ -28,17 +28,17 @@ export const GOAL_OPTIONS: ReadonlyArray<{
   {
     value: 'fairest',
     label: 'Fairest',
-    description: 'Spreads vivas evenly across examiners.',
+    description: 'Every examiner takes about the same number of vivas.',
   },
   {
     value: 'fewest_days',
-    label: 'Fewest examiner days',
-    description: 'Examiners come in on as few days as possible.',
+    label: 'Fewest days in',
+    description: 'Examiners come in on as few days as possible, but some may do more vivas.',
   },
   {
     value: 'earliest',
     label: 'Finish earliest',
-    description: 'Vivas sit as early in the round as possible.',
+    description: 'The last viva is over as soon as possible, so days are fuller.',
   },
 ];
 
@@ -63,20 +63,13 @@ export function groupSlotsByDay(slots: ReadonlyArray<Slot>): Array<DayGroup> {
   return Array.from(map.values());
 }
 
-export function formatGoalName(goal: string | null | undefined): string {
-  if (goal === 'fewest_days') {return 'Fewest examiner days';}
-  if (goal === 'earliest') {return 'Finish earliest';}
-  if (goal === 'fairest') {return 'Fairest';}
-  return 'Fairest';
-}
-
-export function formatLoadSummary(metrics: Metrics): string {
+export function formatLoadSentence(metrics: Metrics): string {
   const values = Object.values(metrics.load);
-  if (values.length === 0) {return '0';}
+  if (values.length === 0) {return 'No examiner has a viva yet.';}
   const min = Math.min(...values);
   const max = Math.max(...values);
-  const spread = metrics.load_spread.toFixed(1);
-  return `${min} to ${max}, spread ${spread}`;
+  const range = min === max ? `${max}` : `${min} to ${max}`;
+  return `Each examiner takes ${range} ${max === 1 ? 'viva' : 'vivas'}.`;
 }
 
 export function formatSolveSeconds(solveMs: number): string {
@@ -184,38 +177,39 @@ export function formatBookingLocation(
   return `${slotLabel}, ${roomLabel}`;
 }
 
-export function formatMoveNote(
-  move: Move,
+/** What a changed booking used to be, short enough to sit on its block. */
+export function formatWasNote(
+  { before, after }: Move,
   slots: ReadonlyMap<number, Slot>,
   rooms: ReadonlyMap<number, Room>,
   examiners: ReadonlyMap<number, Examiner>,
 ): string {
-  const { before, after, kinds } = move;
-  if (!before && after) {
-    return 'Newly placed';
-  }
-  if (before && !after) {
-    return 'Taken off timetable';
-  }
-  if (!before || !after) {
-    return '';
-  }
-  if (kinds.includes('time') || kinds.includes('room')) {
-    return `Moved from ${formatBookingLocation(before, slots, rooms)}`;
-  }
-  if (kinds.includes('examiner')) {
-    return `Examiner changed: ${shortExaminerLabel(before.examiner_ids, examiners)} to ${shortExaminerLabel(after.examiner_ids, examiners)}`;
-  }
-  return `Moved from ${formatBookingLocation(before, slots, rooms)}`;
+  if (!before) {return 'New here';}
+  const samePlace = before.slot_id === after?.slot_id && before.room_id === after.room_id;
+  return samePlace
+    ? `was ${shortExaminerLabel(before.examiner_ids, examiners)}`
+    : `was ${formatPlace(before, after, slots, rooms)}`;
 }
 
-export function formatMoveTargetNote(
-  move: Move,
+/** Leaves the day out when both bookings are on the same one. */
+export function formatPlace(
+  booking: Booking,
+  other: Booking | null,
   slots: ReadonlyMap<number, Slot>,
   rooms: ReadonlyMap<number, Room>,
 ): string {
-  if (!move.after) {return 'Taken off timetable';}
-  return `Moved to ${formatBookingLocation(move.after, slots, rooms)}`;
+  const slot = slots.get(booking.slot_id);
+  const otherSlot = other ? slots.get(other.slot_id) : undefined;
+  const room = rooms.get(booking.room_id)?.code ?? `Room ${booking.room_id}`;
+  if (!slot) {return room;}
+  const sameDay =
+    otherSlot && formatIstDayKey(slot.start_at) === formatIstDayKey(otherSlot.start_at);
+  const time = formatIstTime(slot.start_at);
+  return sameDay ? `${time}, ${room}` : `${formatIstDay(slot.start_at)}, ${time}, ${room}`;
+}
+
+export function countOf(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
 }
 
 export interface HardRuleCheck {
@@ -361,4 +355,20 @@ export function extractNearMissSlotIds(
     }
   }
   return result;
+}
+
+export type PreviewFilter = 'all' | 'moved' | 'untouched';
+
+/** The examiner with the most vivas in these slots, as a form value such as "examiner:3". */
+export function busiestExaminer(
+  bookings: ReadonlyArray<Booking>,
+  slots: ReadonlyArray<Slot>,
+): string {
+  const slotIds = new Set(slots.map((slot) => slot.id));
+  const counts = new Map<number, number>();
+  for (const id of bookings.filter((b) => slotIds.has(b.slot_id)).flatMap((b) => b.examiner_ids)) {
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  const [busiest] = [...counts].toSorted((a, b) => b[1] - a[1]);
+  return busiest ? `examiner:${busiest[0]}` : '';
 }

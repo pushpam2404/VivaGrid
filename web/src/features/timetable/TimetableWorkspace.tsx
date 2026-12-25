@@ -2,14 +2,8 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import {
-  Button,
-  Empty,
-  ErrorNote,
-  Select,
-  Tabs,
-  Waiting,
-} from '@/components/ui';
+import { StatusBand } from '@/components/app/StatusBand';
+import { Button, ErrorNote, Waiting } from '@/components/ui';
 import {
   useEmails,
   useExaminers,
@@ -19,29 +13,35 @@ import {
   useTimetable,
   useTimetables,
 } from '@/lib/api/hooks';
-import type { Unscheduled } from '@/lib/api/types';
+import type { RepairChange, Unscheduled } from '@/lib/api/types';
 import { formatIstDayKey } from '@/lib/time';
+import { AwayForm } from './AwayForm';
+import { BoardControls } from './BoardControls';
 import { ChangesTable } from './ChangesTable';
+import { GoalChoice } from './GoalChoice';
 import { InspectorPanel } from './InspectorPanel';
-import { LedgerStrip } from './LedgerStrip';
+import { MakeDialog } from './MakeDialog';
 import { MobileDayList } from './MobileDayList';
 import { OptionPickerDialog } from './OptionPickerDialog';
 import { PublishDialog } from './PublishDialog';
 import { TimetableGrid } from './TimetableGrid';
-import { TimetableHeader } from './TimetableHeader';
-import { UnscheduledMargin } from './UnscheduledMargin';
-import { WhatIfBar } from './WhatIfBar';
+import { TimetableStatus } from './TimetableStatus';
+import { WaitingRail } from './WaitingRail';
+import boardStyles from './board.module.css';
 import {
   buildExaminerMap,
   buildRoomMap,
   buildSlotMap,
   buildStudentMap,
+  busiestExaminer,
   extractNearMissSlotIds,
   formatHighlightSummary,
   groupSlotsByDay,
   isSlotStarted,
 } from './helpers';
+import type { PreviewFilter } from './helpers';
 import styles from './timetable.module.css';
+import { useBlockTravel } from './useBlockTravel';
 import { isApiErrorLike, useTimetableActions } from './useTimetableActions';
 
 export interface TimetableWorkspaceProps {
@@ -60,9 +60,10 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
   const [selectedDayKey, setSelectedDayKey] = useState('');
   const [highlight, setHighlight] = useState('everyone');
   const [selectedStudentId, setSelectedStudentId] = useState<number | null>(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [whatIfOpen, setWhatIfOpen] = useState(false);
-  const [previewFilter, setPreviewFilter] = useState<'all' | 'moved' | 'untouched'>('all');
+  const [railOpen, setRailOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [makeOpen, setMakeOpen] = useState(false);
+  const [previewFilter, setPreviewFilter] = useState<PreviewFilter>('all');
   const [nearMissStudentId, setNearMissStudentId] = useState<number | null>(null);
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
   const [nowMs] = useState(() => Date.now());
@@ -109,6 +110,16 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
     return counts;
   }, [slotsMap, timetable?.bookings]);
 
+  const people = useMemo(
+    () => ({ students: studentsMap, examiners: examinersMap, rooms: roomsMap, slots: slotsMap }),
+    [studentsMap, examinersMap, roomsMap, slotsMap],
+  );
+  const firstBusyDay = days.find((day) => (bookingsByDay.get(day.key) ?? 0) > 0);
+  const currentDay = days.find((d) => d.key === selectedDayKey) ?? firstBusyDay ?? days[0];
+  const dayKey = currentDay?.key ?? '';
+
+  const { areaRef, layerRef, expectChange } = useBlockTravel(timetable, slotsMap);
+
   const actions = useTimetableActions({
     roundId,
     timetable,
@@ -118,8 +129,10 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
     studentsMap,
     onSelectNumber: (number) => {
       setSelectedNumber(number);
-      setSelectedDayKey('');
+      setSelectedDayKey(dayKey);
+      setPreviewFilter('all');
     },
+    onBeforeChange: expectChange,
     onClearSelection: () => setSelectedStudentId(null),
     onAnnounce: setLiveAnnouncement,
   });
@@ -149,339 +162,338 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
     timetablesQuery.error ??
     timetableQuery.error;
 
-  if (initialLoading) {
-    return (
-      <div className={styles.sheet}>
-        <Waiting />
-      </div>
-    );
+  // SWR calls a seeded key "loading" on first use, so the data decides.
+  if (initialLoading || (!timetable && timetableQuery.isLoading)) {
+    return <Waiting />;
   }
 
   if (initialError && !round) {
     return (
-      <div className={styles.sheet}>
-        <div className={styles.topBar}>
-          <ErrorNote
-            error={
-              isApiErrorLike(initialError)
-                ? initialError
-                : { message: 'This round could not be loaded.' }
-            }
-          />
-        </div>
-      </div>
+      <ErrorNote
+        error={
+          isApiErrorLike(initialError)
+            ? initialError
+            : { message: 'This round could not be loaded.' }
+        }
+      />
     );
   }
 
   if (!round) {return null;}
 
-  const hasPeople =
-    activeStudents.length > 0 && activeExaminers.length > 0 && activeRooms.length > 0;
+  const problems = (
+    <>
+      {actions.staleReloadNeeded ? (
+        <div className={styles.notice} role="alert">
+          <span>
+            This draft changed in another tab, or another timetable was published. Reload to see
+            the latest.
+          </span>
+          <Button onClick={() => void actions.reloadAll()}>Reload</Button>
+        </div>
+      ) : null}
+      {actions.actionError ? (
+        <div className={styles.notice}>
+          <ErrorNote error={actions.actionError} />
+        </div>
+      ) : null}
+    </>
+  );
 
-  if (!hasPeople) {
+  if (activeStudents.length === 0 || activeExaminers.length === 0 || activeRooms.length === 0) {
     return (
-      <div className={styles.sheet}>
-        <Empty
-          title="No people or rooms yet"
-          description="Import a CSV, or add students, examiners, and rooms one at a time."
-          actions={
-            <Link href={`/rounds/${roundId}/people`}>
-              <Button variant="primary">Open people and rooms</Button>
-            </Link>
-          }
-        />
-      </div>
+      <StatusBand
+        title="Start with the people and rooms."
+        detail="The timetable is made from them."
+        actions={
+          <Link href={`/rounds/${roundId}/people`}>
+            <Button variant="primary">Add people and rooms</Button>
+          </Link>
+        }
+      />
     );
   }
 
-  const isDraft = timetable?.status === 'draft';
-  const isPreview = Boolean(isDraft && timetable?.copied_from !== null);
-  const firstBusyDay = days.find((day) => (bookingsByDay.get(day.key) ?? 0) > 0);
-  const currentDay = days.find((d) => d.key === selectedDayKey) ?? firstBusyDay ?? days[0];
+  if (!timetable) {
+    const solving = actions.solvingKind === 'generate';
+    return (
+      <>
+        <StatusBand
+          title="Ready to make the timetable."
+          detail="Every student gets a time, a room and two examiners."
+        />
+        {problems}
+        <div className={styles.first}>
+          <GoalChoice value={actions.activeGoal} onChange={actions.setActiveGoal} />
+          <Button
+            variant="primary"
+            size="large"
+            busy={solving}
+            onClick={() => void actions.handleGenerate(actions.activeGoal)}
+          >
+            {solving ? 'Making it, up to 10 seconds' : 'Make a timetable'}
+          </Button>
+          <p className={styles.dialogMuted}>
+            Nobody sees it until you publish, and you can make another.
+          </p>
+        </div>
+      </>
+    );
+  }
+
+  const isDraft = timetable.status === 'draft';
+  const isReview = isDraft && timetable.copied_from !== null;
   const daySlots = currentDay?.slots ?? [];
   const selectedBooking =
-    timetable && selectedStudentId !== null
-      ? (timetable.bookings.find((b) => b.student_id === selectedStudentId) ?? null)
-      : null;
-
-  const frozenConflictCount = timetable
-    ? timetable.conflicts.filter((c) => {
-        const booking = timetable.bookings.find((b) => b.student_id === c.student_id);
-        return Boolean(booking?.frozen);
-      }).length
-    : 0;
-
+    timetable.bookings.find((b) => b.student_id === selectedStudentId) ?? null;
+  const publishBlocked = timetable.conflicts.some((conflict) =>
+    timetable.bookings.some((b) => b.student_id === conflict.student_id && b.frozen),
+  );
+  const invite = round.is_demo && summaries.length === 1 && !isDraft;
   const noticeHours = Math.round(round.notice_minutes / 60);
-  const highlightSummary = timetable
-    ? formatHighlightSummary(
-        highlight,
-        timetable,
-        daySlots,
-        examinersMap,
-        roomsMap,
-        studentsMap,
-        round,
-      )
-    : null;
+  const highlightSummary = formatHighlightSummary(
+    highlight,
+    timetable,
+    daySlots,
+    examinersMap,
+    roomsMap,
+    studentsMap,
+    round,
+  );
+
+  function closeAsk() {
+    setAsking(false);
+    requestAnimationFrame(() => document.querySelector('h1')?.focus());
+  }
+
+  async function repair(change: RepairChange) {
+    if (await actions.handleRepair([change])) {
+      closeAsk();
+    }
+  }
+
+  const dayTabs = days.map((day) => {
+    const changed = isReview
+      ? timetable.moves.filter(({ before, after }) =>
+          day.slots.some((slot) => slot.id === (after ?? before)?.slot_id),
+        ).length
+      : 0;
+    return {
+      id: day.key,
+      label: day.label,
+      count: changed > 0 ? undefined : (bookingsByDay.get(day.key) ?? 0),
+      note: changed > 0 ? `${changed} changed` : undefined,
+    };
+  });
 
   return (
-    <div className={styles.sheet}>
-      <TimetableHeader
-        timetable={timetable}
+    <>
+      <TimetableStatus
         round={round}
+        timetable={timetable}
         liveSummary={liveSummary}
-        isDraft={Boolean(isDraft)}
-        isPreview={isPreview}
-        frozenConflictCount={frozenConflictCount}
-        activeGoal={actions.activeGoal}
+        people={people}
+        emailStatus={round.is_demo ? undefined : emailsQuery.data}
+        invite={invite}
         solvingKind={actions.solvingKind}
         solvingElapsed={actions.solvingElapsed}
         actionBusy={actions.actionBusy}
-        staleReloadNeeded={actions.staleReloadNeeded}
-        actionError={actions.actionError}
-        whatIfOpen={whatIfOpen}
-        previewFilter={previewFilter}
-        onPreviewFilterChange={setPreviewFilter}
-        onToggleWhatIf={() => setWhatIfOpen((prev) => !prev)}
-        onGenerate={(goal) => void actions.handleGenerate(goal)}
+        publishBlocked={publishBlocked}
+        awayForm={
+          asking ? (
+            <AwayForm
+              examiners={activeExaminers}
+              students={activeStudents}
+              rooms={activeRooms}
+              days={days}
+              dayKey={dayKey}
+              suggested={invite ? busiestExaminer(timetable.bookings, daySlots) : ''}
+              busy={actions.solvingKind === 'repair'}
+              onDayChange={setSelectedDayKey}
+              onSubmit={(change) => void repair(change)}
+              onCancel={closeAsk}
+            />
+          ) : null
+        }
+        onAskWho={() => setAsking(true)}
+        onCancelAsk={closeAsk}
+        onMakeNew={() => setMakeOpen(true)}
         onDiscardDraft={() => void actions.handleDiscardDraft()}
         onOpenPublish={() => actions.setPublishOpen(true)}
-        onReload={() => void actions.reloadAll()}
       />
+      {problems}
 
-      {!timetable ? (
-        <Empty
-          title="No timetable yet"
-          description="Generate a timetable to give students a slot, two examiners, and a room."
-          actions={
-            <Button
-              variant="primary"
-              busy={actions.solvingKind === 'generate'}
-              onClick={() => void actions.handleGenerate(actions.activeGoal)}
-            >
-              Generate timetable
-            </Button>
+      <div className={`${styles.desktopOnly} ${boardStyles.area}`} ref={areaRef}>
+        <BoardControls
+          days={dayTabs}
+          dayKey={dayKey}
+          onDayChange={setSelectedDayKey}
+          people={people}
+          highlight={highlight}
+          onHighlightChange={setHighlight}
+          isReview={isReview}
+          filter={previewFilter}
+          onFilterChange={setPreviewFilter}
+          railLabel={
+            selectedBooking ? 'Booking details' : `No slot yet (${timetable.unscheduled.length})`
           }
+          railOpen={railOpen}
+          onToggleRail={() => setRailOpen((prev) => !prev)}
         />
-      ) : (
-        <>
-          <div className={styles.desktopOnly}>
-            {whatIfOpen ? (
-              <WhatIfBar
-                examiners={examinersList}
-                students={studentsList}
-                rooms={roomsList}
-                days={days}
-                busy={actions.solvingKind === 'repair'}
-                onPreviewRepair={(change) => {
-                  setPreviewFilter('all');
-                  void actions.handleRepair([change]);
-                }}
-              />
-            ) : null}
 
-            <LedgerStrip timetable={timetable} totalStudents={activeStudents.length} />
+        <div className={boardStyles.hint}>
+          {actions.placingStudentId !== null ? (
+            <>
+              <span className={boardStyles.hintStrong} role="status">
+                Choose a dashed place for{' '}
+                {studentsMap.get(actions.placingStudentId)?.name ?? 'this student'}.
+              </span>
+              <Button size="compact" onClick={actions.clearPlacing}>
+                Cancel
+              </Button>
+            </>
+          ) : highlightSummary ? (
+            <>
+              <span className={boardStyles.hintStrong}>{highlightSummary}</span>
+              <Button size="compact" onClick={() => setHighlight('everyone')}>
+                Show everyone
+              </Button>
+            </>
+          ) : (
+            <span>
+              {isReview
+                ? 'Coral blocks changed. Green blocks stayed exactly where they were. All times IST.'
+                : 'Select a booking for its details. All times IST.'}
+            </span>
+          )}
+        </div>
 
-            <div className={styles.controlsBar}>
-              <Tabs
-                ariaLabel="Round days"
-                value={currentDay?.key ?? ''}
-                onChange={setSelectedDayKey}
-                items={days.map((day) => ({
-                  id: day.key,
-                  label: day.label,
-                  count: bookingsByDay.get(day.key) ?? 0,
-                }))}
-              />
-
-              <div className={styles.controlsRight}>
-                <label className={styles.highlightWrap}>
-                  <span>Highlight</span>
-                  <Select
-                    aria-label="Highlight person or room"
-                    className={styles.whatIfSelect}
-                    value={highlight}
-                    onChange={(e) => setHighlight(e.target.value)}
-                  >
-                    <option value="everyone">Everyone</option>
-                    <optgroup label="Examiners">
-                      {activeExaminers.map((examiner) => (
-                        <option key={examiner.id} value={`examiner:${examiner.id}`}>
-                          {examiner.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="Rooms">
-                      {activeRooms.map((room) => (
-                        <option key={room.id} value={`room:${room.id}`}>
-                          {room.code} {room.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="Students">
-                      {activeStudents.map((student) => (
-                        <option key={student.id} value={`student:${student.id}`}>
-                          {student.code} {student.name}
-                        </option>
-                      ))}
-                    </optgroup>
-                  </Select>
-                </label>
-
-                <span className={styles.istNote}>All times IST</span>
-
-                <Button
-                  variant="secondary"
-                  size="compact"
-                  className={styles.drawerToggle}
-                  onClick={() => setDrawerOpen((prev) => !prev)}
-                >
-                  {selectedBooking
-                    ? 'Inspector'
-                    : `Unscheduled (${timetable.unscheduled.length})`}
-                </Button>
-              </div>
-            </div>
-
-            {highlightSummary ? (
-              <div className={styles.highlightFactBar}>
-                <span>{highlightSummary}</span>
-                <Button variant="quiet" size="compact" onClick={() => setHighlight('everyone')}>
-                  Show everyone
-                </Button>
-              </div>
-            ) : null}
-
-            {actions.placingStudentId !== null ? (
-              <div className={styles.placeBanner} role="status">
-                <span>
-                  Placing {studentsMap.get(actions.placingStudentId)?.name ?? 'student'}.
-                  Choose a dashed target cell or press Escape to stop.
-                </span>
-                <Button variant="quiet" size="compact" onClick={actions.clearPlacing}>
-                  Close
-                </Button>
-              </div>
-            ) : null}
-
-            <div className={styles.workspaceBody}>
-              <TimetableGrid
-                daySlots={daySlots}
-                roomsList={activeRooms}
-                bookings={timetable.bookings}
-                moves={timetable.moves}
-                conflicts={timetable.conflicts}
-                students={studentsMap}
-                examiners={examinersMap}
-                slots={slotsMap}
-                rooms={roomsMap}
-                selectedStudentId={selectedStudentId}
-                highlight={highlight}
-                previewFilter={previewFilter}
-                isPreview={isPreview}
-                animateMove={actions.animateMove}
-                noticeHours={noticeHours}
-                nowMs={nowMs}
-                nearMissSlots={nearMissSlots}
-                placingStudentId={actions.placingStudentId}
-                validOptions={actions.validOptions}
-                onSelectBooking={(studentId) => {
-                  setSelectedStudentId(studentId);
-                  setDrawerOpen(true);
-                }}
-                onPickTargetCell={actions.handlePickTargetCell}
-                onCancelPlace={actions.clearPlacing}
-                onAnnounce={setLiveAnnouncement}
-              />
-
-              {selectedBooking ? (
-                <InspectorPanel
-                  booking={selectedBooking}
-                  student={studentsMap.get(selectedBooking.student_id)}
-                  examiners={examinersMap}
-                  slots={slotsMap}
-                  rooms={roomsMap}
-                  conflicts={timetable.conflicts}
-                  round={round}
-                  isDraft={Boolean(isDraft)}
-                  started={isSlotStarted(slotsMap.get(selectedBooking.slot_id), nowMs)}
-                  busy={actions.actionBusy}
-                  drawerOpen={drawerOpen}
-                  onBack={() => setSelectedStudentId(null)}
-                  onPlaceByHand={(id) => void actions.startPlaceByHand(id)}
-                  onChangeExaminer={(id) => void actions.handleChangeExaminer(id)}
-                  onTakeOff={(id) => void actions.handleTakeOff(id)}
-                  onRecordWithdraw={(id) => {
-                    setPreviewFilter('all');
-                    void actions.handleRepair([{ type: 'withdrawn', student_id: id }]);
-                  }}
-                />
-              ) : (
-                <UnscheduledMargin
-                  unscheduled={timetable.unscheduled}
-                  students={studentsMap}
-                  isDraft={Boolean(isDraft)}
-                  nearMissStudentId={nearMissStudentId}
-                  placingStudentId={actions.placingStudentId}
-                  placingLoading={actions.placingLoading}
-                  drawerOpen={drawerOpen}
-                  onToggleNearMiss={handleToggleNearMiss}
-                  onPlaceByHand={(id) => void actions.startPlaceByHand(id)}
-                />
-              )}
-            </div>
-
-            {isPreview ? (
-              <ChangesTable
-                moves={timetable.moves}
-                students={studentsMap}
-                slots={slotsMap}
-                rooms={roomsMap}
-                examiners={examinersMap}
-              />
-            ) : null}
-          </div>
-
-          <MobileDayList
-            days={days}
+        <div className={boardStyles.body}>
+          <TimetableGrid
+            daySlots={daySlots}
+            roomsList={activeRooms}
             bookings={timetable.bookings}
+            moves={timetable.moves}
+            conflicts={timetable.conflicts}
             students={studentsMap}
             examiners={examinersMap}
+            slots={slotsMap}
             rooms={roomsMap}
+            selectedStudentId={selectedStudentId}
+            highlight={highlight}
+            previewFilter={previewFilter}
+            isPreview={isReview}
+            noticeHours={noticeHours}
+            nowMs={nowMs}
+            nearMissSlots={nearMissSlots}
+            placingStudentId={actions.placingStudentId}
+            validOptions={actions.validOptions}
+            onSelectBooking={(studentId) => {
+              setSelectedStudentId(studentId);
+              setRailOpen(true);
+            }}
+            onPickTargetCell={actions.handlePickTargetCell}
+            onCancelPlace={actions.clearPlacing}
+            onAnnounce={setLiveAnnouncement}
           />
 
-          <PublishDialog
-            open={actions.publishOpen}
-            timetable={timetable}
-            liveNumber={liveSummary?.number ?? null}
-            emailStatus={emailsQuery.data}
-            busy={actions.actionBusy}
-            onClose={() => actions.setPublishOpen(false)}
-            onPublish={() => void actions.handlePublish()}
-          />
+          {selectedBooking ? (
+            <InspectorPanel
+              key={selectedBooking.student_id}
+              booking={selectedBooking}
+              student={studentsMap.get(selectedBooking.student_id)}
+              examiners={examinersMap}
+              slots={slotsMap}
+              rooms={roomsMap}
+              conflicts={timetable.conflicts}
+              round={round}
+              isDraft={isDraft}
+              started={isSlotStarted(slotsMap.get(selectedBooking.slot_id), nowMs)}
+              busy={actions.actionBusy || actions.solvingKind !== null}
+              open={railOpen}
+              onBack={() => setSelectedStudentId(null)}
+              onPlaceByHand={(id) => void actions.startPlaceByHand(id)}
+              onChangeExaminer={(id) => void actions.handleChangeExaminer(id)}
+              onTakeOff={(id) => void actions.handleTakeOff(id)}
+              onRecordWithdraw={(id) => void repair({ type: 'withdrawn', student_id: id })}
+            />
+          ) : (
+            <WaitingRail
+              unscheduled={timetable.unscheduled}
+              students={studentsMap}
+              isDraft={isDraft}
+              nearMissStudentId={nearMissStudentId}
+              placingStudentId={actions.placingStudentId}
+              placingLoading={actions.placingLoading}
+              open={railOpen}
+              onToggleNearMiss={handleToggleNearMiss}
+              onPlaceByHand={(id) => void actions.startPlaceByHand(id)}
+            />
+          )}
+        </div>
 
-          <OptionPickerDialog
-            open={actions.pickerOpen}
-            title={actions.pickerTitle}
-            student={
-              actions.pickerStudentId !== null
-                ? studentsMap.get(actions.pickerStudentId)
-                : undefined
-            }
-            options={actions.pickerOptions}
+        {isReview ? (
+          <ChangesTable
+            moves={timetable.moves}
+            students={studentsMap}
             slots={slotsMap}
             rooms={roomsMap}
             examiners={examinersMap}
-            busy={actions.actionBusy}
-            onClose={() => actions.setPickerOpen(false)}
-            onPick={(option) => void actions.commitPlacement(option)}
           />
-        </>
-      )}
+        ) : null}
+        <div ref={layerRef} className={boardStyles.flights} aria-hidden="true" />
+      </div>
+
+      <div className={styles.mobileOnly}>
+        <MobileDayList
+          days={days}
+          dayKey={dayKey}
+          onDayChange={setSelectedDayKey}
+          bookings={timetable.bookings}
+          moves={timetable.moves}
+          conflicts={timetable.conflicts}
+          unscheduled={timetable.unscheduled}
+          people={people}
+          nowMs={nowMs}
+        />
+      </div>
+
+      <MakeDialog
+        open={makeOpen}
+        goal={actions.activeGoal}
+        onClose={() => setMakeOpen(false)}
+        onMake={(goal) => {
+          setMakeOpen(false);
+          void actions.handleGenerate(goal);
+        }}
+      />
+      <PublishDialog
+        open={actions.publishOpen}
+        timetable={timetable}
+        liveNumber={liveSummary?.number ?? null}
+        emailStatus={emailsQuery.data}
+        busy={actions.actionBusy}
+        onClose={() => actions.setPublishOpen(false)}
+        onPublish={() => void actions.handlePublish()}
+      />
+      <OptionPickerDialog
+        open={actions.pickerOpen}
+        title={actions.pickerTitle}
+        student={
+          actions.pickerStudentId === null ? undefined : studentsMap.get(actions.pickerStudentId)
+        }
+        options={actions.pickerOptions}
+        slots={slotsMap}
+        rooms={roomsMap}
+        examiners={examinersMap}
+        busy={actions.actionBusy}
+        onClose={() => actions.setPickerOpen(false)}
+        onPick={(option) => void actions.commitPlacement(option)}
+      />
 
       <div className="sr-only" aria-live="polite">
         {liveAnnouncement}
       </div>
-    </div>
+    </>
   );
 }
