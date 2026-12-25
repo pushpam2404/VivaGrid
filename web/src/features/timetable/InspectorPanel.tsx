@@ -22,6 +22,8 @@ export interface InspectorPanelProps {
   conflicts: ReadonlyArray<Conflict>;
   round: RoundDetail;
   isDraft: boolean;
+  /** False for a replaced timetable, which can only be looked at. */
+  current: boolean;
   started: boolean;
   busy: boolean;
   open: boolean;
@@ -30,6 +32,8 @@ export interface InspectorPanelProps {
   onChangeExaminer: (studentId: number) => void;
   onTakeOff: (studentId: number) => void;
   onRecordWithdraw: (studentId: number) => void;
+  /** Away for the whole day of this viva. */
+  onAway: (kind: 'examiner' | 'student', id: number) => void;
 }
 
 export function InspectorPanel({
@@ -41,6 +45,7 @@ export function InspectorPanel({
   conflicts,
   round,
   isDraft,
+  current,
   started,
   busy,
   open,
@@ -49,6 +54,7 @@ export function InspectorPanel({
   onChangeExaminer,
   onTakeOff,
   onRecordWithdraw,
+  onAway,
 }: InspectorPanelProps) {
   const slot = slots.get(booking.slot_id);
   const room = rooms.get(booking.room_id);
@@ -93,6 +99,22 @@ export function InspectorPanel({
         ) : null}
         {cannotMove ? <p>This viva has started, so it cannot move or be taken off.</p> : null}
 
+        {current && !started && !booking.frozen && slot ? (
+          <section className={styles.away} aria-labelledby="away-heading">
+            <h3 id="away-heading">Who can’t make it on {formatIstDay(slot.start_at)}?</h3>
+            {booking.examiner_ids.map((id) => (
+              <Button key={id} disabled={busy} onClick={() => onAway('examiner', id)}>
+                {examiners.get(id)?.name ?? `Examiner ${id}`}
+              </Button>
+            ))}
+            <Button disabled={busy} onClick={() => onAway('student', booking.student_id)}>
+              {student?.name ?? 'The student'}
+            </Button>
+            <p>You’ll see what moves first. Nothing changes until you publish.</p>
+          </section>
+        ) : null}
+
+        {current ? (
         <div className={styles.stack}>
           {isDraft && !started ? (
             <>
@@ -111,6 +133,7 @@ export function InspectorPanel({
             This student has withdrawn
           </Button>
         </div>
+        ) : null}
 
         <details className={styles.rules} open={conflicts.some((c) => c.student_id === booking.student_id)}>
           <summary>

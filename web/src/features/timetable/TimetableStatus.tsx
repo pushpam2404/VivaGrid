@@ -3,8 +3,8 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { StatusBand } from '@/components/app/StatusBand';
-import { Button, Popover } from '@/components/ui';
-import type { EmailStatus, RoundDetail, Timetable, TimetableSummary } from '@/lib/api/types';
+import { Button, ButtonLink, Popover } from '@/components/ui';
+import type { RoundDetail, Timetable, TimetableSummary } from '@/lib/api/types';
 import { formatIstDay } from '@/lib/time';
 import {
   countOf,
@@ -15,7 +15,6 @@ import {
   slugifyRoundName,
 } from './helpers';
 import { describeTimetable } from './status';
-import { weekPicture } from './weekPicture';
 import type { People } from './status';
 import styles from './status.module.css';
 
@@ -24,7 +23,8 @@ export interface TimetableStatusProps {
   timetable: Timetable;
   liveSummary: TimetableSummary | null;
   people: People;
-  emailStatus: EmailStatus | undefined;
+  /** How many people the latest publish wrote to, while they still need telling. */
+  toTell: number;
   /** First visit to a demo: point at the one thing worth trying. */
   invite: boolean;
   solvingKind: 'generate' | 'repair' | null;
@@ -39,6 +39,7 @@ export interface TimetableStatusProps {
   onMakeNew: () => void;
   onDiscardDraft: () => void;
   onOpenPublish: () => void;
+  onShowLive: () => void;
 }
 
 function proofSentence({ metrics }: Timetable): string {
@@ -79,7 +80,7 @@ export function TimetableStatus({
   timetable,
   liveSummary,
   people,
-  emailStatus,
+  toTell,
   invite,
   solvingKind,
   solvingElapsed,
@@ -92,19 +93,17 @@ export function TimetableStatus({
   onMakeNew,
   onDiscardDraft,
   onOpenPublish,
+  onShowLive,
 }: TimetableStatusProps) {
   const base = `/rounds/${round.id}`;
   const isDraft = timetable.status === 'draft';
   const isReview = isDraft && timetable.copied_from !== null;
   const { metrics } = timetable;
-  const waiting = emailStatus?.waiting ?? 0;
-  const picture = weekPicture(round, timetable, people);
 
   if (solvingKind || awayForm) {
     const isRepair = solvingKind !== 'generate';
     return (
       <StatusBand
-        picture={picture}
         title={isRepair ? "Who can’t make it?" : 'Making a new timetable.'}
         detail={
           <span role="status">
@@ -131,7 +130,6 @@ export function TimetableStatus({
   const { tone, title, detail } = describeTimetable(timetable, people, invite);
   return (
     <StatusBand
-      picture={picture}
       tone={tone}
       title={title}
       detail={detail}
@@ -157,10 +155,22 @@ export function TimetableStatus({
                 {isReview ? 'Publish these changes' : 'Publish'}
               </Button>
             </>
+          ) : timetable.is_live ? (
+            <>
+              {toTell > 0 ? (
+                <ButtonLink href={`${base}/notices`}>Tell {countOf(toTell, 'person', 'people')}</ButtonLink>
+              ) : null}
+              <Button variant={toTell > 0 ? 'secondary' : 'primary'} onClick={onAskWho}>
+                Someone can’t make it
+              </Button>
+            </>
           ) : (
-            <Button variant="primary" onClick={onAskWho}>
-              Someone can’t make it
-            </Button>
+            <>
+              <Link href={`${base}/history`}>Bring it back</Link>
+              <Button variant="primary" onClick={onShowLive}>
+                {liveSummary ? 'Show the published one' : 'Show the newest one'}
+              </Button>
+            </>
           )}
           <Popover label="More">
             {isDraft ? (
@@ -200,13 +210,6 @@ export function TimetableStatus({
           {metrics.last_day ? `The last viva is on ${formatIstDay(metrics.last_day)}.` : ''}
         </p>
       )}
-      {!isDraft && waiting > 0 ? (
-        <p className={styles.facts}>
-          <Link href={`${base}/notices`}>
-            {countOf(waiting, 'message is', 'messages are')} waiting to be sent.
-          </Link>
-        </p>
-      ) : null}
       <div className={styles.about}>
         <Popover label="About this timetable" closeOnPress={false}>
           <div className={styles.panel}>

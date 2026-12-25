@@ -76,7 +76,7 @@
   line-height: 1.5;
 }
 
-@media (max-width: 767px) {
+@container page (max-width: 720px) {
   .entry,
   .body {
     grid-template-columns: minmax(0, 1fr);

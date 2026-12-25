@@ -13,6 +13,7 @@ import type {
   Timetable,
   Unscheduled,
 } from '@/lib/api/types';
+import type { People } from './status';
 
 export interface DayGroup {
   key: string;
@@ -293,52 +294,33 @@ export function evaluateRulesForStudent(
   });
 }
 
+/** Says what the highlighted person or room has on, or null when everyone is shown. */
 export function formatHighlightSummary(
   highlight: string,
   timetable: Timetable,
-  daySlots: ReadonlyArray<Slot>,
-  examiners: ReadonlyMap<number, Examiner>,
-  rooms: ReadonlyMap<number, Room>,
-  students: ReadonlyMap<number, Student>,
+  { examiners, rooms, students, slots }: People,
   round: RoundDetail,
 ): string | null {
-  if (!highlight || highlight === 'everyone') {return null;}
   const [kind, rawId] = highlight.split(':');
   const id = Number(rawId);
-  if (!Number.isFinite(id)) {return null;}
-  const daySlotIds = new Set(daySlots.map((s) => s.id));
 
   if (kind === 'examiner') {
     const examiner = examiners.get(id);
-    if (!examiner) {return null;}
-    const countDay = timetable.bookings.filter(
-      (b) => daySlotIds.has(b.slot_id) && b.examiner_ids.includes(id),
-    ).length;
-    const limit = examiner.daily_limit ?? round.daily_limit;
-    const dayLabel = daySlots[0] ? formatIstDay(daySlots[0].start_at) : 'this day';
-    return `${examiner.name}: ${countDay} ${countDay === 1 ? 'viva' : 'vivas'} on ${dayLabel}, limit ${limit}.`;
+    const days = countByDay(timetable.bookings.filter((b) => b.examiner_ids.includes(id)), slots);
+    const total = [...days.values()].reduce((sum, count) => sum + count, 0);
+    const limit = examiner?.daily_limit ?? round.daily_limit;
+    return `${examiner?.name}: ${countOf(total, 'viva', 'vivas')} over ${countOf(days.size, 'day', 'days')}. The limit is ${limit} a day.`;
   }
-
   if (kind === 'room') {
     const room = rooms.get(id);
-    if (!room) {return null;}
-    const countDay = timetable.bookings.filter(
-      (b) => daySlotIds.has(b.slot_id) && b.room_id === id,
-    ).length;
-    const dayLabel = daySlots[0] ? formatIstDay(daySlots[0].start_at) : 'this day';
-    return `${room.code} (${room.name}): ${countDay} ${countDay === 1 ? 'viva' : 'vivas'} on ${dayLabel}.`;
+    const total = timetable.bookings.filter((b) => b.room_id === id).length;
+    return `${room?.code} ${room?.name}: ${countOf(total, 'viva', 'vivas')}.`;
   }
-
   if (kind === 'student') {
     const student = students.get(id);
-    if (!student) {return null;}
-    const booking = timetable.bookings.find((b) => b.student_id === id);
-    if (!booking) {
-      return `${student.name}: unscheduled.`;
-    }
-    return `${student.name}: ${student.subject}.`;
+    const placed = timetable.bookings.some((b) => b.student_id === id);
+    return `${student?.name}: ${placed ? student?.subject : 'no slot yet'}.`;
   }
-
   return null;
 }
 
@@ -358,6 +340,14 @@ export function extractNearMissSlotIds(
 }
 
 export type PreviewFilter = 'all' | 'moved' | 'untouched';
+
+/** The day the first repair says the most about. */
+export function busiestDay<T extends { key: string }>(
+  days: ReadonlyArray<T>,
+  counts: ReadonlyMap<string, number>,
+): T | undefined {
+  return days.toSorted((a, b) => (counts.get(b.key) ?? 0) - (counts.get(a.key) ?? 0))[0];
+}
 
 /** The examiner with the most vivas in these slots, as a form value such as "examiner:3". */
 export function busiestExaminer(

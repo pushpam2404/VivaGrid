@@ -14,8 +14,8 @@
   position: relative;
   z-index: 10;
   margin-top: calc(var(--main-pad-top) * -1);
-  margin-bottom: 14px;
-  padding: 20px 0 12px;
+  margin-bottom: 10px;
+  padding: 14px 0 8px;
   color: var(--band-ink);
 }
 
@@ -115,13 +115,15 @@
 .detail {
   min-height: 1.15em;
   font-family: var(--font-display);
-  font-size: 2.125rem;
+  font-size: 1.875rem;
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: var(--track-head);
 }
 
 .detail {
+  margin-top: 2px;
+  font-size: 1.25rem;
   color: var(--band-soft);
 }
 
@@ -141,16 +143,8 @@
 }
 
 @media (max-width: 1279px) {
-  .title,
-  .detail {
-    font-size: 1.75rem;
-  }
-}
-
-@media (max-width: 1099px) {
-  .title,
-  .detail {
-    font-size: 1.5rem;
+  .title {
+    font-size: 1.625rem;
   }
 }
 
@@ -171,13 +165,57 @@
     margin-top: 14px;
   }
 
-  .title,
-  .detail {
+  .title {
     font-size: 1.5rem;
     line-height: 1.2;
+  }
+
+  .detail {
+    font-size: 1.125rem;
   }
 }
 
 .title:focus {
   outline: none;
+}
+
+/* Beside the board there is already one band; this one is a plain heading until it has news. */
+@container beside (min-width: 0px) {
+  .band {
+    margin-bottom: 16px;
+    padding: 12px 0 14px;
+  }
+
+  .band::before {
+    inset: 0 calc(var(--gutter) * -1);
+  }
+
+  .calm {
+    --band: transparent;
+    --band-ink: var(--ink);
+    --band-soft: var(--ink-soft);
+    --btn-primary-bg: var(--ink);
+    --btn-primary-ink: var(--sheet);
+    --btn-primary-edge: var(--ink-deep);
+  }
+
+  .top {
+    flex-direction: column;
+  }
+
+  .picture {
+    display: none;
+  }
+
+  .title {
+    font-size: 1.625rem;
+  }
+
+  .detail {
+    font-size: 1.125rem;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
 }

@@ -15,6 +15,7 @@ import { useSendEmails } from './useSendEmails';
 import styles from './notices.module.css';
 
 const plural = (count: number) => `${count} email${count === 1 ? '' : 's'}`;
+const tell = (count: number) => `Tell ${count === 1 ? 'one person' : `${count} people`}.`;
 
 function previewWords({ waiting, sent, failed }: EmailStatus, blocked: boolean) {
   if (sent === 0 && failed.length === 0 && waiting > 0) {
@@ -22,7 +23,7 @@ function previewWords({ waiting, sent, failed }: EmailStatus, blocked: boolean) 
       heading: 'Who hasn’t been emailed, and what they’ll read',
       note: blocked
         ? 'These are the messages from the latest publish. None has been emailed.'
-        : 'These are the messages from the latest publish. None has been sent yet. Unsent invitations and older messages go out with them.',
+        : 'These are the messages from the latest publish. None has been sent yet. Unsent invitations go out with them, and so does earlier news that someone missed.',
     };
   }
   if (waiting === 0) {
@@ -80,12 +81,19 @@ export function NoticesPage({ roundId }: { roundId: string }) {
     detail = 'Keep this page open until it finishes.';
     action = <Button variant="primary" busy>Sending</Button>;
   } else if (blocked && waiting + failed > 0) {
-    title = `${plural(waiting + failed)} written, not sent.`;
-    detail = demo ? 'Demo rounds can’t send email.' : 'Email isn’t set up on this server.';
+    title = tell(messages?.published.length || waiting + failed);
+    detail = demo
+      ? 'A demo can’t send email. This is what each of them would read.'
+      : 'Email isn’t set up on this server, so share their private links.';
     action = shareLinks;
   } else if (waiting > 0) {
-    title = `${plural(waiting)} waiting to be sent.`;
-    detail = failed > 0 ? `${plural(failed)} failed to send.` : sent > 0 ? `${plural(sent)} already sent.` : 'Nobody has been emailed yet.';
+    const latest = messages?.published.filter((message) => message.has_email).length ?? waiting;
+    title = tell(waiting);
+    detail = failed > 0 ? `${plural(failed)} failed to send.` : waiting > latest
+        ? `${waiting - latest} of these are from before the latest publish.`
+        : sent > 0
+          ? `${plural(sent)} already sent.`
+          : 'Nobody has been emailed yet.';
     action = (
       <Button variant="primary" onClick={() => void mail.send(false)}>
         Send {plural(waiting)}
@@ -127,7 +135,7 @@ export function NoticesPage({ roundId }: { roundId: string }) {
     <>
       <StatusBand
         picture={picture}
-        tone={notSetUp || (failed > 0 && !blocked && !mail.sending) ? 'broken' : 'calm'}
+        tone={failed > 0 && !blocked && !mail.sending ? 'broken' : 'calm'}
         title={title}
         detail={detail}
         actions={action}

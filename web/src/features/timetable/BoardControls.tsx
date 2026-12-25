@@ -1,17 +1,17 @@
-import { Button, Select, Tabs } from '@/components/ui';
-import type { TabItem } from '@/components/ui';
+import type { ReactNode } from 'react';
+import { Button, Select } from '@/components/ui';
 import type { People } from './status';
 import type { PreviewFilter } from './helpers';
 import styles from './board.module.css';
 
 export interface BoardControlsProps {
-  days: Array<TabItem>;
-  dayKey: string;
-  onDayChange: (dayKey: string) => void;
+  /** What stands at the start of the row. */
+  children: ReactNode;
   people: People;
   highlight: string;
   onHighlightChange: (value: string) => void;
-  railLabel: string;
+  /** Left out while the panel beside the board is in use. */
+  railLabel: string | null;
   railOpen: boolean;
   onToggleRail: () => void;
 }
@@ -27,9 +27,7 @@ function active<T extends { active: boolean }>(items: ReadonlyMap<number, T>): A
 }
 
 export function BoardControls({
-  days,
-  dayKey,
-  onDayChange,
+  children,
   people,
   highlight,
   onHighlightChange,
@@ -39,7 +37,7 @@ export function BoardControls({
 }: BoardControlsProps) {
   return (
     <div className={styles.controls}>
-      <Tabs ariaLabel="Round days" value={dayKey} onChange={onDayChange} items={days} />
+      {children}
       <div className={styles.pickers}>
         <label className={styles.picker}>
           Find
@@ -68,9 +66,11 @@ export function BoardControls({
             </optgroup>
           </Select>
         </label>
-        <Button className={styles.railToggle} aria-expanded={railOpen} onClick={onToggleRail}>
-          {railLabel}
-        </Button>
+        {railLabel ? (
+          <Button className={styles.railToggle} aria-expanded={railOpen} onClick={onToggleRail}>
+            {railLabel}
+          </Button>
+        ) : null}
       </div>
     </div>
   );

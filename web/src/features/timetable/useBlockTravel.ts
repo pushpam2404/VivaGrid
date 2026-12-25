@@ -1,22 +1,10 @@
 'use client';
 
 import { useCallback, useLayoutEffect, useRef } from 'react';
-import type { Slot, Timetable } from '@/lib/api/types';
-import { formatIstDayKey } from '@/lib/time';
+import type { Timetable } from '@/lib/api/types';
 import { pictureBoard, travel } from './travel';
 import type { BoardPicture } from './travel';
 import { prefersReducedMotion } from '@/lib/motion';
-
-function dayByStudent(timetable: Timetable, slots: ReadonlyMap<number, Slot>) {
-  const days = new Map<string, string>();
-  for (const booking of timetable.bookings) {
-    const slot = slots.get(booking.slot_id);
-    if (slot) {
-      days.set(String(booking.student_id), formatIstDayKey(slot.start_at));
-    }
-  }
-  return days;
-}
 
 interface Pending {
   timetable: Timetable;
@@ -28,10 +16,7 @@ interface Pending {
  * Call `expectChange` just before new bookings are stored. When they reach the
  * screen, only the blocks whose place changed travel there.
  */
-export function useBlockTravel(
-  timetable: Timetable | undefined,
-  slots: ReadonlyMap<number, Slot>,
-) {
+export function useBlockTravel(timetable: Timetable | undefined) {
   const areaRef = useRef<HTMLDivElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const pendingRef = useRef<Pending | null>(null);
@@ -70,14 +55,8 @@ export function useBlockTravel(
     if (prefersReducedMotion()) {
       return;
     }
-    landAllRef.current = travel(
-      layer,
-      pending.picture,
-      pictureBoard(area),
-      dayByStudent(pending.timetable, slots),
-      dayByStudent(timetable, slots),
-    );
-  }, [timetable, slots]);
+    landAllRef.current = travel(layer, pending.picture, pictureBoard(area));
+  }, [timetable]);
 
   useLayoutEffect(() => () => landAllRef.current?.(), []);
 

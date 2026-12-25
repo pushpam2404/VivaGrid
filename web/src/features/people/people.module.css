@@ -109,7 +109,7 @@
 }
 
 /* With the room for it every fact gets a column, so a list reads down as well as across. */
-@media (min-width: 1200px) {
+@container page (min-width: 1150px) {
   .row {
     grid-template-columns: 1.3fr 6.5rem 1fr 1.3fr 1.2fr auto;
     gap: var(--space-2) var(--space-6);
@@ -275,7 +275,7 @@
   color: var(--ink);
 }
 
-@media (max-width: 760px) {
+@container page (max-width: 720px) {
   .formRow {
     grid-template-columns: 1fr;
   }

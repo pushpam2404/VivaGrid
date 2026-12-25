@@ -4,12 +4,12 @@ import {
   fullExaminerNames,
   shortExaminerLabel,
 } from '@/features/timetable/helpers';
+import type { People } from '@/features/timetable/status';
 import type { Move } from '@/lib/api/types';
-import type { Lookups } from './CompareBoard';
 import styles from './compare.module.css';
 
-/** The phone's version of the board: each difference as where it was, then where it is. */
-export function ChangePairs({ moves, students, examiners, rooms, slots }: Lookups & { moves: ReadonlyArray<Move> }) {
+/** Each difference as where it was, then where it is. */
+export function ChangePairs({ moves, students, examiners, rooms, slots }: People & { moves: ReadonlyArray<Move> }) {
   return (
     <ul className={styles.pairs}>
       {moves.map(({ student_id, before, after }) => {

@@ -171,6 +171,32 @@
   --depth: 3px;
 }
 
+.slim {
+  --depth: 5px;
+  height: 2rem;
+}
+
+.slimNote {
+  height: 3.125rem;
+}
+
+.slim.fixed {
+  --depth: 2px;
+}
+
+.slim .face {
+  display: grid;
+  grid-template-columns: minmax(3rem, max-content) minmax(0, 1fr);
+  align-content: center;
+  align-items: baseline;
+  column-gap: 8px;
+  padding: 0 10px;
+}
+
+.slim .note {
+  grid-column: 1 / -1;
+}
+
 .selected .face {
   outline: 2px solid currentcolor;
   outline-offset: -3px;

@@ -7,8 +7,8 @@ from datetime import UTC, datetime
 from email.message import EmailMessage
 
 from pydantic import BaseModel
-from sqlalchemy import and_, func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy import ColumnElement, and_, exists, func, or_, select
+from sqlalchemy.orm import Session, aliased
 
 from vivagrid import access, settings
 from vivagrid.database import engine
@@ -33,6 +33,17 @@ def require_email_ready(round: Round) -> tuple[str, str]:
     return s.gmail_user, s.gmail_app_password
 
 
+def _is_newest() -> ColumnElement[bool]:
+    """False for a published notice that a later publish has replaced for the same person."""
+    later = aliased(Notice)
+    return ~exists().where(
+        Notice.kind == "published",
+        later.kind == "published",
+        later.id > Notice.id,
+        or_(later.student_id == Notice.student_id, later.examiner_id == Notice.examiner_id),
+    )
+
+
 def waiting_notices_filter(round_id: object, *, include_failed: bool = False) -> list:
     has_email = func.coalesce(Student.email, Examiner.email)
     is_active = func.coalesce(Student.active, Examiner.active)
@@ -42,6 +53,7 @@ def waiting_notices_filter(round_id: object, *, include_failed: bool = False) ->
         has_email.is_not(None),
         has_email != "",
         or_(Notice.kind != "invitation", is_active.is_(True)),
+        _is_newest(),
     ]
     if not include_failed:
         clauses.append(Notice.email_error.is_(None))
@@ -307,6 +319,7 @@ def email_status(db: Session, round: Round) -> dict[str, object]:
             Notice.email_error.is_not(None),
             func.coalesce(Student.email, Examiner.email).is_not(None),
             func.coalesce(Student.email, Examiner.email) != "",
+            _is_newest(),
         )
         .order_by(Notice.created_at.asc(), Notice.id.asc())
     )

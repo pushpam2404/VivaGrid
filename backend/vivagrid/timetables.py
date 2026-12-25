@@ -435,7 +435,9 @@ def publish(number: int, round: access.CurrentRound, db: Db) -> TimetableOut:
     row.status = "published"
     row.published_at = now
     round.live_timetable_id = row.id
-    notices.write_published_notices(db, round.id, row.id, moves)
+    # Demo rounds never send email, so their messages only need to say what changed.
+    everything = [] if round.expires_at else bookings
+    notices.write_published_notices(db, round.id, row.id, moves, everything)
     _close_requests(db, round, bookings, now)
     db.execute(
         delete(tables.Timetable).where(

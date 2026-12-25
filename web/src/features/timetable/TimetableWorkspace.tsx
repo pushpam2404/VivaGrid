@@ -1,19 +1,16 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { PanelBar } from '@/components/app/PanelBar';
 import { Button, ErrorNote, Waiting } from '@/components/ui';
-import {
-  useEmails,
-  useExaminers,
-  useRooms,
-  useRound,
-  useStudents,
-  useTimetable,
-  useTimetables,
-} from '@/lib/api/hooks';
+import { useComparison } from '@/features/compare/useComparison';
+import { useEmails, useTimetable } from '@/lib/api/hooks';
 import type { RepairChange, Unscheduled } from '@/lib/api/types';
 import { formatIstDayKey } from '@/lib/time';
 import { AwayForm } from './AwayForm';
+import { BoardContext } from './boardContext';
 import { BoardControls, ReviewFilter } from './BoardControls';
 import { ChangesTable } from './ChangesTable';
 import { InspectorPanel } from './InspectorPanel';
@@ -22,38 +19,49 @@ import { FirstTimetable, MissingPeople } from './BeforeTimetable';
 import { MobileDayList } from './MobileDayList';
 import { OptionPickerDialog } from './OptionPickerDialog';
 import { PublishDialog } from './PublishDialog';
-import { TimetableGrid } from './TimetableGrid';
 import { TimetableStatus } from './TimetableStatus';
+import { VersionStrip } from './VersionStrip';
 import { WaitingRail } from './WaitingRail';
+import { WeekBoard } from './WeekBoard';
 import boardStyles from './board.module.css';
 import {
-  buildExaminerMap,
-  buildRoomMap,
-  buildSlotMap,
-  buildStudentMap,
+  busiestDay,
   busiestExaminer,
+  countByDay,
   extractNearMissSlotIds,
   formatHighlightSummary,
-  groupSlotsByDay,
   isSlotStarted,
-  countByDay,
 } from './helpers';
 import type { PreviewFilter } from './helpers';
 import styles from './timetable.module.css';
 import { useBlockTravel } from './useBlockTravel';
+import { useRoundData } from './useRoundData';
 import { isApiErrorLike, useTimetableActions } from './useTimetableActions';
 
 export interface TimetableWorkspaceProps {
   roundId: string;
+  /** What is open beside the board, or null. */
+  panel: ReactNode;
+  comparing: boolean;
 }
 
-export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
-  const roundQuery = useRound(roundId);
-  const studentsQuery = useStudents(roundId);
-  const examinersQuery = useExaminers(roundId);
-  const roomsQuery = useRooms(roundId);
-  const timetablesQuery = useTimetables(roundId);
+/** The board of one round. It stays put while People, Messages and the rest open beside it. */
+export function TimetableWorkspace({ roundId, panel, comparing }: TimetableWorkspaceProps) {
+  const router = useRouter();
+  const base = `/rounds/${roundId}`;
+  const {
+    round,
+    summaries,
+    people,
+    days,
+    activeStudents,
+    activeExaminers,
+    activeRooms,
+    loading,
+    error: roundError,
+  } = useRoundData(roundId);
   const emailsQuery = useEmails(roundId);
+  const comparison = useComparison(roundId, comparing);
 
   const [selectedNumber, setSelectedNumber] = useState<number | null>(null);
   const [selectedDayKey, setSelectedDayKey] = useState('');
@@ -67,51 +75,25 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
   const [nowMs] = useState(() => Date.now());
 
-  const summaries = useMemo(() => timetablesQuery.data ?? [], [timetablesQuery.data]);
   const liveSummary = summaries.find((item) => item.is_live) ?? null;
-
-  const resolvedNumber = useMemo(() => {
-    if (selectedNumber !== null && summaries.some((item) => item.number === selectedNumber)) {
-      return selectedNumber;
-    }
-    const latestDraft = summaries.find((item) => item.status === 'draft');
-    if (latestDraft) {return latestDraft.number;}
-    if (liveSummary) {return liveSummary.number;}
-    return summaries[0]?.number ?? null;
-  }, [selectedNumber, summaries, liveSummary]);
+  const chosen =
+    summaries.find((item) => item.number === (comparison.pair ? comparison.b : selectedNumber)) ??
+    summaries.find((item) => item.status === 'draft') ??
+    liveSummary ??
+    summaries.at(0);
+  const resolvedNumber = chosen?.number ?? null;
 
   const timetableQuery = useTimetable(roundId, resolvedNumber);
   const timetable = timetableQuery.data;
+  const { students, examiners, rooms, slots } = people;
 
-  const round = roundQuery.data;
-  const studentsList = useMemo(() => studentsQuery.data ?? [], [studentsQuery.data]);
-  const examinersList = useMemo(() => examinersQuery.data ?? [], [examinersQuery.data]);
-  const roomsList = useMemo(() => roomsQuery.data ?? [], [roomsQuery.data]);
+  const { areaRef, layerRef, expectChange } = useBlockTravel(timetable);
 
-  const activeStudents = useMemo(() => studentsList.filter((s) => s.active), [studentsList]);
-  const activeExaminers = useMemo(() => examinersList.filter((e) => e.active), [examinersList]);
-  const activeRooms = useMemo(() => roomsList.filter((r) => r.active), [roomsList]);
-
-  const studentsMap = useMemo(() => buildStudentMap(studentsList), [studentsList]);
-  const examinersMap = useMemo(() => buildExaminerMap(examinersList), [examinersList]);
-  const roomsMap = useMemo(() => buildRoomMap(roomsList), [roomsList]);
-  const slotsMap = useMemo(() => buildSlotMap(round?.slots ?? []), [round?.slots]);
-  const days = useMemo(() => groupSlotsByDay(round?.slots ?? []), [round?.slots]);
-
-  const bookingsByDay = useMemo(
-    () => countByDay(timetable?.bookings ?? [], slotsMap),
-    [slotsMap, timetable?.bookings],
-  );
-
-  const people = useMemo(
-    () => ({ students: studentsMap, examiners: examinersMap, rooms: roomsMap, slots: slotsMap }),
-    [studentsMap, examinersMap, roomsMap, slotsMap],
-  );
-  const firstBusyDay = days.find((day) => (bookingsByDay.get(day.key) ?? 0) > 0);
-  const currentDay = days.find((d) => d.key === selectedDayKey) ?? firstBusyDay ?? days[0];
-  const dayKey = currentDay?.key ?? '';
-
-  const { areaRef, layerRef, expectChange } = useBlockTravel(timetable, slotsMap);
+  function showVersion(number: number | null) {
+    setSelectedNumber(number);
+    setSelectedStudentId(null);
+    setPreviewFilter('all');
+  }
 
   const actions = useTimetableActions({
     roundId,
@@ -119,12 +101,8 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
     resolvedNumber,
     liveSummary,
     activeStudentsCount: activeStudents.length,
-    studentsMap,
-    onSelectNumber: (number) => {
-      setSelectedNumber(number);
-      setSelectedDayKey(dayKey);
-      setPreviewFilter('all');
-    },
+    studentsMap: students,
+    onSelectNumber: showVersion,
     onBeforeChange: expectChange,
     onClearSelection: () => setSelectedStudentId(null),
     onAnnounce: setLiveAnnouncement,
@@ -134,40 +112,19 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
     setNearMissStudentId((prev) => (prev === item.student_id ? null : item.student_id));
   }
 
-  const nearMissSlots = useMemo(() => {
-    if (!timetable || nearMissStudentId === null) {return new Set<number>();}
-    const item = timetable.unscheduled.find((u) => u.student_id === nearMissStudentId);
-    return item ? extractNearMissSlotIds(item) : new Set<number>();
-  }, [timetable, nearMissStudentId]);
-
-  const initialLoading =
-    roundQuery.isLoading ||
-    studentsQuery.isLoading ||
-    examinersQuery.isLoading ||
-    roomsQuery.isLoading ||
-    timetablesQuery.isLoading;
-
-  const initialError: unknown =
-    roundQuery.error ??
-    studentsQuery.error ??
-    examinersQuery.error ??
-    roomsQuery.error ??
-    timetablesQuery.error ??
-    timetableQuery.error;
+  const nearMissItem = timetable?.unscheduled.find((item) => item.student_id === nearMissStudentId);
+  const nearMissSlots = nearMissItem ? extractNearMissSlotIds(nearMissItem) : new Set<number>();
 
   // SWR calls a seeded key "loading" on first use, so the data decides.
-  if (initialLoading || (!timetable && timetableQuery.isLoading)) {
+  if (loading || (!timetable && timetableQuery.isLoading)) {
     return <Waiting />;
   }
 
-  if (initialError && !round) {
+  const loadError: unknown = roundError ?? timetableQuery.error;
+  if (loadError && !round) {
     return (
       <ErrorNote
-        error={
-          isApiErrorLike(initialError)
-            ? initialError
-            : { message: 'This round could not be loaded.' }
-        }
+        error={isApiErrorLike(loadError) ? loadError : { message: 'This round could not be loaded.' }}
       />
     );
   }
@@ -193,7 +150,18 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
     </>
   );
 
-  if (activeStudents.length === 0 || activeExaminers.length === 0 || activeRooms.length === 0) {
+  const anyoneMissing =
+    activeStudents.length === 0 || activeExaminers.length === 0 || activeRooms.length === 0;
+  if (panel && (anyoneMissing || !timetable)) {
+    return (
+      <div className={styles.page}>
+        <PanelBar base={base} />
+        {panel}
+      </div>
+    );
+  }
+
+  if (anyoneMissing) {
     return (
       <MissingPeople
         roundId={roundId}
@@ -219,23 +187,32 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
 
   const isDraft = timetable.status === 'draft';
   const isReview = isDraft && timetable.copied_from !== null;
-  const daySlots = currentDay?.slots ?? [];
+  const moves = comparison.pair ? (comparison.compare?.changes ?? []) : timetable.moves;
+  const showsMoves = isReview || comparison.pair;
+  const invite = round.is_demo && summaries.length === 1 && !isDraft;
+  const bookingsByDay = countByDay(timetable.bookings, slots);
+  const currentDay =
+    days.find((day) => day.key === selectedDayKey) ??
+    (invite ? busiestDay(days, bookingsByDay) : days.find((day) => bookingsByDay.has(day.key))) ??
+    days[0];
+  const dayKey = currentDay?.key ?? '';
   const selectedBooking =
     timetable.bookings.find((b) => b.student_id === selectedStudentId) ?? null;
   const publishBlocked = timetable.conflicts.some((conflict) =>
     timetable.bookings.some((b) => b.student_id === conflict.student_id && b.frozen),
   );
-  const invite = round.is_demo && summaries.length === 1 && !isDraft;
-  const noticeHours = Math.round(round.notice_minutes / 60);
-  const highlightSummary = formatHighlightSummary(
-    highlight,
-    timetable,
-    daySlots,
-    examinersMap,
-    roomsMap,
-    studentsMap,
-    round,
-  );
+  const highlightSummary = formatHighlightSummary(highlight, timetable, people, round);
+  const railLabel = selectedBooking ? 'Booking details' : `No slot yet (${timetable.unscheduled.length})`;
+  const hasRail = !panel && (selectedBooking !== null || timetable.unscheduled.length > 0);
+
+  let hint = 'Press a viva to see it, or to say who can’t make it. All times IST.';
+  if (comparison.pair) {
+    hint = `Yellow blocks differ from Timetable ${comparison.a}. Lines start where they were. All times IST.`;
+  } else if (isReview) {
+    hint = 'Yellow blocks changed. Blue blocks stayed exactly where they were. All times IST.';
+  } else if (moves.some((move) => move.before)) {
+    hint = 'Yellow blocks changed in this version. Press a viva to see it. All times IST.';
+  }
 
   function closeAsk() {
     setAsking(false);
@@ -250,7 +227,7 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
   function showConflict() {
     const studentId = timetable?.conflicts[0]?.student_id;
     const booking = timetable?.bookings.find((item) => item.student_id === studentId);
-    const slot = booking && slotsMap.get(booking.slot_id);
+    const slot = booking && slots.get(booking.slot_id);
     if (!booking || !slot) {return;}
     setSelectedDayKey(formatIstDayKey(slot.start_at));
     setSelectedStudentId(booking.student_id);
@@ -269,195 +246,206 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
     }
   }
 
-  const dayTabs = days.map((day) => {
-    const changed = isReview
-      ? timetable.moves.filter(({ before, after }) =>
-          day.slots.some((slot) => slot.id === (after ?? before)?.slot_id),
-        ).length
-      : 0;
-    return {
-      id: day.key,
-      label: day.label,
-      count: changed > 0 ? undefined : (bookingsByDay.get(day.key) ?? 0),
-      note: changed > 0 ? `${changed} changed` : undefined,
-    };
-  });
+  function awayForTheDay(kind: 'examiner' | 'student', id: number) {
+    const slot = selectedBooking && slots.get(selectedBooking.slot_id);
+    if (!slot) {return;}
+    const key = formatIstDayKey(slot.start_at);
+    const slotIds = days.find((day) => day.key === key)?.slots.map((item) => item.id) ?? [];
+    void repair({ type: 'unavailable', kind, id, slot_ids: slotIds });
+  }
+
+  function clearBooking() {
+    setSelectedStudentId(null);
+    setRailOpen(false);
+  }
+
+  const inspector = selectedBooking ? (
+    <InspectorPanel
+      key={selectedBooking.student_id}
+      booking={selectedBooking}
+      student={students.get(selectedBooking.student_id)}
+      examiners={examiners}
+      slots={slots}
+      rooms={rooms}
+      conflicts={timetable.conflicts}
+      round={round}
+      isDraft={isDraft}
+      current={isDraft || timetable.is_live}
+      started={isSlotStarted(slots.get(selectedBooking.slot_id), nowMs)}
+      busy={actions.actionBusy || actions.solvingKind !== null}
+      open={railOpen}
+      onBack={clearBooking}
+      onPlaceByHand={placeByHand}
+      onChangeExaminer={(id) => void actions.handleChangeExaminer(id)}
+      onTakeOff={(id) => void actions.handleTakeOff(id)}
+      onRecordWithdraw={(id) => void repair({ type: 'withdrawn', student_id: id })}
+      onAway={awayForTheDay}
+    />
+  ) : null;
 
   return (
-    <>
-      <TimetableStatus
-        round={round}
-        timetable={timetable}
-        liveSummary={liveSummary}
-        people={people}
-        emailStatus={round.is_demo ? undefined : emailsQuery.data}
-        invite={invite}
-        solvingKind={actions.solvingKind}
-        solvingElapsed={actions.solvingElapsed}
-        actionBusy={actions.actionBusy}
-        publishBlocked={publishBlocked}
-        awayForm={
-          asking ? (
-            <AwayForm
-              examiners={activeExaminers}
-              students={activeStudents}
-              rooms={activeRooms}
+    <BoardContext.Provider value={{ number: timetable.number, highlight, onHighlight: setHighlight }}>
+      <div className={styles.screen} data-panel={panel ? '' : undefined}>
+        <div className={styles.boardSide}>
+          <TimetableStatus
+            round={round}
+            timetable={timetable}
+            liveSummary={liveSummary}
+            people={people}
+            toTell={round.is_demo || panel ? 0 : (emailsQuery.data?.waiting ?? 0)}
+            invite={invite}
+            solvingKind={actions.solvingKind}
+            solvingElapsed={actions.solvingElapsed}
+            actionBusy={actions.actionBusy}
+            publishBlocked={publishBlocked}
+            awayForm={
+              asking ? (
+                <AwayForm
+                  examiners={activeExaminers}
+                  students={activeStudents}
+                  rooms={activeRooms}
+                  days={days}
+                  dayKey={dayKey}
+                  suggested={invite ? busiestExaminer(timetable.bookings, currentDay?.slots ?? []) : ''}
+                  busy={actions.solvingKind === 'repair'}
+                  onDayChange={setSelectedDayKey}
+                  onSubmit={(change) => void repair(change)}
+                  onCancel={closeAsk}
+                />
+              ) : null
+            }
+            onAskWho={() => setAsking(true)}
+            onShowConflict={showConflict}
+            onCancelAsk={closeAsk}
+            onMakeNew={() => setMakeOpen(true)}
+            onDiscardDraft={() => void actions.handleDiscardDraft()}
+            onOpenPublish={() => actions.setPublishOpen(true)}
+            onShowLive={() => showVersion(null)}
+          />
+          {problems}
+
+          <div className={`${styles.desktopOnly} ${boardStyles.area}`} ref={areaRef}>
+            <BoardControls
+              people={people}
+              highlight={highlight}
+              onHighlightChange={setHighlight}
+              railLabel={hasRail ? railLabel : null}
+              railOpen={railOpen}
+              onToggleRail={() => setRailOpen((prev) => !prev)}
+            >
+              <VersionStrip
+                versions={summaries}
+                shown={timetable.number}
+                onShow={(number) => {
+                  showVersion(number);
+                  if (comparing) {
+                    router.push(base);
+                  }
+                }}
+              />
+            </BoardControls>
+
+            <div className={boardStyles.hint}>
+              {actions.placingStudentId !== null ? (
+                <>
+                  <span className={boardStyles.hintStrong} role="status">
+                    Choose a dashed place for{' '}
+                    {students.get(actions.placingStudentId)?.name ?? 'this student'}.
+                  </span>
+                  <Button size="compact" onClick={actions.clearPlacing}>
+                    Cancel
+                  </Button>
+                </>
+              ) : highlightSummary ? (
+                <>
+                  <span className={boardStyles.hintStrong}>{highlightSummary}</span>
+                  <Button size="compact" onClick={() => setHighlight('everyone')}>
+                    Show everyone
+                  </Button>
+                </>
+              ) : (
+                <span>{hint}</span>
+              )}
+              {showsMoves ? <ReviewFilter filter={previewFilter} onChange={setPreviewFilter} /> : null}
+            </div>
+
+            <div className={boardStyles.body} data-rail={hasRail ? '' : undefined}>
+              <WeekBoard
+                days={days}
+                people={people}
+                bookings={timetable.bookings}
+                moves={moves}
+                conflicts={timetable.conflicts}
+                selectedStudentId={selectedStudentId}
+                highlight={highlight}
+                previewFilter={previewFilter}
+                showsMoves={showsMoves}
+                noticeHours={Math.round(round.notice_minutes / 60)}
+                nowMs={nowMs}
+                nearMissSlots={nearMissSlots}
+                placing={actions.placingStudentId !== null}
+                validOptions={actions.validOptions}
+                onSelectBooking={(studentId) => {
+                  setSelectedStudentId(studentId);
+                  setRailOpen(true);
+                }}
+                onPickTargetCell={actions.handlePickTargetCell}
+                onCancelPlace={actions.clearPlacing}
+                onAnnounce={setLiveAnnouncement}
+              />
+
+              {hasRail ? (inspector ?? (
+                <WaitingRail
+                  unscheduled={timetable.unscheduled}
+                  students={students}
+                  isDraft={isDraft}
+                  nearMissStudentId={nearMissStudentId}
+                  placingStudentId={actions.placingStudentId}
+                  placingLoading={actions.placingLoading}
+                  open={railOpen}
+                  onToggleNearMiss={handleToggleNearMiss}
+                  onPlaceByHand={placeByHand}
+                  onClose={() => setRailOpen(false)}
+                />
+              )) : null}
+            </div>
+
+            {isReview ? (
+              <ChangesTable
+                moves={timetable.moves}
+                students={students}
+                slots={slots}
+                rooms={rooms}
+                examiners={examiners}
+              />
+            ) : null}
+            <div ref={layerRef} className={boardStyles.flights} aria-hidden="true" />
+          </div>
+
+          <div className={styles.mobileOnly}>
+            <MobileDayList
               days={days}
               dayKey={dayKey}
-              suggested={invite ? busiestExaminer(timetable.bookings, daySlots) : ''}
-              busy={actions.solvingKind === 'repair'}
               onDayChange={setSelectedDayKey}
-              onSubmit={(change) => void repair(change)}
-              onCancel={closeAsk}
-            />
-          ) : null
-        }
-        onAskWho={() => setAsking(true)}
-        onShowConflict={showConflict}
-        onCancelAsk={closeAsk}
-        onMakeNew={() => setMakeOpen(true)}
-        onDiscardDraft={() => void actions.handleDiscardDraft()}
-        onOpenPublish={() => actions.setPublishOpen(true)}
-      />
-      {problems}
-
-      <div className={`${styles.desktopOnly} ${boardStyles.area}`} ref={areaRef}>
-        <BoardControls
-          days={dayTabs}
-          dayKey={dayKey}
-          onDayChange={setSelectedDayKey}
-          people={people}
-          highlight={highlight}
-          onHighlightChange={setHighlight}
-          railLabel={
-            selectedBooking ? 'Booking details' : `No slot yet (${timetable.unscheduled.length})`
-          }
-          railOpen={railOpen}
-          onToggleRail={() => setRailOpen((prev) => !prev)}
-        />
-
-        <div className={boardStyles.hint}>
-          {actions.placingStudentId !== null ? (
-            <>
-              <span className={boardStyles.hintStrong} role="status">
-                Choose a dashed place for{' '}
-                {studentsMap.get(actions.placingStudentId)?.name ?? 'this student'}.
-              </span>
-              <Button size="compact" onClick={actions.clearPlacing}>
-                Cancel
-              </Button>
-            </>
-          ) : highlightSummary ? (
-            <>
-              <span className={boardStyles.hintStrong}>{highlightSummary}</span>
-              <Button size="compact" onClick={() => setHighlight('everyone')}>
-                Show everyone
-              </Button>
-            </>
-          ) : (
-            <span>
-              {isReview
-                ? 'Yellow blocks changed. Blue blocks stayed exactly where they were. All times IST.'
-                : timetable.moves.some((move) => move.before)
-                  ? 'Yellow blocks changed in this version. Select a booking for its details. All times IST.'
-                  : 'Select a booking for its details. All times IST.'}
-            </span>
-          )}
-          {isReview ? <ReviewFilter filter={previewFilter} onChange={setPreviewFilter} /> : null}
-        </div>
-
-        <div className={boardStyles.body}>
-          <TimetableGrid
-            daySlots={daySlots}
-            roomsList={activeRooms}
-            bookings={timetable.bookings}
-            moves={timetable.moves}
-            conflicts={timetable.conflicts}
-            students={studentsMap}
-            examiners={examinersMap}
-            slots={slotsMap}
-            rooms={roomsMap}
-            selectedStudentId={selectedStudentId}
-            highlight={highlight}
-            previewFilter={previewFilter}
-            isPreview={isReview}
-            noticeHours={noticeHours}
-            nowMs={nowMs}
-            nearMissSlots={nearMissSlots}
-            placingStudentId={actions.placingStudentId}
-            validOptions={actions.validOptions}
-            onSelectBooking={(studentId) => {
-              setSelectedStudentId(studentId);
-              setRailOpen(true);
-            }}
-            onPickTargetCell={actions.handlePickTargetCell}
-            onCancelPlace={actions.clearPlacing}
-            onAnnounce={setLiveAnnouncement}
-          />
-
-          {selectedBooking ? (
-            <InspectorPanel
-              key={selectedBooking.student_id}
-              booking={selectedBooking}
-              student={studentsMap.get(selectedBooking.student_id)}
-              examiners={examinersMap}
-              slots={slotsMap}
-              rooms={roomsMap}
+              bookings={timetable.bookings}
+              moves={timetable.moves}
               conflicts={timetable.conflicts}
-              round={round}
-              isDraft={isDraft}
-              started={isSlotStarted(slotsMap.get(selectedBooking.slot_id), nowMs)}
-              busy={actions.actionBusy || actions.solvingKind !== null}
-              open={railOpen}
-              onBack={() => {
-                setSelectedStudentId(null);
-                setRailOpen(false);
-              }}
-              onPlaceByHand={placeByHand}
-              onChangeExaminer={(id) => void actions.handleChangeExaminer(id)}
-              onTakeOff={(id) => void actions.handleTakeOff(id)}
-              onRecordWithdraw={(id) => void repair({ type: 'withdrawn', student_id: id })}
-            />
-          ) : (
-            <WaitingRail
               unscheduled={timetable.unscheduled}
-              students={studentsMap}
-              isDraft={isDraft}
-              nearMissStudentId={nearMissStudentId}
-              placingStudentId={actions.placingStudentId}
-              placingLoading={actions.placingLoading}
-              open={railOpen}
-              onToggleNearMiss={handleToggleNearMiss}
-              onPlaceByHand={placeByHand}
-              onClose={() => setRailOpen(false)}
+              people={people}
+              nowMs={nowMs}
             />
-          )}
+          </div>
         </div>
 
-        {isReview ? (
-          <ChangesTable
-            moves={timetable.moves}
-            students={studentsMap}
-            slots={slotsMap}
-            rooms={roomsMap}
-            examiners={examinersMap}
-          />
+        {panel ? (
+          <aside className={styles.beside} aria-label="Beside the timetable">
+            <PanelBar base={base} onBack={inspector ? clearBooking : undefined} />
+            {inspector}
+            <div className={styles.page} hidden={inspector !== null}>
+              {panel}
+            </div>
+          </aside>
         ) : null}
-        <div ref={layerRef} className={boardStyles.flights} aria-hidden="true" />
-      </div>
-
-      <div className={styles.mobileOnly}>
-        <MobileDayList
-          days={days}
-          dayKey={dayKey}
-          onDayChange={setSelectedDayKey}
-          bookings={timetable.bookings}
-          moves={timetable.moves}
-          conflicts={timetable.conflicts}
-          unscheduled={timetable.unscheduled}
-          people={people}
-          nowMs={nowMs}
-        />
       </div>
 
       <MakeDialog
@@ -482,12 +470,12 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
         open={actions.pickerOpen}
         title={actions.pickerTitle}
         student={
-          actions.pickerStudentId === null ? undefined : studentsMap.get(actions.pickerStudentId)
+          actions.pickerStudentId === null ? undefined : students.get(actions.pickerStudentId)
         }
         options={actions.pickerOptions}
-        slots={slotsMap}
-        rooms={roomsMap}
-        examiners={examinersMap}
+        slots={slots}
+        rooms={rooms}
+        examiners={examiners}
         busy={actions.actionBusy}
         onClose={() => actions.setPickerOpen(false)}
         onPick={(option) => void actions.commitPlacement(option)}
@@ -496,6 +484,6 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
       <div className="sr-only" aria-live="polite">
         {liveAnnouncement}
       </div>
-    </>
+    </BoardContext.Provider>
   );
 }

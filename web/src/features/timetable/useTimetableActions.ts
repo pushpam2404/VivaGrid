@@ -244,11 +244,8 @@ export function useTimetableActions({
         mutate(apiKeys.messages(roundId)),
         mutate(apiKeys.conflicts(roundId)),
       ]);
-      pushToast({
-        message: 'Published. The messages are written.',
-        actionLabel: 'See the messages',
-        onAction: () => router.push(`/rounds/${roundId}/notices`),
-      });
+      pushToast({ message: `Timetable ${published.number} is published.` });
+      router.push(`/rounds/${roundId}/notices`);
     } catch (error) {
       handleApiFailure(error);
     } finally {

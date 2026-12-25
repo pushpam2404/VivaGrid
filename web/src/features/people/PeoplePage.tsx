@@ -59,7 +59,8 @@ export function PeoplePage({ roundId }: { roundId: string }) {
   const router = useRouter();
   const pathname = usePathname();
   // In the address, so that other screens can link straight to the panel.
-  const showLinks = useSearchParams().get('links') === '1';
+  const searchParams = useSearchParams();
+  const showLinks = searchParams.get('links') === '1';
   const pageRef = useRef<HTMLDivElement>(null);
   const wasLinks = useRef(showLinks);
   // Leaving the links panel removes the button that had focus, so the new heading takes it.
@@ -75,7 +76,7 @@ export function PeoplePage({ roundId }: { roundId: string }) {
   const [actionError, setActionError] = useState<unknown>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [timesFor, setTimesFor] = useState<PersonRef | null>(null);
-  const [importOpen, setImportOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(searchParams.get('import') === '1');
   const [openAllOpen, setOpenAllOpen] = useState(false);
   const [removing, setRemoving] = useState<PersonRef | null>(null);
   const [removingBusy, setRemovingBusy] = useState(false);
@@ -328,7 +329,7 @@ export function PeoplePage({ roundId }: { roundId: string }) {
               ) : null}
               <Button onClick={() => setImportOpen(true)}>
                 <Upload size={15} strokeWidth={1.75} aria-hidden="true" />
-                Import CSV
+                Import CSV files
               </Button>
               {inTab.length > 0 && !bandAdds ? (
                 <Button onClick={() => open(tab, null)}>{ADD[tab]}</Button>
@@ -419,7 +420,6 @@ export function PeoplePage({ roundId }: { roundId: string }) {
       {importOpen ? (
         <ImportDialog
           roundId={roundId}
-          defaultKind={tab}
           hasExaminers={activeExaminers.length > 0}
           onClose={() => setImportOpen(false)}
           onImported={(message) => void handleSaved(message)}

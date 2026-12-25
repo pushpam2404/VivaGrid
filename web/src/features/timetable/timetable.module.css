@@ -1,3 +1,44 @@
+/* The page beside the board is laid out by its own width, not the window's. */
+.page {
+  --main-pad-top: 0px;
+  container: page / inline-size;
+}
+
+@media (max-width: 1279px) {
+  .screen[data-panel] .boardSide {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .screen[data-panel] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(420px, 28vw, 580px);
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* Above the band, whose colour runs the full width of the window. */
+  .beside {
+    container: beside / inline-size;
+    position: sticky;
+    top: var(--app-header-h);
+    z-index: 11;
+    height: calc(100dvh - var(--app-header-h));
+    margin: calc(var(--main-pad-top) * -1) calc(var(--gutter) * -1) 0 0;
+    padding: 0 var(--gutter) 32px;
+    overflow: hidden auto;
+    background: var(--desk);
+    box-shadow: -14px 0 32px -12px rgb(14 20 64 / 34%);
+  }
+
+  /* Sticky things in here stick to the panel's own top edge. */
+  .beside > * {
+    --app-header-h: 0px;
+    --main-pad-top: 0px;
+  }
+}
+
 .desktopOnly {
   display: block;
 }

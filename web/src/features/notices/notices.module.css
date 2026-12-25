@@ -150,7 +150,7 @@
   gap: 40px 64px;
 }
 
-@media (max-width: 1099px) {
+@container page (max-width: 1050px) {
   .desk {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -213,7 +213,7 @@
   transition: transform 200ms var(--ease-out);
 }
 
-@media (max-width: 767px) {
+@container page (max-width: 720px) {
   .message button {
     grid-template-columns: minmax(0, 1fr) auto;
     padding-inline: 0;

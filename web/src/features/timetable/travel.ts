@@ -16,7 +16,6 @@ interface SeenBlock {
 
 export interface BoardPicture {
   blocks: Map<string, SeenBlock>;
-  tabs: Map<string, Box>;
 }
 
 const LIFT_MS = 180;
@@ -46,11 +45,7 @@ export function pictureBoard(area: HTMLElement): BoardPicture {
       blocks.set(node.dataset.block ?? '', { node, box, place: node.dataset.place ?? '' });
     }
   }
-  const tabs = new Map<string, Box>();
-  for (const node of area.querySelectorAll<HTMLElement>('[data-tab]')) {
-    tabs.set(node.dataset.tab ?? '', boxOf(node));
-  }
-  return { blocks, tabs };
+  return { blocks };
 }
 
 interface Flight {
@@ -62,23 +57,17 @@ interface Flight {
   fade?: 'in' | 'out';
 }
 
-function planFlights(
-  before: BoardPicture,
-  after: BoardPicture,
-  dayBefore: ReadonlyMap<string, string>,
-  dayAfter: ReadonlyMap<string, string>,
-): Array<Flight> {
+function planFlights(before: BoardPicture, after: BoardPicture): Array<Flight> {
   const flights: Array<Flight> = [];
   for (const [id, now] of after.blocks) {
     const was = before.blocks.get(id);
-    const waitedOutOfSight = !was && now.place === 'waiting' && !dayBefore.has(id);
+    const waitedOutOfSight = !was && now.place === 'waiting';
     if (was?.place === now.place || waitedOutOfSight) {
       continue;
     }
-    const cameFrom = was?.box ?? before.tabs.get(dayBefore.get(id) ?? '');
     flights.push({
       source: now,
-      from: cameFrom ?? now.box,
+      from: was?.box ?? now.box,
       to: now.box,
       landing: now.node,
       fade: was ? undefined : 'in',
@@ -86,8 +75,7 @@ function planFlights(
   }
   for (const [id, was] of before.blocks) {
     if (!after.blocks.has(id)) {
-      const goesTo = after.tabs.get(dayAfter.get(id) ?? '');
-      flights.push({ source: was, from: was.box, to: goesTo ?? was.box, fade: 'out' });
+      flights.push({ source: was, from: was.box, to: was.box, fade: 'out' });
     }
   }
   return flights.sort((a, b) => a.from.top - b.from.top);
@@ -154,16 +142,16 @@ function fly({ source, from, to, landing, fade }: Flight, layer: HTMLElement, de
   return land;
 }
 
-/** People still waiting close up, or make room, when someone leaves or joins them. */
-function slideQueue(before: BoardPicture, after: BoardPicture): Array<() => void> {
+/** Blocks that keep their place slide when a row above, or the waiting list, grows or shrinks. */
+function slideStill(before: BoardPicture, after: BoardPicture): Array<() => void> {
   return [...after.blocks].flatMap(([id, now]) => {
     const was = before.blocks.get(id);
-    const item = now.node.closest('li');
-    if (!item || was?.place !== 'waiting' || now.place !== 'waiting') {
+    if (was?.place !== now.place) {
       return [];
     }
+    const item = now.place === 'waiting' ? (now.node.closest('li') ?? now.node) : now.node;
     const distance = was.box.top - now.box.top;
-    if (Math.abs(distance) < 1) {
+    if (Math.abs(distance) < 1 || Math.abs(was.box.left - now.box.left) > 1) {
       return [];
     }
     const slide = item.animate(
@@ -184,13 +172,11 @@ export function travel(
   layer: HTMLElement,
   before: BoardPicture,
   after: BoardPicture,
-  dayBefore: ReadonlyMap<string, string>,
-  dayAfter: ReadonlyMap<string, string>,
 ): () => void {
-  const landings = planFlights(before, after, dayBefore, dayAfter).map((flight, index) =>
+  const landings = planFlights(before, after).map((flight, index) =>
     fly(flight, layer, Math.min(index * STAGGER_MS, MAX_STAGGER_MS)),
   );
-  landings.push(...slideQueue(before, after));
+  landings.push(...slideStill(before, after));
   return () => {
     for (const land of landings) {
       land();

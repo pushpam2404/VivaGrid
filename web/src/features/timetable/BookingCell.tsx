@@ -1,15 +1,13 @@
 import { Lock, OctagonAlert, Pin } from 'lucide-react';
-import type { Booking, Conflict, Examiner, Move, Room, Slot, Student } from '@/lib/api/types';
+import type { Booking, Conflict, Move } from '@/lib/api/types';
 import { VivaBlock } from '@/components/ui/VivaBlock';
 import type { VivaBlockState } from '@/components/ui/VivaBlock';
 import { formatWasNote, shortExaminerLabel } from './helpers';
+import type { People } from './status';
 
 export interface BookingCellProps {
   booking: Booking;
-  student: Student | undefined;
-  examiners: ReadonlyMap<number, Examiner>;
-  slots: ReadonlyMap<number, Slot>;
-  rooms: ReadonlyMap<number, Room>;
+  people: People;
   conflicts: ReadonlyArray<Conflict>;
   move: Move | undefined;
   started: boolean;
@@ -28,10 +26,7 @@ function blockState(hasConflict: boolean, moved: boolean, quiet: boolean): VivaB
 
 export function BookingCell({
   booking,
-  student,
-  examiners,
-  slots,
-  rooms,
+  people: { students, examiners, slots, rooms },
   conflicts,
   move,
   started,
@@ -40,6 +35,7 @@ export function BookingCell({
   quiet,
   onSelect,
 }: BookingCellProps) {
+  const student = students.get(booking.student_id);
   const hasConflict = conflicts.length > 0;
   const cannotMove = started || booking.frozen;
 
@@ -62,10 +58,11 @@ export function BookingCell({
 
   return (
     <VivaBlock
+      slim
       data-block={booking.student_id}
       data-place={`${booking.slot_id}:${booking.room_id}:${booking.examiner_ids.toSorted((a, b) => a - b).join()}`}
       name={student?.name ?? 'Unknown student'}
-      detail={`${student?.code ?? `#${booking.student_id}`}, ${shortExaminerLabel(booking.examiner_ids, examiners)}`}
+      detail={`${rooms.get(booking.room_id)?.code ?? ''}, ${shortExaminerLabel(booking.examiner_ids, examiners)}`}
       note={note}
       icons={
         <>

@@ -109,6 +109,11 @@ def test_examiner_swap_notifies_only_those_involved(db: Session, coordinator: Te
     assert {n.student_id for n in found if n.student_id} == {w.students[0]}
     assert {n.examiner_id for n in found if n.examiner_id} == set(w.examiners[1:4])
 
+    # Nobody was emailed the first publish: one email each, and it has to say everything.
+    assert coordinator.get(f"{w.url}/emails").json()["waiting"] == 6
+    stayed = next(n for n in found if n.examiner_id == w.examiners[1])
+    assert len(stayed.body.splitlines()) == 3
+
 
 def test_what_if_changes_nothing_until_published(db: Session, coordinator: TestClient) -> None:
     w = world(db)

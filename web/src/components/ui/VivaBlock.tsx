@@ -17,6 +17,8 @@ interface VivaBlockLook {
   /** Sits lower on the board: this booking can no longer move. */
   fixed?: boolean;
   selected?: boolean;
+  /** One line tall, for a board that has to show a whole week. */
+  slim?: boolean;
 }
 
 export type VivaBlockProps = VivaBlockLook &
@@ -26,7 +28,7 @@ export type VivaBlockFaceProps = VivaBlockLook &
   Omit<ComponentPropsWithRef<'div'>, 'children'>;
 
 function lookClasses(
-  { state = 'still', fixed, selected }: VivaBlockLook,
+  { state = 'still', fixed, selected, slim, note }: VivaBlockLook,
   className: string | undefined,
 ) {
   return [
@@ -34,6 +36,8 @@ function lookClasses(
     styles[state],
     fixed ? styles.fixed : '',
     selected ? styles.selected : '',
+    slim ? styles.slim : '',
+    slim && note ? styles.slimNote : '',
     className ?? '',
   ]
     .filter(Boolean)
@@ -67,6 +71,7 @@ export function VivaBlock({
   state,
   fixed,
   selected,
+  slim,
   className,
   ...props
 }: VivaBlockProps) {
@@ -74,7 +79,7 @@ export function VivaBlock({
     <button
       type="button"
       {...props}
-      className={`${lookClasses({ name, state, fixed, selected }, className)} ${styles.pressable}`}
+      className={`${lookClasses({ name, note, state, fixed, selected, slim }, className)} ${styles.pressable}`}
     >
       <BlockBody name={name} detail={detail} note={note} icons={icons} />
     </button>

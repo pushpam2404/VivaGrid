@@ -11,23 +11,23 @@ interface Trace {
   startY: number;
 }
 
-/** Walks the gaps between cells, so the line is never hidden under a block. */
-function traceBetween(id: number, from: DOMRect, to: DOMRect, origin: DOMRect): Trace {
-  const down = to.top > from.top;
-  const startX = from.left - origin.left + 24;
-  const startY = (down ? from.bottom : from.top) - origin.top;
-  const gapY = startY + (down ? 13 : -5);
-  const gapX = to.left - origin.left - 5;
+const GAP = 6;
+
+/** Leaves by the gap beside the day, crosses in the gap above the new row, and arrives from the left. */
+function traceBetween(id: number, from: DOMRect, to: DOMRect, rowTop: number, origin: DOMRect): Trace {
+  const startX = from.left - origin.left;
+  const startY = from.top - origin.top + from.height / 2;
+  const endX = to.left - origin.left;
   const endY = to.top - origin.top + to.height / 2;
   return {
     id,
     startX,
     startY,
-    path: `M${startX} ${startY}V${gapY}H${gapX}V${endY}h5`,
+    path: `M${startX} ${startY}H${startX - GAP}V${rowTop - origin.top - GAP}H${endX - GAP}V${endY}H${endX}`,
   };
 }
 
-/** Ink lines from where each booking was to where it is now, on the day in view. */
+/** Ink lines from where each booking was to where it is now, across the week. */
 export function MoveTraces({ moves }: { moves: ReadonlyArray<Move> }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [traces, setTraces] = useState<ReadonlyArray<Trace>>([]);
@@ -40,13 +40,17 @@ export function MoveTraces({ moves }: { moves: ReadonlyArray<Move> }) {
     function draw(target: HTMLElement) {
       const origin = target.getBoundingClientRect();
       const cell = (slotId: number, roomId: number) =>
-        target.querySelector(`[data-cell="${slotId}:${roomId}"]`)?.getBoundingClientRect();
+        target.querySelector(`[data-cell="${slotId}:${roomId}"]`) ?? undefined;
       setTraces(
         moves.flatMap(({ student_id, before, after }) => {
           const from = before ? cell(before.slot_id, before.room_id) : undefined;
           const to = after ? cell(after.slot_id, after.room_id) : undefined;
-          const stayed = from?.left === to?.left && from?.top === to?.top;
-          return from && to && !stayed ? [traceBetween(student_id, from, to, origin)] : [];
+          const row = to?.closest('tr');
+          if (!from || !row || !to || from === to) {
+            return [];
+          }
+          const rowTop = row.getBoundingClientRect().top;
+          return [traceBetween(student_id, from.getBoundingClientRect(), to.getBoundingClientRect(), rowTop, origin)];
         }),
       );
     }
@@ -60,7 +64,7 @@ export function MoveTraces({ moves }: { moves: ReadonlyArray<Move> }) {
       {traces.map((trace) => (
         <g key={trace.id}>
           <path d={trace.path} pathLength={1} />
-          <circle cx={trace.startX} cy={trace.startY} r={5} />
+          <circle cx={trace.startX} cy={trace.startY} r={4} />
         </g>
       ))}
     </svg>

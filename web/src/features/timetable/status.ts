@@ -86,6 +86,14 @@ export function describeTimetable(
     return describeRepair(timetable, people);
   }
 
+  if (timetable.status !== 'draft' && !timetable.is_live) {
+    return {
+      tone: 'calm',
+      title: `Timetable ${timetable.number} was replaced.`,
+      detail: 'You’re looking at how it was. Nobody else sees it now.',
+    };
+  }
+
   const { scheduled, unscheduled } = timetable.metrics;
   if (timetable.status === 'draft') {
     return unscheduled > 0

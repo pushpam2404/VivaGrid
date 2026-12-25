@@ -40,7 +40,6 @@ const FIRST_DAY: Day = {
   },
 };
 
-const NO_TABS = new Map<string, string>();
 
 function firstName(student: string) {
   return student.split(' ')[0];
@@ -95,7 +94,7 @@ export function useExampleBoard() {
         easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
       });
     }
-    landAllRef.current = travel(layer, picture, now, NO_TABS, NO_TABS);
+    landAllRef.current = travel(layer, picture, now);
   }, [day]);
 
   useLayoutEffect(() => () => landAllRef.current?.(), []);

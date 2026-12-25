@@ -5,11 +5,11 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import useSWR from 'swr';
-import { ArrowLeft, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { DemoButton } from '@/components/site/DemoButton';
 import { Empty } from '@/components/ui/Empty';
 import { ErrorNote } from '@/components/ui/ErrorNote';
-import { Popover } from '@/components/ui/Popover';
+import { TimetableWorkspace } from '@/features/timetable/TimetableWorkspace';
 import { api } from '@/lib/api/client';
 import type { ApiError } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
@@ -101,14 +101,8 @@ export function RoundShell({ roundId, children }: { roundId: string; children: R
     .join(', ');
 
   const base = `/rounds/${roundId}`;
-  const views = [
-    { href: `${base}/load`, label: "Each examiner’s share" },
-    { href: `${base}/compare`, label: 'Compare two timetables' },
-    { href: `${base}/history`, label: 'Earlier timetables' },
-  ];
-  const here = views.find((view) => pathname === view.href);
   const navItems = [
-    { href: base, label: 'Timetable', active: pathname === base || here !== undefined },
+    { href: base, label: 'Timetable', active: !['people', 'notices'].some((page) => pathname === `${base}/${page}`) },
     { href: `${base}/people`, label: 'People', active: pathname === `${base}/people` },
     {
       href: `${base}/notices`,
@@ -222,51 +216,9 @@ export function RoundShell({ roundId, children }: { roundId: string; children: R
         </div>
       ) : null}
 
-      {round ? (
+      {round && round.live_timetable_id === null ? (
         <div className={styles.subHeader}>
-          {here ? (
-            <nav className={styles.views} aria-label="Timetable views">
-              <Link href={base} className={styles.view}>
-                <ArrowLeft size={16} aria-hidden="true" />
-                <span>
-                  Back<span className={styles.backTo}> to the timetable</span>
-                </span>
-              </Link>
-              <div className={styles.viewLinks}>
-                {views.map((view) => (
-                  <Link
-                    key={view.href}
-                    href={view.href}
-                    aria-current={pathname === view.href ? 'page' : undefined}
-                    className={`${styles.view} ${pathname === view.href ? styles.viewActive : ''}`}
-                  >
-                    {view.label}
-                  </Link>
-                ))}
-              </div>
-              <div className={styles.viewMenu}>
-                <Popover
-                  label={
-                    <>
-                      {here.label}
-                      <ChevronDown size={16} aria-hidden="true" />
-                    </>
-                  }
-                >
-                  {views.map((view) => (
-                    <Link
-                      key={view.href}
-                      href={view.href}
-                      aria-current={pathname === view.href ? 'page' : undefined}
-                    >
-                      {view.label}
-                    </Link>
-                  ))}
-                </Popover>
-              </div>
-            </nav>
-          ) : null}
-          {round.live_timetable_id === null ? <RoundSteps roundId={roundId} /> : null}
+          <RoundSteps roundId={roundId} />
         </div>
       ) : null}
 
@@ -294,7 +246,14 @@ export function RoundShell({ roundId, children }: { roundId: string; children: R
               )}
             </div>
           ) : (
-            children
+            <>
+              <TimetableWorkspace
+                roundId={roundId}
+                panel={pathname === base ? null : children}
+                comparing={pathname === `${base}/compare`}
+              />
+              {pathname === base ? children : null}
+            </>
           )}
         </div>
       </main>

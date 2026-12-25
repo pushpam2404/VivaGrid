@@ -234,45 +234,44 @@
   text-underline-offset: 4px;
 }
 
-/* Links between the views that belong to the timetable */
+/* The top edge of what is open beside the board */
 
-.views,
-.viewLinks {
+.panelBar {
   display: flex;
-  gap: 4px 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  margin-top: calc(var(--main-pad-top) * -1);
 }
 
 .views {
-  width: 100%;
-  margin: 0 auto;
-  padding: 4px var(--gutter) 0;
+  display: flex;
+  gap: 16px;
 }
 
 .view {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  color: var(--on-ink-soft);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
   font-size: 0.9375rem;
   font-weight: 500;
   text-decoration: none;
-}
-
-.viewMenu {
-  display: none;
-  --btn-secondary-ink: var(--sheet);
-  --btn-hover: color-mix(in srgb, var(--sheet) 14%, transparent);
+  cursor: pointer;
 }
 
 .view:hover,
-.viewActive {
-  color: var(--sheet);
+.view[aria-current] {
+  color: var(--ink);
 }
 
-.viewActive {
+.view[aria-current] {
   text-decoration: underline;
-  text-decoration-color: var(--on-ink-soft);
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
 }
@@ -287,28 +286,6 @@
 }
 
 @media (max-width: 767px) {
-  .views {
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .view {
-    min-height: 44px;
-  }
-
-  .viewLinks {
-    display: none;
-  }
-
-  .viewMenu {
-    display: block;
-  }
-
-  .backTo {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-
   .shell {
     --gutter: 16px;
     --main-pad-top: 16px;

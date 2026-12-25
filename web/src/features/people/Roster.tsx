@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui';
+import { PointAt } from '@/features/timetable/PointAt';
 import { formatIstDay } from '@/lib/time';
 import type { Examiner, Room, Student } from '@/lib/api/types';
 import type { RosterKind } from './helpers';
@@ -34,7 +35,9 @@ export function Roster({ kind, entries, onEdit, onTimes, onRestore, bulkAction }
         return (
           <li key={item.id} className={`${styles.row} ${item.active ? '' : styles.removed}`}>
             <div className={styles.who}>
-              <span className={styles.name}>{item.name}</span>
+              <PointAt target={`${kind.slice(0, -1)}:${item.id}`} className={styles.name}>
+                {item.name}
+              </PointAt>
               <span className={styles.facts}>
                 {entry.facts.map((fact, index) => (
                   <span key={index}>{fact}</span>

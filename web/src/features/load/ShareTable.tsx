@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { PointAt } from '@/features/timetable/PointAt';
 import type { Day, ShareRow } from './share';
 import styles from './load.module.css';
 
@@ -72,7 +73,9 @@ export function ShareTable({ rows, days }: { rows: ReadonlyArray<ShareRow>; days
         {sorted.map((row) => (
           <tr key={row.examiner.id}>
             <th scope="row" className={styles.who}>
-              <span className={styles.name}>{row.examiner.name}</span>
+              <PointAt target={`examiner:${row.examiner.id}`} className={styles.name}>
+                {row.examiner.name}
+              </PointAt>
               <span className={styles.soft}>
                 {row.examiner.code}, {row.examiner.subjects.join(', ') || 'no subjects'}
                 {row.examiner.daily_limit === null ? '' : `, limit ${row.limit} a day`}

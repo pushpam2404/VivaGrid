@@ -1,25 +1,20 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
-import useSWR from 'swr';
+import { useRouter } from 'next/navigation';
 import { PageTitle } from '@/components/app/PageTitle';
 import { Button, ButtonLink, Empty, ErrorNote, Select, Waiting } from '@/components/ui';
 import { timetableOptionLabel, toError } from '@/features/history/shared';
-import { api } from '@/lib/api/client';
 import {
-  apiKeys,
   useExaminers,
   useRooms,
   useRound,
   useStudents,
-  useTimetable,
   useTimetables,
 } from '@/lib/api/hooks';
-import type { Compare, Metrics } from '@/lib/api/types';
+import type { Metrics } from '@/lib/api/types';
 import { formatIstDay } from '@/lib/time';
 import { ChangePairs } from './ChangePairs';
-import { CompareBoard } from './CompareBoard';
-import { DifferenceTable } from './DifferenceTable';
+import { useComparison } from './useComparison';
 import styles from './compare.module.css';
 
 const MEASURES: ReadonlyArray<[keyof Metrics, string]> = [
@@ -39,7 +34,6 @@ function measure(metrics: Metrics, key: keyof Metrics): string {
 
 export function ComparePage({ roundId }: { roundId: string }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const roundQuery = useRound(roundId);
   const timetablesQuery = useTimetables(roundId);
   const studentsQuery = useStudents(roundId);
@@ -47,19 +41,7 @@ export function ComparePage({ roundId }: { roundId: string }) {
   const roomsQuery = useRooms(roundId);
 
   const timetables = timetablesQuery.data ?? [];
-  const asked = (name: string) => timetables.find((item) => item.number === Number(searchParams.get(name)))?.number;
-  // Older on the left, newer on the right, so "was" and "now" read the right way round.
-  const base = timetables.find((item) => item.is_live) ?? timetables[0];
-  const other = timetables.find((item) => item.number !== base?.number);
-  const [older, newer] = base && other ? [base.number, other.number].sort((x, y) => x - y) : [];
-  const a = asked('a') ?? older;
-  const b = asked('b') ?? newer;
-  const pair = a !== undefined && b !== undefined && a !== b;
-
-  const compareQuery = useSWR<Compare>(pair ? apiKeys.compare(roundId, a, b) : null, (path: string) =>
-    api<Compare>(path),
-  );
-  const afterQuery = useTimetable(roundId, pair ? b : null);
+  const { a, b, pair, compare, after, error: compareError } = useComparison(roundId);
 
   function choose(nextA: number, nextB: number) {
     router.replace(`/rounds/${roundId}/compare?a=${nextA}&b=${nextB}`, { scroll: false });
@@ -67,7 +49,7 @@ export function ComparePage({ roundId }: { roundId: string }) {
 
   const error: unknown =
     roundQuery.error ?? timetablesQuery.error ?? studentsQuery.error ?? examinersQuery.error ??
-    roomsQuery.error ?? compareQuery.error ?? afterQuery.error;
+    roomsQuery.error ?? compareError;
   const round = roundQuery.data;
   const students = studentsQuery.data;
   const examiners = examinersQuery.data;
@@ -104,8 +86,6 @@ export function ComparePage({ roundId }: { roundId: string }) {
     );
   }
 
-  const compare = compareQuery.data;
-  const after = afterQuery.data;
   const lookups = {
     students: new Map(students.map((item) => [item.id, item])),
     examiners: new Map(examiners.map((item) => [item.id, item])),
@@ -163,15 +143,7 @@ export function ComparePage({ roundId }: { roundId: string }) {
         {pair && compare && after ? (
           <>
             {compare.changes.length > 0 ? (
-              <>
-                <div className={styles.wide}>
-                  <CompareBoard key={`${a}-${b}`} moves={compare.changes} bookings={after.bookings} {...lookups} />
-                  <DifferenceTable a={a} b={b} moves={compare.changes} {...lookups} />
-                </div>
-                <div className={styles.narrow}>
-                  <ChangePairs moves={compare.changes} {...lookups} />
-                </div>
-              </>
+              <ChangePairs moves={compare.changes} {...lookups} />
             ) : (
               <p>
                 Timetable {a} and Timetable {b} have the same bookings.

@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import { StatusBand } from '@/components/app/StatusBand';
 import { BesideBoard } from '@/components/board/BesideBoard';
 import { Button, ButtonLink } from '@/components/ui';
@@ -25,8 +26,13 @@ export function MissingPeople({ roundId, students, examiners, rooms }: MissingPe
     <>
       <StatusBand
         title="Start with the people and rooms."
-        detail="The timetable is made from them."
-        actions={<ButtonLink href={`/rounds/${roundId}/people`}>Add people and rooms</ButtonLink>}
+        detail="Drop in your CSV files all at once, or add them by hand."
+        actions={
+          <>
+            <Link href={`/rounds/${roundId}/people`}>Add by hand</Link>
+            <ButtonLink href={`/rounds/${roundId}/people?import=1`}>Import CSV files</ButtonLink>
+          </>
+        }
       />
       <BesideBoard>
         <ul className={styles.needs}>

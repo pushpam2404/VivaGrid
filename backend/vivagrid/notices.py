@@ -5,6 +5,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from vivagrid import tables
@@ -71,13 +72,39 @@ def _examiner_line(names: _Names, change: BookingChange, examiner_id: int) -> st
     return None
 
 
+def _unread_examiners(db: Session, round_id: uuid.UUID) -> set[int]:
+    """Examiners whose latest published message was never emailed."""
+    latest = db.execute(
+        select(tables.Notice.examiner_id, tables.Notice.emailed_at)
+        .ext(distinct_on(tables.Notice.examiner_id))
+        .where(
+            tables.Notice.round_id == round_id,
+            tables.Notice.kind == "published",
+            tables.Notice.examiner_id.is_not(None),
+        )
+        .order_by(tables.Notice.examiner_id, tables.Notice.id.desc())
+    )
+    return {row.examiner_id for row in latest if row.emailed_at is None}
+
+
 def write_published_notices(
-    db: Session, round_id: uuid.UUID, timetable_id: int, changes: Iterable[BookingChange]
+    db: Session,
+    round_id: uuid.UUID,
+    timetable_id: int,
+    changes: Iterable[BookingChange],
+    bookings: Iterable[Booking] = (),
 ) -> None:
-    """One notice per person, for everyone in the before or after of a change."""
+    """One notice per person, for everyone in the before or after of a change.
+
+    Only a person's newest notice is emailed. Pass the timetable's `bookings` so that an examiner
+    who never got the previous one hears about their unchanged vivas too.
+    """
     names = _Names(db, round_id)
+    unread = _unread_examiners(db, round_id)
     lines: dict[int, list[str]] = defaultdict(list)
+    changed: set[int] = set()
     for change in changes:
+        changed.add(change.student_id)
         for examiner_id in sorted(
             {
                 eid
@@ -97,6 +124,13 @@ def write_published_notices(
                 body=_student_line(names, change),
             )
         )
+    for booking in bookings:
+        if booking.student_id in changed:
+            continue
+        same = BookingChange(booking.student_id, None, booking, frozenset())
+        for examiner_id in unread.intersection(booking.examiner_ids, lines):
+            if line := _examiner_line(names, same, examiner_id):
+                lines[examiner_id].append(line)
     db.add_all(
         tables.Notice(
             round_id=round_id,

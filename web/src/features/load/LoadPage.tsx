@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
 import { PageTitle } from '@/components/app/PageTitle';
 import { StatusBand } from '@/components/app/StatusBand';
-import { ButtonLink, Empty, ErrorNote, Select, Waiting } from '@/components/ui';
-import { timetableOptionLabel, toError } from '@/features/history/shared';
+import { ButtonLink, Empty, ErrorNote, Waiting } from '@/components/ui';
+import { toError } from '@/features/history/shared';
+import { useBoard } from '@/features/timetable/boardContext';
 import { useExaminers, useRound, useTimetable, useTimetables } from '@/lib/api/hooks';
 import { headline } from './share';
 import type { ShareRow } from './share';
@@ -16,11 +16,11 @@ export function LoadPage({ roundId }: { roundId: string }) {
   const roundQuery = useRound(roundId);
   const examinersQuery = useExaminers(roundId);
   const timetablesQuery = useTimetables(roundId);
-  const [chosenNumber, setChosenNumber] = useState<number | null>(null);
+  const board = useBoard();
 
   const timetables = timetablesQuery.data ?? [];
   const chosen =
-    timetables.find((item) => item.number === chosenNumber) ??
+    timetables.find((item) => item.number === board?.number) ??
     timetables.find((item) => item.is_live) ??
     timetables[0];
   const timetableQuery = useTimetable(roundId, chosen?.number);
@@ -100,27 +100,13 @@ export function LoadPage({ roundId }: { roundId: string }) {
         actions={over ? <ButtonLink href={`/rounds/${roundId}`}>Fix it on the timetable</ButtonLink> : null}
       />
       <div className={styles.content}>
-        <div className={styles.toolbar}>
-          <Select
-            label="Timetable"
-            value={String(chosen.number)}
-            onChange={(event) => setChosenNumber(Number(event.target.value))}
-          >
-            {timetables.map((item) => (
-              <option key={item.number} value={item.number}>
-                {timetableOptionLabel(item)}
-              </option>
-            ))}
-          </Select>
-        </div>
-
         {timetableQuery.error ? <ErrorNote error={toError(timetableQuery.error)} /> : null}
         {!timetable && !timetableQuery.error ? <Waiting label="Loading examiners’ vivas." /> : null}
         {timetable ? (
           <>
             <ShareTable rows={rows} days={days} />
             <p className={styles.soft}>
-              Each block is one viva. {timetable.metrics.scheduled}{' '}
+              Press a name to see their vivas on the board. Each block here is one viva. {timetable.metrics.scheduled}{' '}
               {timetable.metrics.scheduled === 1 ? 'viva needs' : 'vivas need'} {timetable.metrics.scheduled * 2}{' '}
               examiner seats, shared by {active.length} active {active.length === 1 ? 'examiner' : 'examiners'} over{' '}
               {timetable.metrics.examiner_days} examiner {timetable.metrics.examiner_days === 1 ? 'day' : 'days'}.{' '}

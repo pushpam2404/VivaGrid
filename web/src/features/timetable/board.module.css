@@ -15,8 +15,6 @@
   justify-content: space-between;
   gap: 8px 32px;
   min-height: 48px;
-  --tab-min: 168px;
-  --tab-gap: 16px;
 }
 
 .pickers {
@@ -63,12 +61,68 @@
   font-weight: 600;
 }
 
+.versions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.versions > span {
+  margin-right: 6px;
+}
+
+.versions button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.versions button span {
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.versions button:hover {
+  background: var(--socket);
+}
+
+.versions button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+.versions button[aria-pressed='true'] span {
+  color: var(--on-ink-soft);
+}
+
 .body {
+  --stack-gap: 9px;
+  --day-gap: 18px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(300px, 19vw, 480px);
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) 0px;
   align-items: start;
   margin-top: 4px;
+  transition: grid-template-columns 220ms var(--ease-out);
+}
+
+.body[data-rail] {
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 19vw, 420px);
 }
 
 .scroller {
@@ -80,6 +134,10 @@
   overflow-x: auto;
 }
 
+.scroller[data-wide] .board {
+  min-width: 1240px;
+}
+
 .board {
   width: 100%;
   border-spacing: 0;
@@ -87,10 +145,10 @@
 }
 
 .corner {
-  width: 4.75rem;
+  width: 4.25rem;
 }
 
-.room {
+.day {
   position: sticky;
   top: var(--app-header-h);
   z-index: 3;
@@ -100,102 +158,108 @@
   font-size: 1.1875rem;
   font-weight: 600;
   letter-spacing: 0;
+  line-height: 1.3;
   text-align: left;
 }
 
-/* A sideways-scrolling board would push its sticky room names over the first row. */
-.scroller[data-wide] .room {
+/* A sideways-scrolling board would push its sticky day names over the first row. */
+.scroller[data-wide] .day {
   position: static;
 }
 
-.room span {
-  margin-left: 4px;
-  font-family: var(--font-ui);
+/* On its own line, so the header is as tall with news as without. */
+.dayCount,
+.dayChanged {
+  display: block;
+  width: fit-content;
+  line-height: 1.375rem;
   color: var(--ink-soft);
+  font-family: var(--font-ui);
   font-size: 0.9375rem;
   font-weight: 500;
-  letter-spacing: 0;
+}
+
+.dayChanged {
+  margin-left: -8px;
+  padding: 0 8px;
+  background: var(--marker);
+  color: var(--ink-deep);
+  font-weight: 600;
 }
 
 .time {
   padding: 0;
   font-family: var(--font-display);
-  font-size: 1.1875rem;
+  font-size: 1.0625rem;
   font-weight: 600;
   letter-spacing: 0;
-  line-height: var(--block-h);
+  line-height: 2rem;
   text-align: left;
   vertical-align: top;
 }
 
 .cell {
-  height: calc(var(--block-h) + var(--block-gap));
-  padding: 0 var(--block-gap) var(--block-gap) 0;
+  height: calc(2rem + 14px);
+  padding: 0 var(--day-gap) 14px 0;
   vertical-align: top;
 }
 
 .socket {
   display: flex;
   flex-direction: column;
-  gap: var(--block-gap);
-  min-height: var(--block-h);
+  gap: var(--stack-gap);
+  height: 100%;
+  min-height: 2rem;
+  margin: 0;
+  padding: 0;
   background: var(--socket);
-}
-
-.socket > button {
-  z-index: 1;
+  list-style: none;
 }
 
 .nearMiss {
   box-shadow: inset 0 0 0 2px var(--correction);
 }
 
-.leftBehind {
-  gap: 0;
-  height: var(--block-h);
-  justify-content: center;
-  overflow: hidden;
+/* Where a moved viva used to be. */
+.was {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 2rem;
+  padding: 0 10px;
   background: var(--marker-wash);
   box-shadow: inset 0 0 0 2px var(--marker-line);
-}
-
-.was {
-  padding: 0 14px;
   color: var(--ink-deep);
-  font-size: 0.9375rem;
-  line-height: 1.4;
-}
-
-.was > * {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 0.875rem;
   white-space: nowrap;
 }
 
+.was > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.was s {
+  flex-shrink: 0;
+  max-width: 60%;
+}
+
 .was span {
-  font-size: 0.875rem;
   font-weight: 600;
 }
 
 .target {
-  position: relative;
-  height: var(--block-h);
-  padding: 0 14px;
+  display: block;
+  width: 100%;
+  height: 2rem;
+  padding: 0 10px;
   border: 2px dashed var(--ink);
   background: var(--sheet);
   color: var(--ink);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   text-align: left;
   cursor: pointer;
-}
-
-.target span {
-  display: block;
-  color: var(--ink-soft);
-  font-size: 0.875rem;
-  font-weight: 500;
 }
 
 .target:hover,
@@ -203,9 +267,33 @@
   background: var(--marker);
 }
 
-.target:hover span,
-.target:focus-visible span {
-  color: var(--ink-deep);
+.pointAt {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+/* The board is beside the panel only from here up. */
+@media (max-width: 1279px) {
+  .pointAt {
+    pointer-events: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .pointAt {
+    cursor: pointer;
+  }
+
+  .pointAt:hover,
+  .pointAt[aria-pressed='true'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
 }
 
 .traces {
@@ -243,7 +331,7 @@
 
 @media (min-width: 1600px) {
   .body {
-    --block-name: 1.1875rem;
+    --block-name: 1.0625rem;
     --block-detail: 0.9375rem;
   }
 }
@@ -254,10 +342,10 @@
   }
 
   .board {
-    min-width: 760px;
+    min-width: 980px;
   }
 
-  .room {
+  .day {
     position: static;
   }
 
@@ -265,11 +353,18 @@
     flex-wrap: wrap;
   }
 
-  .body {
+  .body,
+  .body[data-rail] {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .railToggle {
     display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body {
+    transition: none;
   }
 }
