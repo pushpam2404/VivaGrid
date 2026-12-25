@@ -16,7 +16,7 @@
   --correction-text: #960f3f;
   --correction-side: #8c0d3a;
   --correction-front: #6e092d;
-  --block-top: #fbfdfa;
+  --block-top: #f3f8f4;
   --block-left: #a9c4b3;
   --block-front: #5d8a73;
   --block-right: #82a894;
@@ -27,6 +27,21 @@
   --marker-back: #ffa680;
   --block-ink-side: #14513b;
   --block-ink-front: #06261a;
+
+  --surface-raised: #ffffff;
+  --surface-muted: #eff5ee;
+  --focus-ring: #b84e24;
+  --block-depth: 5px;
+  --shadow-block: 0 5px 0 var(--block-front), 0 8px 14px -8px rgb(6 38 26 / 42%);
+  --shadow-block-raised: 0 10px 0 var(--block-front), 0 16px 26px -10px rgb(6 38 26 / 40%);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
 
   --font-display: var(--font-face), "Noto Sans", system-ui, sans-serif;
   --font-ui: var(--font-face), "Noto Sans", system-ui, sans-serif;
@@ -75,8 +90,16 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
 }
 
 h1,
@@ -133,6 +156,15 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
   .marked {
     animation: none;
     background-size: 100% 100%;

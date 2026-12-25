@@ -238,7 +238,7 @@ export function RoundShell({ roundId, children }: { roundId: string; children: R
       </header>
 
       {round?.is_demo && round.expires_at ? (
-        <div className={styles.demoStrip}>
+        <div className={styles.demoStrip} role="region" aria-label="Demo round information">
           {nowMs !== null
             ? `This is a demo round with fictional data. It is deleted in ${formatCountdown(round.expires_at, nowMs)}.`
             : 'This is a demo round with fictional data. Demos last 24 hours.'}

@@ -1,0 +1,71 @@
+.block {
+  position: relative;
+  isolation: isolate;
+  transform: translateY(calc(var(--lift, 0px) * -1));
+  transition:
+    transform 170ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 170ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 130ms ease,
+    background-color 130ms ease;
+  box-shadow:
+    inset -4px 0 0 var(--block-right),
+    inset 0 -3px 0 color-mix(in srgb, var(--ink-deep) 9%, transparent),
+    0 5px 0 var(--block-front),
+    0 8px 14px -8px rgb(6 38 26 / 42%);
+}
+
+.block:hover:not(:disabled),
+.block:focus-visible {
+  --lift: 3px;
+  box-shadow:
+    inset -4px 0 0 var(--block-right),
+    inset 0 -3px 0 color-mix(in srgb, var(--ink-deep) 9%, transparent),
+    0 10px 0 var(--block-front),
+    0 16px 26px -10px rgb(6 38 26 / 40%);
+}
+
+.block:active:not(:disabled) {
+  --lift: 0px;
+  box-shadow: 0 2px 0 var(--block-front), 0 3px 8px -6px rgb(6 38 26 / 42%);
+  transition-duration: 70ms;
+}
+
+.still {
+  background-color: var(--block-top);
+  color: var(--block-ink-front);
+}
+
+.moved {
+  background-color: var(--marker-wash);
+  color: var(--ink-deep);
+  box-shadow:
+    inset -4px 0 0 var(--marker),
+    inset 0 -3px 0 color-mix(in srgb, var(--marker-front) 10%, transparent),
+    0 5px 0 var(--marker-front),
+    0 8px 14px -8px rgb(6 38 26 / 42%);
+}
+
+.conflict {
+  background-color: var(--correction-wash);
+  color: var(--correction-text);
+  box-shadow:
+    inset -4px 0 0 var(--correction),
+    inset 0 -3px 0 color-mix(in srgb, var(--correction-front) 10%, transparent),
+    0 5px 0 var(--correction-front),
+    0 8px 14px -8px rgb(6 38 26 / 42%);
+}
+
+.pinned {
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.frozen {
+  filter: saturate(0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block {
+    transform: none;
+  }
+}

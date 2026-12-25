@@ -8,6 +8,7 @@ import type {
   Slot,
   Student,
 } from '@/lib/api/types';
+import { VivaBlock } from '@/components/ui/VivaBlock';
 import {
   formatMoveNote,
   formatMoveTargetNote,
@@ -58,7 +59,6 @@ export function BookingCell({
 
   const classNames = [
     styles.bookingCard,
-    booking.frozen ? 'hatch' : '',
     isMoved ? (animateMove ? 'marked' : 'marked-static') : '',
     booking.pinned ? styles.bookingPinned : '',
     hasConflict ? styles.bookingConflict : '',
@@ -82,9 +82,19 @@ export function BookingCell({
   }
 
   return (
-    <button
-      type="button"
+    <VivaBlock
       className={classNames}
+      state={
+        hasConflict
+          ? 'conflict'
+          : isMoved
+            ? 'moved'
+            : booking.frozen
+              ? 'frozen'
+              : booking.pinned
+                ? 'pinned'
+                : 'still'
+      }
       title={tooltipParts.length > 0 ? tooltipParts.join(' ') : undefined}
       aria-pressed={selected}
       onClick={() => onSelect(booking.student_id)}
@@ -126,7 +136,7 @@ export function BookingCell({
       ) : booking.frozen ? (
         <span className={styles.bookingTag}>Frozen</span>
       ) : null}
-    </button>
+    </VivaBlock>
   );
 }
 

@@ -1,7 +1,10 @@
 .sheet {
+  overflow: clip;
   background-color: var(--sheet);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-strong);
+  border-top: 4px solid var(--ink);
   border-radius: var(--r-sheet);
+  box-shadow: 0 12px 36px -26px rgb(6 38 26 / 42%);
 }
 
 .desktopOnly {
@@ -27,8 +30,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 20px;
+  padding: 20px 24px;
   border-bottom: 1px solid var(--rule);
+  background: var(--sheet);
   flex-wrap: wrap;
 }
 
@@ -40,9 +44,11 @@
 }
 
 .titleHeading {
-  font-size: 1.125rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.2vw, 2.25rem);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
 }
 
 .topBarSub {
@@ -291,12 +297,14 @@
 
 .ledger {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
   border-bottom: 1px solid var(--rule);
+  background: var(--surface-muted);
 }
 
 .ledgerCell {
-  padding: 10px 16px;
+  min-height: 86px;
+  padding: 14px 16px;
   border-right: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
@@ -308,13 +316,13 @@
 }
 
 .ledgerLabel {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--ink-soft);
 }
 
 .ledgerValue {
   font-family: var(--font-data);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--ink);
 }
@@ -333,7 +341,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 20px;
+  padding: 0 24px;
   border-bottom: 1px solid var(--rule);
   flex-wrap: wrap;
 }
@@ -404,14 +412,14 @@
 }
 
 .gridHeadCell {
-  padding: 8px 10px;
+  padding: 12px 12px;
   text-align: left;
   font-family: var(--font-data);
   font-size: 0.8125rem;
   font-weight: 600;
   border-bottom: 1px solid var(--rule-strong);
   border-right: 1px solid var(--rule);
-  background-color: var(--sheet);
+  background-color: var(--surface-muted);
   min-width: 168px;
 }
 
@@ -436,7 +444,7 @@
   padding: 8px 12px 8px 8px;
   border-bottom: 1px solid var(--rule-strong);
   border-right: 1px solid var(--rule);
-  background-color: var(--sheet);
+  background-color: var(--surface-muted);
   font-family: var(--font-data);
   font-size: 0.8125rem;
   color: var(--ink-soft);
@@ -466,7 +474,7 @@
   border-bottom: 1px solid var(--rule);
   border-right: 1px solid var(--rule);
   min-height: 62px;
-  height: 68px;
+  height: 78px;
 }
 
 .gridSlotCell:last-child {
@@ -494,7 +502,7 @@
 
 .emptyTargetButton {
   width: 100%;
-  min-height: 58px;
+  min-height: 66px;
   padding: 6px 8px;
   border-radius: var(--r-cell);
   border: 1.5px dashed var(--ink);
@@ -526,15 +534,15 @@
 .bookingCard {
   position: relative;
   width: 100%;
-  min-height: 58px;
-  padding: 6px 8px;
+  min-height: 62px;
+  padding: 8px 10px;
   border-radius: var(--r-cell);
   border: 1px solid var(--rule);
   text-align: left;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .bookingCard:hover {
@@ -580,7 +588,7 @@
 }
 
 .bookingStudent {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.25;
 }
@@ -604,7 +612,7 @@
 
 .bookingExaminers {
   font-family: var(--font-data);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--ink-soft);
   line-height: 1.25;
 }
@@ -630,7 +638,7 @@
 
 .ghostCard {
   width: 100%;
-  min-height: 52px;
+  min-height: 58px;
   padding: 6px 8px;
   border-radius: var(--r-cell);
   border: 1px dotted var(--ink);
@@ -649,6 +657,116 @@
 
 .ghostNote {
   font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.gridSlotCell {
+  background: color-mix(in srgb, var(--desk) 42%, var(--sheet));
+}
+
+.gridSlotCell:nth-child(even) {
+  background: var(--sheet);
+}
+
+.bookingCard {
+  border-color: color-mix(in srgb, var(--block-front) 58%, var(--sheet));
+  cursor: pointer;
+}
+
+.bookingCard:hover {
+  border-color: var(--ink);
+}
+
+.bookingSelected {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-block-raised);
+}
+
+.bookingStarted {
+  opacity: 0.72;
+}
+
+.bookingConflict {
+  border-color: var(--correction);
+}
+
+.marginHead {
+  padding: 16px 18px;
+  background: var(--surface-muted);
+}
+
+.marginTitle {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+}
+
+.mobileDayGroup {
+  margin: 12px 0;
+  padding: 18px;
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+}
+
+.mobileDayHead {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 767px) {
+  .topBar {
+    align-items: flex-start;
+    padding: 18px 16px;
+  }
+
+  .topBarActions {
+    width: 100%;
+  }
+
+  .gridHeadCell {
+    min-width: 140px;
+  }
+
+  .mobileDayGroup {
+    margin: 8px 0;
+    padding: 16px;
+  }
+}
+
+.mobileRow {
+  position: relative;
+  margin: 14px 4px 8px;
+  padding: 12px 14px 13px;
+  border: 1px solid color-mix(in srgb, var(--block-front) 58%, var(--sheet));
+  border-left: 5px solid var(--block-front);
+  background: var(--block-top);
+  box-shadow: 0 4px 0 var(--block-front), 0 7px 12px -10px rgb(6 38 26 / 52%);
+}
+
+.mobileRowTop {
+  margin-bottom: 8px;
+  font-size: 0.8125rem;
+}
+
+.mobileDayGroup {
+  overflow: clip;
+  padding: 0 12px 12px;
+  border: 1px solid var(--rule-strong);
+  border-top: 4px solid var(--ink);
+  background: var(--sheet);
+}
+
+.mobileDayHead {
+  margin: 0 -12px 6px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface-muted);
+}
+
+.mobileReadNotice {
+  padding: 14px 16px;
   color: var(--ink-soft);
 }
 
@@ -928,5 +1046,65 @@
   .topBarActions,
   .previewActions {
     display: none;
+  }
+}
+
+.unscheduledItem {
+  padding: 14px 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--marker-front) 50%, var(--sheet));
+  border-left: 5px solid var(--marker);
+  background: var(--marker-wash);
+  box-shadow: 0 4px 0 var(--marker-front);
+}
+
+.factsBox {
+  border-color: color-mix(in srgb, var(--marker-front) 46%, var(--sheet));
+  background: var(--sheet);
+  color: var(--ink-soft);
+}
+
+.mobileRow {
+  position: relative;
+  margin: 14px 4px 8px;
+  padding: 12px 14px 13px;
+  border: 1px solid color-mix(in srgb, var(--block-front) 58%, var(--sheet));
+  border-left: 5px solid var(--block-front);
+  background: var(--block-top);
+  box-shadow: 0 4px 0 var(--block-front), 0 7px 12px -10px rgb(6 38 26 / 52%);
+}
+
+.mobileRowTop {
+  margin-bottom: 8px;
+  font-size: 0.8125rem;
+}
+
+.mobileDayGroup {
+  overflow: clip;
+  padding: 0 12px 12px;
+  border: 1px solid var(--rule-strong);
+  border-top: 4px solid var(--ink);
+  background: var(--sheet);
+}
+
+.mobileDayHead {
+  margin: 0 -12px 6px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface-muted);
+}
+
+.mobileReadNotice {
+  padding: 14px 16px;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 767px) {
+  .topBar {
+    align-items: flex-start;
+    padding: 18px 16px;
+  }
+
+  .topBarActions {
+    width: 100%;
   }
 }

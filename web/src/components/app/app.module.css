@@ -11,8 +11,9 @@
   top: 0;
   z-index: 40;
   min-height: var(--app-header-h);
-  background-color: var(--desk);
-  border-bottom: 1px solid var(--rule);
+  background-color: var(--ink);
+  color: var(--sheet);
+  border-bottom: 4px solid var(--marker);
 }
 
 .headerInner {
@@ -38,7 +39,7 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
-  color: var(--ink);
+  color: var(--sheet);
   white-space: nowrap;
 }
 
@@ -56,14 +57,14 @@
   border: 0;
   border-radius: var(--r-control);
   background: transparent;
-  color: var(--ink);
+  color: var(--sheet);
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
 }
 
 .roundButton:hover {
-  background-color: color-mix(in srgb, var(--ink) 6%, transparent);
+  background-color: color-mix(in srgb, var(--sheet) 12%, transparent);
 }
 
 .roundName {
@@ -130,19 +131,19 @@
   border-bottom: 2px solid transparent;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--ink-soft);
+  color: color-mix(in srgb, var(--sheet) 76%, transparent);
   text-decoration: none;
   white-space: nowrap;
 }
 
 .navItem:hover {
-  color: var(--ink);
+  color: var(--sheet);
 }
 
 .navItemActive {
-  color: var(--ink);
+  color: var(--sheet);
   font-weight: 600;
-  border-bottom-color: var(--ink);
+  border-bottom-color: var(--marker);
 }
 
 .navCount {
@@ -161,7 +162,7 @@
   border: 0;
   border-radius: var(--r-control);
   background: transparent;
-  color: var(--ink-soft);
+  color: var(--sheet);
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
@@ -169,8 +170,8 @@
 }
 
 .signOut:hover {
-  color: var(--ink);
-  background-color: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--sheet);
+  background-color: color-mix(in srgb, var(--sheet) 12%, transparent);
 }
 
 .menuToggle {
@@ -206,16 +207,15 @@
 
 .main {
   flex: 1;
-  width: 100%;
+  width: min(100%, 1680px);
   margin: 0 auto;
-  padding: 0 0 24px;
+  padding: 24px var(--gutter) 32px;
   display: flex;
   flex-direction: column;
 }
 
 .sheet {
-  background-color: var(--sheet);
-  border-bottom: 1px solid var(--rule);
+  background-color: transparent;
   min-width: 0;
 }
 
@@ -232,8 +232,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px 20px;
-  padding: 16px 20px;
+  padding: 20px 24px;
   border-bottom: 1px solid var(--rule);
+  background: var(--sheet);
 }
 
 .pageTitleMain {
@@ -246,9 +247,10 @@
 
 .pageTitle {
   font-family: var(--font-data);
-  font-size: 1.75rem;
+  font-size: clamp(1.75rem, 2.2vw, 2.5rem);
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
   color: var(--ink);
 }
 
@@ -265,7 +267,7 @@
 }
 
 .footer {
-  width: 100%;
+  width: min(100%, 1680px);
   margin: 0 auto;
   padding: 0 var(--gutter) 20px;
   display: flex;
@@ -299,6 +301,10 @@
     padding: 0 12px;
   }
 
+  .header {
+    position: sticky;
+  }
+
   .roundSwitchWrap {
     flex: 1 1 0;
   }
@@ -323,17 +329,18 @@
     display: flex;
     flex-direction: column;
     padding: 8px 12px 12px;
-    background-color: var(--sheet);
-    border-top: 1px solid var(--rule);
-    border-bottom: 1px solid var(--rule-strong);
+    background-color: var(--ink-deep);
+    border-top: 1px solid color-mix(in srgb, var(--sheet) 20%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--sheet) 20%, transparent);
   }
 
   .mobileNavItem {
-    padding: 10px 4px;
-    border-bottom: 1px solid var(--rule);
+    min-height: 48px;
+    padding: 12px 4px;
+    border-bottom: 1px solid color-mix(in srgb, var(--sheet) 20%, transparent);
     font-size: 0.9375rem;
     font-weight: 500;
-    color: var(--ink);
+    color: var(--sheet);
     text-decoration: none;
   }
 
@@ -347,5 +354,11 @@
 
   .footer {
     padding: 0 12px 16px;
+  }
+}
+
+@media (min-width: 961px) {
+  .headerInner {
+    width: min(100%, 1680px);
   }
 }

@@ -15,7 +15,7 @@ export function LedgerStrip({ timetable, totalStudents }: LedgerStripProps) {
   const lastDayLabel = metrics.last_day ? formatIstDay(metrics.last_day) : 'None';
 
   return (
-    <div className={styles.ledger} aria-label="Timetable ledger">
+    <div className={styles.ledger} role="group" aria-label="Timetable ledger">
       <div className={styles.ledgerCell}>
         <span className={styles.ledgerLabel}>Scheduled</span>
         <span className={styles.ledgerValue}>
