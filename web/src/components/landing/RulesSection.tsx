@@ -32,7 +32,7 @@ export function RulesSection() {
   return (
     <section className={styles.rules}>
       <div>
-        <h2 className={styles.title}>Eight rules it never breaks.</h2>
+        <h2 className={styles.title}>Eight rules, checked every time.</h2>
         <p className={styles.lead}>
           The example at the top only checks for double booking. A real round checks all of these,
           also when you place someone by hand.

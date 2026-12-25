@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { StatusTone } from '@/components/app/StatusBand';
 import { pictureBoard, travel } from '@/features/timetable/travel';
 import type { BoardPicture } from '@/features/timetable/travel';
-import { changedBetween, moveByHand, repair, ROOMS, START, TIMES } from './exampleBoard';
+import { changedBetween, moveByHand, repair, START, TIMES } from './exampleBoard';
 import type { ExampleBoard } from './exampleBoard';
 
 interface Status {
@@ -106,8 +106,8 @@ export function useExampleBoard() {
         ...day,
         status: {
           tone: 'broken',
-          title: `This small day has no room left without ${examiner}.`,
-          detail: 'Put everything back and try again.',
+          title: `No free place without ${examiner}.`,
+          detail: 'Put it back and try again.',
         },
       });
       return;
@@ -147,7 +147,7 @@ export function useExampleBoard() {
     const status: Status = {
       tone: 'changes',
       title: `${countOf(changes)} ${day.board.length - changes} stay put.`,
-      detail: `You moved ${name} to ${TIMES[time]}, ${ROOMS[room]}.`,
+      detail: `You moved ${name}.`,
     };
     show({ ...day, board: result.board, before: day.board, status }, carriedId);
   }
