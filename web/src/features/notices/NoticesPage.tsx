@@ -71,7 +71,7 @@ export function NoticesPage({ roundId }: { roundId: string }) {
   let title = 'No messages yet.';
   let detail = 'Publishing a timetable writes one for each person.';
   let action = round.live_timetable_id === null ? <ButtonLink href={`/rounds/${roundId}`}>Go to the timetable</ButtonLink> : null;
-  const shareLinks = <ButtonLink href={`/rounds/${roundId}/people`}>Go to People for private links</ButtonLink>;
+  const shareLinks = <ButtonLink href={`/rounds/${roundId}/people?links=1`}>Share private links</ButtonLink>;
 
   if (mail.sending && progress) {
     title = `Sending. ${progress.sent} sent, ${progress.left} to go.`;
@@ -171,7 +171,7 @@ export function NoticesPage({ roundId }: { roundId: string }) {
               {emails.no_email.length} {emails.no_email.length === 1 ? 'person has' : 'people have'} no email address
             </h2>
             <p className={styles.soft}>
-              They won&apos;t be emailed. <Link href={`/rounds/${roundId}/people`}>Send them their private link from People.</Link>
+              They won&apos;t be emailed. <Link href={`/rounds/${roundId}/people?links=1`}>Send them their private link.</Link>
             </p>
             <p className={styles.names}>{emails.no_email.join(', ')}</p>
           </section>

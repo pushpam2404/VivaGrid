@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useSWRConfig } from 'swr';
 import { ArrowLeft, Upload } from 'lucide-react';
 import { StatusBand } from '@/components/app/StatusBand';
@@ -35,6 +36,11 @@ const ADD: Record<RosterKind, string> = {
   rooms: 'Add room',
 };
 
+/** Module level, so React calls it once, when the panel appears. */
+function focusOnMount(node: HTMLElement | null) {
+  node?.focus();
+}
+
 interface Editing {
   kind: RosterKind;
   id: number | null;
@@ -51,7 +57,10 @@ export function PeoplePage({ roundId }: { roundId: string }) {
   const timetables = useTimetables(roundId);
 
   const [chosenTab, setTab] = useState<RosterKind | null>(null);
-  const [showLinks, setShowLinks] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  // In the address, so that other screens can link straight to the panel.
+  const showLinks = useSearchParams().get('links') === '1';
   const [search, setSearch] = useState('');
   const [showRemoved, setShowRemoved] = useState(false);
   const [actionError, setActionError] = useState<unknown>(null);
@@ -242,7 +251,7 @@ export function PeoplePage({ roundId }: { roundId: string }) {
           actions={
             <Button onClick={() => {
                 setSearch('');
-                setShowLinks(false);
+                router.replace(pathname, { scroll: false });
               }}>
               <ArrowLeft size={16} aria-hidden="true" />
               Back to people
@@ -262,7 +271,7 @@ export function PeoplePage({ roundId }: { roundId: string }) {
           onSubject={(id) => open('students', id)}
           onLinks={() => {
             setSearch('');
-            setShowLinks(true);
+            router.push(`${pathname}?links=1`, { scroll: false });
           }}
         />
       )}
@@ -270,10 +279,10 @@ export function PeoplePage({ roundId }: { roundId: string }) {
       <ErrorNote error={toErrorLike(loadError ?? (removing ? null : actionError))} />
 
       {showLinks ? (
-        <div className={styles.body}>
+        <section ref={focusOnMount} tabIndex={-1} aria-label="Private links" className={styles.body}>
           {searchBox}
           <LinksPanel roundId={roundId} search={search} />
-        </div>
+        </section>
       ) : (
         <div className={styles.body}>
           <div className={styles.toolbar}>
