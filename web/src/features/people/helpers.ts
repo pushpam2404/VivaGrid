@@ -55,6 +55,10 @@ export function groupSlotsByDay(slots: Array<Slot>): Array<SlotDayGroup> {
   return [...groups.values()];
 }
 
+export function plural(count: number, one: string, many = `${one}s`): string {
+  return count === 1 ? one : many;
+}
+
 export function formatCsvSubjects(subjects: Array<string>): string {
   return subjects.join(', ');
 }

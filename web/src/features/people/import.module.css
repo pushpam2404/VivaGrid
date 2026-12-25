@@ -1,0 +1,80 @@
+.body,
+.need,
+.file {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.need {
+  gap: var(--space-1);
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.need code {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.template {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.file {
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.file input {
+  max-width: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--r-control);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.limit {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.verdict {
+  font-weight: 600;
+}
+
+.problem {
+  font-weight: 600;
+  color: var(--correction-text);
+  overflow-wrap: anywhere;
+}
+
+.issueTitle {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.issues {
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issues li {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}

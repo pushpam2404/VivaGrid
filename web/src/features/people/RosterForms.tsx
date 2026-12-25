@@ -1,462 +1,301 @@
 'use client';
 
-import { useState } from 'react';
-import type { FormEvent } from 'react';
+import { useRef, useState } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { Button, Dialog, ErrorNote, Field, Select } from '@/components/ui';
 import { api } from '@/lib/api/client';
 import type {
   Examiner,
   ExaminerIn,
-  ExaminerPatch,
   Room,
   RoomIn,
-  RoomPatch,
   Student,
   StudentIn,
-  StudentPatch,
 } from '@/lib/api/types';
-import {
-  formatCsvSubjects,
-  getFieldErrors,
-  parseSubjects,
-  toErrorLike,
-} from './helpers';
+import { formatCsvSubjects, getFieldErrors, parseSubjects, toErrorLike } from './helpers';
+import type { RosterKind } from './helpers';
 import styles from './people.module.css';
 
-interface StudentDialogProps {
+interface RosterDialogProps {
   roundId: string;
-  open: boolean;
-  student: Student | null;
-  activeExaminers: Array<Examiner>;
   onClose: () => void;
   onSaved: (message: string) => void;
+  onRemove: () => void;
+}
+
+const NOUN: Record<RosterKind, string> = { students: 'student', examiners: 'examiner', rooms: 'room' };
+
+/** The add or edit dialog every roster shares: saving, errors, "add another" and removal. */
+function RosterDialog({
+  roundId,
+  kind,
+  item,
+  name,
+  body,
+  onReset,
+  onClose,
+  onSaved,
+  onRemove,
+  children,
+}: RosterDialogProps & {
+  kind: RosterKind;
+  item: { id: number; name: string } | null;
+  name: string;
+  body: () => StudentIn | ExaminerIn | RoomIn;
+  onReset: () => void;
+  children: (fields: Record<string, string>) => ReactNode;
+}) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const addAnother = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const noun = NOUN[kind];
+  const formId = `${noun}-form`;
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const another = addAnother.current;
+    addAnother.current = false;
+    setBusy(true);
+    setError(null);
+    const base = `/rounds/${roundId}/${kind}`;
+    try {
+      await api(item ? `${base}/${item.id}` : base, {
+        method: item ? 'PATCH' : 'POST',
+        body: body(),
+      });
+      onSaved(`${item ? 'Saved' : 'Added'} ${name.trim()}.`);
+      if (another) {
+        onReset();
+        formRef.current?.querySelector('input')?.focus();
+      } else {
+        onClose();
+      }
+    } catch (error_) {
+      setError(error_);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={item ? `Edit ${item.name}` : `Add ${noun === 'examiner' ? 'an' : 'a'} ${noun}`}
+      footer={
+        <div className={styles.footer}>
+          {item ? (
+            <Button variant="quiet" className={styles.footerStart} onClick={onRemove} disabled={busy}>
+              Remove from round
+            </Button>
+          ) : (
+            <Button
+              variant="quiet"
+              disabled={busy}
+              onClick={() => {
+                addAnother.current = true;
+                formRef.current?.requestSubmit();
+                // An invalid form never reaches the submit handler.
+                if (!formRef.current?.checkValidity()) {
+                  addAnother.current = false;
+                }
+              }}
+            >
+              Save and add another
+            </Button>
+          )}
+          <Button variant="primary" type="submit" form={formId} busy={busy}>
+            {item ? 'Save changes' : `Add ${noun}`}
+          </Button>
+        </div>
+      }
+    >
+      <form
+        id={formId}
+        ref={formRef}
+        className={styles.formGrid}
+        onSubmit={(event) => {
+          void handleSubmit(event);
+        }}
+      >
+        <ErrorNote error={toErrorLike(error)} />
+        {children(getFieldErrors(error))}
+      </form>
+    </Dialog>
+  );
+}
+
+function ContactFields({
+  email,
+  phone,
+  setEmail,
+  setPhone,
+  fields,
+}: {
+  email: string;
+  phone: string;
+  setEmail: (value: string) => void;
+  setPhone: (value: string) => void;
+  fields: Record<string, string>;
+}) {
+  return (
+    <div className={styles.formRow}>
+      <Field
+        label="Email"
+        type="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        error={fields.email}
+        hint="Optional. Used to send messages."
+      />
+      <Field
+        label="Phone"
+        type="tel"
+        value={phone}
+        onChange={(e) => setPhone(e.target.value)}
+        error={fields.phone}
+        hint="Optional. 10 digits or +country code."
+      />
+    </div>
+  );
 }
 
 export function StudentDialog({
-  roundId,
-  open,
   student,
   activeExaminers,
-  onClose,
-  onSaved,
-}: StudentDialogProps) {
+  ...shared
+}: RosterDialogProps & { student: Student | null; activeExaminers: Array<Examiner> }) {
   const [code, setCode] = useState(student?.code ?? '');
   const [name, setName] = useState(student?.name ?? '');
   const [subject, setSubject] = useState(student?.subject ?? '');
-  const [guideId, setGuideId] = useState(
-    student ? String(student.guide_id) : activeExaminers[0] ? String(activeExaminers[0].id) : '',
+  const [guideId, setGuideId] = useState(() =>
+    student && activeExaminers.some((item) => item.id === student.guide_id)
+      ? String(student.guide_id)
+      : '',
   );
   const [email, setEmail] = useState(student?.email ?? '');
   const [phone, setPhone] = useState(student?.phone ?? '');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-
-  const fields = getFieldErrors(error);
-
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError(null);
-    const parsedGuideId = Number(guideId);
-    try {
-      if (student) {
-        const body: StudentPatch = {
-          code: code.trim(),
-          name: name.trim(),
-          subject: subject.trim(),
-          guide_id: parsedGuideId,
-          email: email.trim() || null,
-          phone: phone.trim() || null,
-        };
-        await api(`/rounds/${roundId}/students/${student.id}`, {
-          method: 'PATCH',
-          body,
-        });
-        onSaved(`Saved ${name.trim()}.`);
-      } else {
-        const body: StudentIn = {
-          code: code.trim(),
-          name: name.trim(),
-          subject: subject.trim(),
-          guide_id: parsedGuideId,
-          email: email.trim() || null,
-          phone: phone.trim() || null,
-        };
-        await api(`/rounds/${roundId}/students`, {
-          method: 'POST',
-          body,
-        });
-        onSaved(`Added ${name.trim()}.`);
-      }
-      onClose();
-    } catch (error_) {
-      setError(error_);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title={student ? `Edit student ${student.code}` : 'Add student'}
-      footer={
-        <div className={styles.dialogFooterEnd}>
-          <Button variant="quiet" onClick={onClose} disabled={busy}>
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            type="submit"
-            form="student-form"
-            busy={busy}
-            disabled={activeExaminers.length === 0}
-          >
-            {student ? 'Save changes' : 'Add student'}
-          </Button>
-        </div>
-      }
+    <RosterDialog
+      {...shared}
+      kind="students"
+      item={student}
+      name={name}
+      body={() => ({
+        code: code.trim(),
+        name: name.trim(),
+        subject: subject.trim(),
+        guide_id: Number(guideId),
+        email: email.trim() || null,
+        phone: phone.trim() || null,
+      })}
+      onReset={() => {
+        setCode('');
+        setName('');
+        setEmail('');
+        setPhone('');
+      }}
     >
-      <form
-        id="student-form"
-        className={styles.formGrid}
-        onSubmit={(event) => {
-          void handleSubmit(event);
-        }}
-      >
-        <ErrorNote error={toErrorLike(error)} />
-        <div className={styles.formRow}>
-          <Field
-            label="Code"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            required
-            maxLength={40}
-            error={fields.code}
-            placeholder="23CS001"
-          />
-          <Field
-            label="Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            maxLength={120}
-            error={fields.name}
-          />
-        </div>
-        <div className={styles.formRow}>
-          <Field
-            label="Subject"
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-            required
-            maxLength={80}
-            error={fields.subject}
-            placeholder="Databases"
-          />
-          <Select
-            label="Guide"
-            value={guideId}
-            onChange={(e) => setGuideId(e.target.value)}
-            required
-            error={fields.guide_id}
-          >
-            {activeExaminers.map((examiner) => (
-              <option key={examiner.id} value={examiner.id}>
-                {examiner.name} ({examiner.code})
+      {(fields) => (
+        <>
+          <div className={styles.formRow}>
+            <Field label="Code" value={code} onChange={(e) => setCode(e.target.value)} required maxLength={40} error={fields.code} placeholder="23CS001" />
+            <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} error={fields.name} />
+          </div>
+          <div className={styles.formRow}>
+            <Field label="Subject" value={subject} onChange={(e) => setSubject(e.target.value)} required maxLength={80} error={fields.subject} placeholder="Databases" />
+            <Select label="Guide" value={guideId} onChange={(e) => setGuideId(e.target.value)} required error={fields.guide_id} hint="Supervised the project, so never examines it.">
+              <option value="" disabled>
+                Choose a guide
               </option>
-            ))}
-          </Select>
-        </div>
-        <div className={styles.formRow}>
-          <Field
-            label="Email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            error={fields.email}
-            hint="Optional. Used to send notices."
-          />
-          <Field
-            label="Phone"
-            type="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            error={fields.phone}
-            hint="Optional. 10 digits or +country code."
-          />
-        </div>
-      </form>
-    </Dialog>
+              {activeExaminers.map((examiner) => (
+                <option key={examiner.id} value={examiner.id}>
+                  {examiner.name} ({examiner.code})
+                </option>
+              ))}
+            </Select>
+          </div>
+          <ContactFields email={email} phone={phone} setEmail={setEmail} setPhone={setPhone} fields={fields} />
+        </>
+      )}
+    </RosterDialog>
   );
-}
-
-interface ExaminerDialogProps {
-  roundId: string;
-  open: boolean;
-  examiner: Examiner | null;
-  defaultDailyLimit: number;
-  onClose: () => void;
-  onSaved: (message: string) => void;
 }
 
 export function ExaminerDialog({
-  roundId,
-  open,
   examiner,
   defaultDailyLimit,
-  onClose,
-  onSaved,
-}: ExaminerDialogProps) {
+  ...shared
+}: RosterDialogProps & { examiner: Examiner | null; defaultDailyLimit: number }) {
   const [code, setCode] = useState(examiner?.code ?? '');
   const [name, setName] = useState(examiner?.name ?? '');
-  const [subjectsRaw, setSubjectsRaw] = useState(
-    examiner ? formatCsvSubjects(examiner.subjects) : '',
-  );
-  const [dailyLimitRaw, setDailyLimitRaw] = useState(
-    examiner?.daily_limit !== null && examiner?.daily_limit !== undefined
-      ? String(examiner.daily_limit)
-      : '',
-  );
+  const [subjects, setSubjects] = useState(examiner ? formatCsvSubjects(examiner.subjects) : '');
+  const [dailyLimit, setDailyLimit] = useState(examiner?.daily_limit?.toString() ?? '');
   const [email, setEmail] = useState(examiner?.email ?? '');
   const [phone, setPhone] = useState(examiner?.phone ?? '');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-
-  const fields = getFieldErrors(error);
-
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError(null);
-    const subjects = parseSubjects(subjectsRaw);
-    const dailyLimit =
-      dailyLimitRaw.trim() === '' ? null : Number(dailyLimitRaw.trim());
-    try {
-      if (examiner) {
-        const body: ExaminerPatch = {
-          code: code.trim(),
-          name: name.trim(),
-          subjects,
-          daily_limit: dailyLimit,
-          email: email.trim() || null,
-          phone: phone.trim() || null,
-        };
-        await api(`/rounds/${roundId}/examiners/${examiner.id}`, {
-          method: 'PATCH',
-          body,
-        });
-        onSaved(`Saved ${name.trim()}.`);
-      } else {
-        const body: ExaminerIn = {
-          code: code.trim(),
-          name: name.trim(),
-          subjects,
-          daily_limit: dailyLimit,
-          email: email.trim() || null,
-          phone: phone.trim() || null,
-        };
-        await api(`/rounds/${roundId}/examiners`, {
-          method: 'POST',
-          body,
-        });
-        onSaved(`Added ${name.trim()}.`);
-      }
-      onClose();
-    } catch (error_) {
-      setError(error_);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title={examiner ? `Edit examiner ${examiner.code}` : 'Add examiner'}
-      footer={
-        <div className={styles.dialogFooterEnd}>
-          <Button variant="quiet" onClick={onClose} disabled={busy}>
-            Cancel
-          </Button>
-          <Button variant="primary" type="submit" form="examiner-form" busy={busy}>
-            {examiner ? 'Save changes' : 'Add examiner'}
-          </Button>
-        </div>
-      }
+    <RosterDialog
+      {...shared}
+      kind="examiners"
+      item={examiner}
+      name={name}
+      body={() => ({
+        code: code.trim(),
+        name: name.trim(),
+        subjects: parseSubjects(subjects),
+        daily_limit: dailyLimit.trim() === '' ? null : Number(dailyLimit),
+        email: email.trim() || null,
+        phone: phone.trim() || null,
+      })}
+      onReset={() => {
+        setCode('');
+        setName('');
+        setSubjects('');
+        setDailyLimit('');
+        setEmail('');
+        setPhone('');
+      }}
     >
-      <form
-        id="examiner-form"
-        className={styles.formGrid}
-        onSubmit={(event) => {
-          void handleSubmit(event);
-        }}
-      >
-        <ErrorNote error={toErrorLike(error)} />
-        <div className={styles.formRow}>
-          <Field
-            label="Code"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            required
-            maxLength={40}
-            error={fields.code}
-            placeholder="EX01"
-          />
-          <Field
-            label="Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            maxLength={120}
-            error={fields.name}
-          />
-        </div>
-        <Field
-          label="Subjects"
-          value={subjectsRaw}
-          onChange={(e) => setSubjectsRaw(e.target.value)}
-          required
-          error={fields.subjects}
-          hint="Separate subjects with commas or |."
-          placeholder="Databases, Machine Learning"
-        />
-        <Field
-          label="Daily limit"
-          type="number"
-          min={0}
-          max={20}
-          value={dailyLimitRaw}
-          onChange={(e) => setDailyLimitRaw(e.target.value)}
-          error={fields.daily_limit}
-          hint={`Leave blank to use the round default (${defaultDailyLimit} per day).`}
-        />
-        <div className={styles.formRow}>
-          <Field
-            label="Email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            error={fields.email}
-            hint="Optional. Used to send notices."
-          />
-          <Field
-            label="Phone"
-            type="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            error={fields.phone}
-            hint="Optional. 10 digits or +country code."
-          />
-        </div>
-      </form>
-    </Dialog>
+      {(fields) => (
+        <>
+          <div className={styles.formRow}>
+            <Field label="Code" value={code} onChange={(e) => setCode(e.target.value)} required maxLength={40} error={fields.code} placeholder="EX01" />
+            <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} error={fields.name} />
+          </div>
+          <Field label="Subjects" value={subjects} onChange={(e) => setSubjects(e.target.value)} required error={fields.subjects} hint="Separate subjects with commas or |." placeholder="Databases, Machine Learning" />
+          <Field label="Most vivas in a day" type="number" min={0} max={20} value={dailyLimit} onChange={(e) => setDailyLimit(e.target.value)} error={fields.daily_limit} hint={`Leave blank to use this round's ${defaultDailyLimit}.`} />
+          <ContactFields email={email} phone={phone} setEmail={setEmail} setPhone={setPhone} fields={fields} />
+        </>
+      )}
+    </RosterDialog>
   );
 }
 
-interface RoomDialogProps {
-  roundId: string;
-  open: boolean;
-  room: Room | null;
-  onClose: () => void;
-  onSaved: (message: string) => void;
-}
-
-export function RoomDialog({
-  roundId,
-  open,
-  room,
-  onClose,
-  onSaved,
-}: RoomDialogProps) {
+export function RoomDialog({ room, ...shared }: RosterDialogProps & { room: Room | null }) {
   const [code, setCode] = useState(room?.code ?? '');
   const [name, setName] = useState(room?.name ?? '');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-
-  const fields = getFieldErrors(error);
-
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      if (room) {
-        const body: RoomPatch = {
-          code: code.trim(),
-          name: name.trim(),
-        };
-        await api(`/rounds/${roundId}/rooms/${room.id}`, {
-          method: 'PATCH',
-          body,
-        });
-        onSaved(`Saved ${name.trim()}.`);
-      } else {
-        const body: RoomIn = {
-          code: code.trim(),
-          name: name.trim(),
-        };
-        await api(`/rounds/${roundId}/rooms`, {
-          method: 'POST',
-          body,
-        });
-        onSaved(`Added ${name.trim()}.`);
-      }
-      onClose();
-    } catch (error_) {
-      setError(error_);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title={room ? `Edit room ${room.code}` : 'Add room'}
-      footer={
-        <div className={styles.dialogFooterEnd}>
-          <Button variant="quiet" onClick={onClose} disabled={busy}>
-            Cancel
-          </Button>
-          <Button variant="primary" type="submit" form="room-form" busy={busy}>
-            {room ? 'Save changes' : 'Add room'}
-          </Button>
-        </div>
-      }
+    <RosterDialog
+      {...shared}
+      kind="rooms"
+      item={room}
+      name={name}
+      body={() => ({ code: code.trim(), name: name.trim() })}
+      onReset={() => {
+        setCode('');
+        setName('');
+      }}
     >
-      <form
-        id="room-form"
-        className={styles.formGrid}
-        onSubmit={(event) => {
-          void handleSubmit(event);
-        }}
-      >
-        <ErrorNote error={toErrorLike(error)} />
+      {(fields) => (
         <div className={styles.formRow}>
-          <Field
-            label="Code"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            required
-            maxLength={40}
-            error={fields.code}
-            placeholder="R01"
-          />
-          <Field
-            label="Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            maxLength={120}
-            error={fields.name}
-            placeholder="Seminar Hall"
-          />
+          <Field label="Code" value={code} onChange={(e) => setCode(e.target.value)} required maxLength={40} error={fields.code} placeholder="R01" />
+          <Field label="Name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} error={fields.name} placeholder="Seminar Hall" />
         </div>
-      </form>
-    </Dialog>
+      )}
+    </RosterDialog>
   );
 }
