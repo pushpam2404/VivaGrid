@@ -5,7 +5,7 @@
   --frame: 20px;
   display: flex;
   flex-direction: column;
-  min-height: calc(100svh - var(--header-h));
+  min-height: min(100svh - var(--header-h), 1080px);
   background: var(--ink);
 }
 
@@ -241,6 +241,7 @@
 
 @media (max-width: 767px) {
   .hero {
+    min-height: 0;
     --side: 18px;
     --frame: 8px;
   }
