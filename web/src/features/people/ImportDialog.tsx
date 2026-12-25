@@ -54,11 +54,6 @@ function summary(kind: ImportKind, result: ImportResult): string {
     .join(' and ') || 'nothing new';
 }
 
-/** A closed file picker fires "cancel", which would bubble up and close the dialog. */
-function keepDialogOpen(input: HTMLInputElement | null) {
-  input?.addEventListener('cancel', (event) => event.stopPropagation());
-}
-
 function Issues({ title, issues }: { title: string; issues: ImportResult['errors'] }) {
   if (issues.length === 0) {
     return null;
@@ -200,7 +195,6 @@ export function ImportDialog({
               type="file"
               accept=".csv,text/csv"
               disabled={busy}
-              ref={keepDialogOpen}
               // Cleared so that picking the same file again after fixing it checks it again.
               onClick={(event) => {
                 event.currentTarget.value = '';

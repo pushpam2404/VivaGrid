@@ -41,6 +41,10 @@ export function Dialog({ open, onClose, title, children, footer }: DialogProps) 
       className={styles.dialog}
       aria-labelledby={titleId}
       onCancel={(event) => {
+        // A dismissed file picker inside the dialog also fires "cancel", and it bubbles.
+        if (event.target !== event.currentTarget) {
+          return;
+        }
         event.preventDefault();
         onClose();
       }}
