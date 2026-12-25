@@ -127,7 +127,8 @@ export function AvailabilityDialog({
       ) : (
         <>
           <p className={styles.hint}>
-            Tap a time, or drag across several. Tap a day or a time to flip the whole line.
+            Tap or click a time. With a mouse you can drag across several. A day or time heading
+            flips its whole line.
           </p>
           <div className={styles.bar}>
             <p role="status">

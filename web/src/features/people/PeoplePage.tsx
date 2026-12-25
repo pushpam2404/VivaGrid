@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useSWRConfig } from 'swr';
 import { ArrowLeft, Upload } from 'lucide-react';
@@ -56,11 +56,20 @@ export function PeoplePage({ roundId }: { roundId: string }) {
   const rooms = useRooms(roundId);
   const timetables = useTimetables(roundId);
 
-  const [chosenTab, setTab] = useState<RosterKind | null>(null);
   const router = useRouter();
   const pathname = usePathname();
   // In the address, so that other screens can link straight to the panel.
   const showLinks = useSearchParams().get('links') === '1';
+  const pageRef = useRef<HTMLDivElement>(null);
+  const wasLinks = useRef(showLinks);
+  // Leaving the links panel removes the button that had focus, so the new heading takes it.
+  useEffect(() => {
+    if (wasLinks.current && !showLinks) {
+      pageRef.current?.querySelector('h1')?.focus();
+    }
+    wasLinks.current = showLinks;
+  }, [showLinks]);
+  const [chosenTab, setTab] = useState<RosterKind | null>(null);
   const [search, setSearch] = useState('');
   const [showRemoved, setShowRemoved] = useState(false);
   const [actionError, setActionError] = useState<unknown>(null);
@@ -246,7 +255,7 @@ export function PeoplePage({ roundId }: { roundId: string }) {
   );
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} ref={pageRef}>
       {showLinks ? (
         <StatusBand
           title="Private links"

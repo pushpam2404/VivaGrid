@@ -39,7 +39,7 @@ function RosterDialog({
   children,
 }: RosterDialogProps & {
   kind: RosterKind;
-  item: { id: number; name: string } | null;
+  item: { id: number; name: string; active: boolean } | null;
   name: string;
   body: () => StudentIn | ExaminerIn | RoomIn;
   onReset: () => void;
@@ -85,11 +85,12 @@ function RosterDialog({
       title={item ? `Edit ${item.name}` : `Add ${noun === 'examiner' ? 'an' : 'a'} ${noun}`}
       footer={
         <div className={styles.footer}>
-          {item ? (
+          {item?.active ? (
             <Button variant="quiet" className={styles.footerStart} onClick={onRemove} disabled={busy}>
               Remove from round
             </Button>
-          ) : (
+          ) : null}
+          {item ? null : (
             <Button
               variant="quiet"
               disabled={busy}

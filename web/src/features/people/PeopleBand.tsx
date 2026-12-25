@@ -1,5 +1,5 @@
 import { StatusBand } from '@/components/app/StatusBand';
-import { Button, ButtonLink, Popover } from '@/components/ui';
+import { Button, ButtonLink } from '@/components/ui';
 import { plural } from './helpers';
 import type { NextStep, PersonRef } from './status';
 
@@ -28,21 +28,19 @@ export function PeopleBand({
   onSubject,
   onLinks,
 }: PeopleBandProps) {
-  const more = (
-    <Popover label="More">
-      <Button variant="quiet" onClick={onLinks}>
-        Private links
-      </Button>
-    </Popover>
+  const links = (
+    <Button variant="quiet" onClick={onLinks}>
+      Private links
+    </Button>
   );
-  const withMore = (primary: React.ReactNode) => (
+  const withLinks = (primary: React.ReactNode) => (
     <>
       {primary}
-      {more}
+      {links}
     </>
   );
   const primary = (label: string, onClick: () => void) =>
-    withMore(
+    withLinks(
       <Button variant="primary" onClick={onClick}>
         {label}
       </Button>,
@@ -93,7 +91,7 @@ export function PeopleBand({
       return (
         <StatusBand
           title={`${many} ${plural(many, "person hasn't", "people haven't")} said when they're free.`}
-          detail="No viva can be booked for someone until they do."
+          detail="They'll be left out of the timetable until they do."
           actions={primary('Add their free times', () => onTimes(step.people[0]))}
         />
       );
@@ -106,7 +104,7 @@ export function PeopleBand({
           actions={
             hasTimetable
               ? primary(addLabel, onAdd)
-              : withMore(<ButtonLink href={`/rounds/${roundId}`}>Make a timetable</ButtonLink>)
+              : withLinks(<ButtonLink href={`/rounds/${roundId}`}>Make a timetable</ButtonLink>)
           }
         />
       );

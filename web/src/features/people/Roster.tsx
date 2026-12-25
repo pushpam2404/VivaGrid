@@ -38,27 +38,24 @@ export function Roster({ kind, entries, onEdit, onTimes, onRestore, bulkAction }
             </div>
             {entry.missing ? <p className={styles.says}>{entry.missing.says}</p> : null}
             <div className={styles.rowActions}>
-              {!item.active ? (
+              {item.active ? null : (
                 <Button size="compact" onClick={() => onRestore(entry)}>
                   Restore<span className={styles.srOnly}> {item.name}</span>
                 </Button>
-              ) : (
-                <>
-                  {entry.missing ? (
-                    <Button size="compact" className={styles.fix} onClick={entry.missing.onFix}>
-                      {entry.missing.fix}
-                      <span className={styles.srOnly}> for {item.name}</span>
-                    </Button>
-                  ) : (
-                    <Button variant="quiet" size="compact" onClick={() => onTimes(entry)}>
-                      Free times<span className={styles.srOnly}> of {item.name}</span>
-                    </Button>
-                  )}
-                  <Button variant="quiet" size="compact" onClick={() => onEdit(item.id)}>
-                    Edit<span className={styles.srOnly}> {item.name}</span>
-                  </Button>
-                </>
               )}
+              {entry.missing ? (
+                <Button size="compact" className={styles.fix} onClick={entry.missing.onFix}>
+                  {entry.missing.fix}
+                  <span className={styles.srOnly}> for {item.name}</span>
+                </Button>
+              ) : (
+                <Button variant="quiet" size="compact" onClick={() => onTimes(entry)}>
+                  Free times<span className={styles.srOnly}> of {item.name}</span>
+                </Button>
+              )}
+              <Button variant="quiet" size="compact" onClick={() => onEdit(item.id)}>
+                Edit<span className={styles.srOnly}> {item.name}</span>
+              </Button>
             </div>
           </li>
         );
