@@ -1,5 +1,7 @@
 'use client';
 
+import type { FocusEvent } from 'react';
+import { BoardField } from '@/components/board/BoardField';
 import { Button } from '@/components/ui/Button';
 import { VivaBlock } from '@/components/ui/VivaBlock';
 import { changedBetween, placeOf, ROOMS, TIMES } from './exampleBoard';
@@ -8,7 +10,16 @@ import styles from './hero.module.css';
 import { useBlockMove } from './useBlockMove';
 import { useExampleBoard } from './useExampleBoard';
 
+/** The rest of the week, past the edge of the headline. */
+const BEYOND = ['#..#.', '.#..#', '..*#.', '#.#..'];
 const CAN_BE_AWAY = ['Nair', 'Iyer'];
+
+/** The section below slides over this one, so keyboard focus coming back has to uncover it. */
+function bringBack(event: FocusEvent<HTMLElement>) {
+  if (scrollY > 40 && event.target.matches(':focus-visible')) {
+    scrollTo({ top: 0 });
+  }
+}
 
 function whatWas(was: ExampleBooking, now: ExampleBooking) {
   if (was.time !== now.time) {
@@ -36,13 +47,18 @@ export function HeroSection() {
   );
 
   return (
-    <section className={styles.hero}>
-      <h1 className={styles.headline}>
-        Viva timetables for college departments.{' '}
-        <span className={styles.promise}>
-          When someone can’t make it, only what has to move, moves.
-        </span>
-      </h1>
+    <section className={styles.hero} onFocusCapture={bringBack}>
+      <div className={styles.opening}>
+        <h1 className={styles.headline}>
+          Viva timetables for college departments.{' '}
+          <span className={styles.promise}>
+            When someone can’t make it, only what has to move, moves.
+          </span>
+        </h1>
+        <div className={styles.beyond}>
+          <BoardField rows={BEYOND} />
+        </div>
+      </div>
 
       <div className={styles.frame}>
         <div className={`${styles.status} ${styles[day.status.tone]}`}>

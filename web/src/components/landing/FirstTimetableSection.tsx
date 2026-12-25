@@ -1,3 +1,4 @@
+import { GatheringBoard } from './GatheringBoard';
 import styles from './landing.module.css';
 
 const TIMINGS = [
@@ -56,6 +57,8 @@ export function FirstTimetableSection() {
           ))}
         </tbody>
       </table>
+
+      <GatheringBoard />
     </section>
   );
 }

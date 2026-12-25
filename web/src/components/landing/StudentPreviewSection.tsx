@@ -1,6 +1,10 @@
+'use client';
+
+import { useRef } from 'react';
 import { changedBetween, repair, ROOMS, START, TIMES } from './exampleBoard';
 import type { ExampleBooking } from './exampleBoard';
 import styles from './landing.module.css';
+import { useLetterOut } from './useLetterOut';
 
 const changes = changedBetween(START, repair(START, 'Nair') ?? START);
 const { was, now } = changes[0];
@@ -11,6 +15,9 @@ function describe({ time, room, examiners }: ExampleBooking) {
 }
 
 export function StudentPreviewSection() {
+  const cardRef = useRef<HTMLDivElement>(null);
+  useLetterOut(cardRef, now.id);
+
   return (
     <section className={styles.student}>
       <div className={styles.studentCopy}>
@@ -23,7 +30,7 @@ export function StudentPreviewSection() {
         </p>
       </div>
 
-      <div className={styles.page} role="group" aria-label="Example of a student’s private page">
+      <div ref={cardRef} className={styles.page} role="group" aria-label="Example of a student’s private page">
         <p className={styles.pagePerson}>
           {now.student} <span>{now.id}</span>
         </p>

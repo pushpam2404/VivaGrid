@@ -86,42 +86,28 @@
   text-decoration: none;
 }
 
-.wordmarkGridWrap {
-  width: 100%;
-  padding-top: 8px;
-}
-
-.wordmarkGrid {
-  display: grid;
-  grid-template-columns: repeat(35, minmax(0, 1fr));
-  gap: 2px;
-  width: 100%;
-}
-
-.wordmarkCell {
+.wordmarkBoard {
   position: relative;
-  aspect-ratio: 1;
-  border-radius: 1px;
-  border: 1px solid color-mix(in srgb, var(--sheet) 8%, transparent);
+  aspect-ratio: 35 / 7;
 }
 
-.wordmarkCellOn {
-  background-color: var(--sheet);
-  border-color: var(--ink);
+.wordmarkBoard canvas {
+  --field-socket: color-mix(in srgb, var(--sheet) 5%, transparent);
+  --field-top: var(--sheet);
+  --field-side: var(--block-left);
+  --field-front: var(--block-front);
 }
 
-.wordmarkSocket {
-  border: 1px dashed color-mix(in srgb, var(--marker) 85%, transparent);
-  background-color: color-mix(in srgb, var(--marker) 12%, transparent);
-}
+/* It lies under the page: the last section lifts off it. */
+@media (min-height: 700px) and (max-aspect-ratio: 21 / 9) {
+  .footer {
+    position: sticky;
+    bottom: 0;
+  }
 
-.wordmarkMoved {
-  position: absolute;
-  inset: 0;
-  background-color: var(--marker);
-  border: 1px solid var(--ink);
-  border-radius: 1px;
-  transform: translate(28%, -32%);
+  .footer:has(:focus-visible) {
+    z-index: 2;
+  }
 }
 
 @media (max-width: 1099px) {
@@ -161,9 +147,5 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-  }
-
-  .wordmarkGrid {
-    gap: 1px;
   }
 }

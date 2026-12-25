@@ -1,6 +1,8 @@
 .student,
 .first,
 .rules {
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: 40px 80px;
   padding: 104px 40px;
@@ -23,8 +25,25 @@
   color: var(--ink-soft);
 }
 
+/* Each section is a slab: its front wall shows where it ends. */
+.student::after,
+.rules::after {
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 20px;
+  background: var(--marker-front);
+  content: '';
+}
+
+.rules::after {
+  background: var(--block-left);
+}
+
 /* One change, seen by the person it happens to. Coral means change here too. */
+/* Above the board it slides over and the sheet it stands on. */
 .student {
+  z-index: 2;
+  min-height: min(100svh - var(--header-h), 62.5vw);
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   background: var(--marker);
@@ -36,8 +55,39 @@
 }
 
 .page {
+  --depth: 16px;
+  position: relative;
+  margin: 0 var(--depth) var(--depth) 0;
   padding: 36px 40px 40px;
   background: var(--sheet);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.page::before,
+.page::after {
+  position: absolute;
+  content: '';
+}
+
+.page::before {
+  top: 0;
+  left: 100%;
+  width: var(--depth);
+  height: 100%;
+  background: var(--marker-right);
+  transform: skewY(45deg);
+  transform-origin: 0 0;
+}
+
+.page::after {
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: var(--depth);
+  background: var(--marker-front);
+  transform: skewX(45deg);
+  transform-origin: 0 0;
 }
 
 .pagePerson {
@@ -222,7 +272,12 @@
     padding: 56px 18px;
   }
 
+  .student {
+    min-height: 0;
+  }
+
   .page {
+    --depth: 8px;
     padding: 24px 20px;
   }
 

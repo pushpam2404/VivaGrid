@@ -6,7 +6,8 @@
   --field-mark: var(--marker);
   --field-mark-side: var(--marker-right);
   --field-mark-front: var(--marker-front);
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
@@ -19,6 +20,7 @@
 }
 
 .board {
+  position: relative;
   height: clamp(20rem, 100svh - 24rem, 46rem);
 }
 
@@ -29,7 +31,6 @@
 
 .bleed > .board {
   --socket: color-mix(in srgb, var(--ink) 9%, transparent);
-  position: relative;
   height: auto;
   min-height: 30rem;
   margin: -14px calc(var(--gutter) * -1) 0 0;
@@ -37,13 +38,13 @@
 }
 
 .bleed .field {
-  position: absolute;
   inset: 24px 40px 40px 24px;
   width: calc(100% - 64px);
   height: calc(100% - 64px);
 }
 
 .floor {
+  position: relative;
   height: clamp(0px, 100svh - 42rem, 40rem);
   margin: 48px 0 0 -24px;
 }

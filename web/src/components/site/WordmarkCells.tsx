@@ -1,3 +1,4 @@
+import { BoardField } from '@/components/board/BoardField';
 import styles from './site.module.css';
 
 const GLYPHS: Record<string, Array<string>> = {
@@ -11,53 +12,21 @@ const GLYPHS: Record<string, Array<string>> = {
 };
 
 const WORD = ['V', 'i', 'v', 'a', 'G', 'r', 'i', 'd'];
+/** The dot of the second "i" is the one booking that moved. */
+const MOVED = { row: 0, letter: 6 };
 
-function buildMatrix(): Array<Array<number>> {
-  const rows: Array<Array<number>> = Array.from({ length: 7 }, () => []);
-  WORD.forEach((char, index) => {
-    const pattern = GLYPHS[char];
-    for (let r = 0; r < 7; r += 1) {
-      for (const bit of pattern[r]) {
-        rows[r].push(bit === '1' ? 1 : 0);
-      }
-      if (index < WORD.length - 1) {
-        rows[r].push(0);
-      }
-    }
-  });
-  return rows;
-}
-
-const MATRIX = buildMatrix();
-// Row 0, column 29 is the dot of the second "i" in "VivaGrid".
-const MOVED_ROW = 0;
-const MOVED_COL = 29;
+const ROWS = Array.from({ length: 7 }, (_, row) =>
+  WORD.map((char, letter) => {
+    const on = row === MOVED.row && letter === MOVED.letter ? '*' : '#';
+    return GLYPHS[char][row].replaceAll('1', on).replaceAll('0', '.');
+  }).join('.'),
+);
 
 export function WordmarkCells() {
   return (
-    <div className={styles.wordmarkGridWrap}>
+    <div className={styles.wordmarkBoard}>
       <span className="sr-only">VivaGrid</span>
-      <div className={styles.wordmarkGrid} aria-hidden="true">
-        {MATRIX.map((row, rIdx) =>
-          row.map((on, cIdx) => {
-            const isMoved = rIdx === MOVED_ROW && cIdx === MOVED_COL;
-            return (
-              <span
-                key={`${rIdx}-${cIdx}`}
-                className={[
-                  styles.wordmarkCell,
-                  on && !isMoved ? styles.wordmarkCellOn : '',
-                  isMoved ? styles.wordmarkSocket : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-              >
-                {isMoved ? <span className={styles.wordmarkMoved} /> : null}
-              </span>
-            );
-          }),
-        )}
-      </div>
+      <BoardField rows={ROWS} />
     </div>
   );
 }
