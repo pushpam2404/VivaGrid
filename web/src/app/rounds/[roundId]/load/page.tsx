@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import { LoadPage } from '@/features/load/LoadPage';
 
+export const metadata = { title: "Each examiner's share · VivaGrid" };
+
 async function LoadRouteInner({
   params,
 }: {

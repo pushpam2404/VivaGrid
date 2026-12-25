@@ -1,8 +1,8 @@
 .content {
-  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
+  padding-top: 12px;
 }
 
 .toolbar {
@@ -10,161 +10,159 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 12px 16px;
-}
-
-.selectField {
-  min-width: 220px;
-  flex: 0 1 280px;
-}
-
-.metricsRow {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-}
-
-.metricCell {
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.metricCell + .metricCell {
-  border-left: 1px solid var(--rule);
-}
-
-.metricValue {
-  font-family: var(--font-data);
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-
-.metricLabel {
-  font-size: 0.8125rem;
+  gap: 8px 32px;
   color: var(--ink-soft);
+  font-size: 0.875rem;
 }
 
-.tableWrap {
-  overflow-x: auto;
-  border-top: 1px solid var(--rule);
+.soft {
+  max-width: 70ch;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
 }
 
-.table th {
-  text-align: left;
-  padding: 10px 12px;
-  font-weight: 500;
-  color: var(--ink-soft);
-  border-bottom: 1px solid var(--rule-strong);
-  white-space: nowrap;
-}
-
+.table th,
 .table td {
-  padding: 10px 12px;
+  padding: 10px 12px 10px 0;
   border-bottom: 1px solid var(--rule);
+  text-align: left;
   vertical-align: middle;
-  color: var(--ink);
 }
 
-.numCol {
-  text-align: right;
-  font-family: var(--font-data);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.table thead th {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  vertical-align: bottom;
 }
 
-.sortButton {
+.sort {
   padding: 0;
   border: 0;
-  background: transparent;
+  background: none;
   color: inherit;
   font: inherit;
-  font-weight: 600;
   cursor: pointer;
 }
 
-.sortButton:hover {
-  color: var(--ink);
+.who {
+  width: 24%;
+  overflow-wrap: anywhere;
 }
 
-.personMeta {
+.who span {
+  display: block;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.picture {
+  width: 44%;
+}
+
+.bar {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 12px;
 }
 
-.mono {
-  font-family: var(--font-data);
-  font-variant-numeric: tabular-nums;
+.track {
+  position: relative;
+  display: flex;
+  flex: 1;
+  height: 28px;
 }
 
-.subtle {
-  font-size: 0.8125rem;
-  color: var(--ink-soft);
+.unit,
+.over {
+  border-right: 2px solid var(--desk);
+  background: var(--viva-top);
 }
 
-.zeroCell {
-  color: var(--ink-faint);
+.over {
+  background: var(--correction);
 }
 
-.overLimit {
-  background-color: var(--correction-wash);
+.even {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 2px;
+  margin-left: -2px;
+  background: var(--marker-front);
+}
+
+.total {
+  min-width: 2.5ch;
+  font-size: 1.25rem;
+}
+
+.day,
+.dayOver {
+  white-space: nowrap;
+}
+
+.dayOver {
   color: var(--correction-text);
   font-weight: 600;
 }
 
-.totalCell {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-.barTrack {
-  width: 72px;
-  height: 6px;
-  background-color: color-mix(in srgb, var(--ink) 10%, transparent);
-  border-radius: var(--r-cell);
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.barFill {
-  height: 100%;
-  background-color: var(--ink);
-}
-
-.totalValue {
-  min-width: 24px;
-  text-align: right;
-  font-weight: 600;
-}
-
-@media (max-width: 720px) {
-  .content {
-    padding: 14px;
+@media (max-width: 1023px) {
+  .table,
+  .table thead,
+  .table tbody {
+    display: block;
   }
 
-  .metricsRow {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .table tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
   }
 
-  .metricCell:nth-child(3) {
-    border-left: 0;
+  .table th,
+  .table td {
+    padding: 0;
+    border: 0;
   }
 
-  .metricCell:nth-child(n + 3) {
-    border-top: 1px solid var(--rule);
+  /* The sort buttons stay; the day names move next to their numbers. */
+  .table thead .day {
+    display: none;
+  }
+
+  .table thead tr th:last-child {
+    display: block;
+  }
+
+  .table tbody .who,
+  .table tbody .picture {
+    width: 100%;
+  }
+
+  .table thead .who,
+  .table thead .picture {
+    width: auto;
+  }
+
+  .day::before,
+  .dayOver::before {
+    content: attr(data-day) ': ';
+    color: var(--ink-soft);
+    font-size: 0.8125rem;
+  }
+
+  .table thead .day::before {
+    content: none;
   }
 }

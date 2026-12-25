@@ -1,353 +1,128 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { PageTitle } from '@/components/app/PageTitle';
-import { Empty, ErrorNote, Select, Waiting } from '@/components/ui';
-import { ApiError } from '@/lib/api/client';
-import {
-  useExaminers,
-  useRound,
-  useTimetable,
-  useTimetables,
-} from '@/lib/api/hooks';
-import type { TimetableSummary } from '@/lib/api/types';
+import { StatusBand } from '@/components/app/StatusBand';
+import { ButtonLink, Empty, ErrorNote, Select, Waiting } from '@/components/ui';
+import { timetableOptionLabel, toError } from '@/features/history/shared';
+import { useExaminers, useRound, useTimetable, useTimetables } from '@/lib/api/hooks';
+import { headline } from './share';
+import type { ShareRow } from './share';
+import { ShareTable } from './ShareTable';
 import { formatIstDay, formatIstDayKey } from '@/lib/time';
 import styles from './load.module.css';
-
-type SortKey = 'name' | 'total' | 'days';
-
-function toError(error: unknown): ApiError {
-  if (error instanceof ApiError) {
-    return error;
-  }
-  return new ApiError(0, 'ERROR', error instanceof Error ? error.message : 'Something went wrong.');
-}
-
-function timetableOptionLabel(item: TimetableSummary): string {
-  if (item.is_live) {
-    return `Timetable ${item.number}, live`;
-  }
-  if (item.status === 'published') {
-    return `Timetable ${item.number}, published`;
-  }
-  return `Timetable ${item.number}, draft`;
-}
 
 export function LoadPage({ roundId }: { roundId: string }) {
   const roundQuery = useRound(roundId);
   const examinersQuery = useExaminers(roundId);
   const timetablesQuery = useTimetables(roundId);
-
-  const timetables = useMemo(() => timetablesQuery.data ?? [], [timetablesQuery.data]);
   const [chosenNumber, setChosenNumber] = useState<number | null>(null);
-  const [sortKey, setSortKey] = useState<SortKey>('total');
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
-  const selectedNumber = useMemo(() => {
-    if (timetables.length === 0) {
-      return null;
-    }
-    if (chosenNumber !== null && timetables.some((t) => t.number === chosenNumber)) {
-      return chosenNumber;
-    }
-    const live = timetables.find((t) => t.is_live);
-    return live ? live.number : timetables[0].number;
-  }, [timetables, chosenNumber]);
-
-  const timetableQuery = useTimetable(roundId, selectedNumber);
+  const timetables = timetablesQuery.data ?? [];
+  const chosen =
+    timetables.find((item) => item.number === chosenNumber) ??
+    timetables.find((item) => item.is_live) ??
+    timetables[0];
+  const timetableQuery = useTimetable(roundId, chosen?.number);
 
   const round = roundQuery.data;
-  const examiners = useMemo(
-    () => (examinersQuery.data ?? []).filter((e) => e.active),
-    [examinersQuery.data],
-  );
+  const examiners = examinersQuery.data;
   const timetable = timetableQuery.data;
+  const loadError: unknown =
+    roundQuery.error ?? examinersQuery.error ?? timetablesQuery.error ?? timetableQuery.error;
 
-  const days = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const slot of round?.slots ?? []) {
-      const key = formatIstDayKey(slot.start_at);
-      if (!map.has(key)) {
-        map.set(key, formatIstDay(slot.start_at));
-      }
-    }
-    return Array.from(map.entries())
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([key, label]) => ({ key, label }));
-  }, [round?.slots]);
-
-  const slotDayKey = useMemo(() => {
-    const map = new Map<number, string>();
-    for (const slot of round?.slots ?? []) {
-      map.set(slot.id, formatIstDayKey(slot.start_at));
-    }
-    return map;
-  }, [round?.slots]);
-
-  const rows = useMemo(() => {
-    const byExaminer = new Map<number, Map<string, number>>();
-    for (const booking of timetable?.bookings ?? []) {
-      const dayKey = slotDayKey.get(booking.slot_id);
-      if (!dayKey) {
-        continue;
-      }
-      for (const examinerId of booking.examiner_ids) {
-        let dayCounts = byExaminer.get(examinerId);
-        if (!dayCounts) {
-          dayCounts = new Map<string, number>();
-          byExaminer.set(examinerId, dayCounts);
-        }
-        dayCounts.set(dayKey, (dayCounts.get(dayKey) ?? 0) + 1);
-      }
-    }
-
-    const baseRows = examiners.map((examiner) => {
-      const dayCounts = byExaminer.get(examiner.id) ?? new Map<string, number>();
-      let total = 0;
-      let daysUsed = 0;
-      for (const count of dayCounts.values()) {
-        total += count;
-        if (count > 0) {
-          daysUsed += 1;
-        }
-      }
-      const limit = examiner.daily_limit ?? round?.daily_limit ?? 0;
-      return {
-        examiner,
-        dayCounts,
-        total,
-        daysUsed,
-        limit,
-      };
-    });
-
-    const factor = sortDir === 'asc' ? 1 : -1;
-    return baseRows.sort((a, b) => {
-      if (sortKey === 'name') {
-        return a.examiner.name.localeCompare(b.examiner.name) * factor;
-      }
-      if (sortKey === 'days') {
-        const diff = (a.daysUsed - b.daysUsed) * factor;
-        return diff !== 0 ? diff : a.examiner.name.localeCompare(b.examiner.name);
-      }
-      const diff = (a.total - b.total) * factor;
-      return diff !== 0 ? diff : a.examiner.name.localeCompare(b.examiner.name);
-    });
-  }, [examiners, timetable?.bookings, slotDayKey, round?.daily_limit, sortKey, sortDir]);
-
-  const maxTotal = useMemo(
-    () => rows.reduce((max, row) => Math.max(max, row.total), 0),
-    [rows],
-  );
-
-  function toggleSort(next: SortKey) {
-    if (sortKey === next) {
-      setSortDir((current) => (current === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortKey(next);
-      setSortDir(next === 'name' ? 'asc' : 'desc');
-    }
+  if (!round || !examiners || !timetablesQuery.data || (chosen && !timetable)) {
+    return (
+      <>
+        <PageTitle title="Each examiner's share" />
+        <div className={styles.content}>
+          {loadError ? <ErrorNote error={toError(loadError)} /> : <Waiting label="Loading examiners' vivas." />}
+        </div>
+      </>
+    );
   }
 
-  function sortIndicator(key: SortKey) {
-    if (sortKey !== key) {
-      return '';
-    }
-    return sortDir === 'asc' ? ' ↑' : ' ↓';
+  const active = examiners.filter((examiner) => examiner.active);
+  if (!timetable || active.length === 0) {
+    return (
+      <>
+        <PageTitle title="No share to show yet." />
+        <div className={styles.content}>
+          <Empty
+            title={timetable ? 'No active examiners' : 'Make a timetable first'}
+            description={
+              timetable
+                ? 'Add examiners on the People page to see their vivas.'
+                : 'Each examiner’s vivas show up here once there is a timetable.'
+            }
+            actions={
+              <ButtonLink href={timetable ? `/rounds/${roundId}/people` : `/rounds/${roundId}`}>
+                {timetable ? 'Go to People' : 'Go to the timetable'}
+              </ButtonLink>
+            }
+          />
+        </div>
+      </>
+    );
   }
 
-  const loading = roundQuery.isLoading || examinersQuery.isLoading || timetablesQuery.isLoading;
-  const loadError: unknown = roundQuery.error ?? examinersQuery.error ?? timetablesQuery.error;
+  const slotDays = new Map(round.slots.map((slot) => [slot.id, formatIstDayKey(slot.start_at)]));
+  const days = [...new Map(round.slots.map((slot) => [formatIstDayKey(slot.start_at), formatIstDay(slot.start_at)]))]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, label]) => ({ key, label }));
+
+  const rows: Array<ShareRow> = active.map((examiner) => {
+    const perDay = new Map<string, number>();
+    for (const booking of timetable.bookings) {
+      const day = slotDays.get(booking.slot_id);
+      if (day && booking.examiner_ids.includes(examiner.id)) {
+        perDay.set(day, (perDay.get(day) ?? 0) + 1);
+      }
+    }
+    return {
+      examiner,
+      perDay,
+      total: [...perDay.values()].reduce((sum, count) => sum + count, 0),
+      limit: examiner.daily_limit ?? round.daily_limit,
+    };
+  });
+
+  const { title, detail, over } = headline(rows, days);
+  const { metrics } = timetable;
 
   return (
     <>
-      <PageTitle
-        title="Each examiner's share"
-        subtitle={
-          timetable
-            ? `Timetable ${timetable.number}, ${examiners.length} active examiner${examiners.length === 1 ? '' : 's'}`
-            : undefined
-        }
+      <StatusBand
+        tone={over ? 'broken' : 'calm'}
+        title={title}
+        detail={detail}
+        actions={over ? <ButtonLink href={`/rounds/${roundId}`}>Fix it on the timetable</ButtonLink> : null}
       />
-
       <div className={styles.content}>
-        {loading ? <Waiting label="Loading examiner load." /> : null}
-        {loadError ? <ErrorNote error={toError(loadError)} /> : null}
+        <div className={styles.toolbar}>
+          <Select
+            label="Timetable"
+            value={String(timetable.number)}
+            onChange={(event) => setChosenNumber(Number(event.target.value))}
+          >
+            {timetables.map((item) => (
+              <option key={item.number} value={item.number}>
+                {timetableOptionLabel(item)}
+              </option>
+            ))}
+          </Select>
+          <p>One block is one viva. The line marks an even share.</p>
+        </div>
 
-        {!loading && !loadError && timetables.length === 0 ? (
-          <Empty
-            title="No timetables yet"
-            description="Generate a timetable first to see each examiner's vivas by day."
-          />
-        ) : null}
+        <ShareTable rows={rows} days={days} />
 
-        {!loading && timetables.length > 0 ? (
-          <>
-            <div className={styles.toolbar}>
-              <div className={styles.selectField}>
-                <Select
-                  label="Timetable"
-                  value={selectedNumber !== null ? String(selectedNumber) : ''}
-                  onChange={(event) => {
-                    const parsed = Number.parseInt(event.target.value, 10);
-                    if (Number.isFinite(parsed)) {
-                      setChosenNumber(parsed);
-                    }
-                  }}
-                >
-                  {timetables.map((item) => (
-                    <option key={item.number} value={item.number}>
-                      {timetableOptionLabel(item)}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-              {round ? (
-                <span className={styles.subtle}>
-                  Default daily limit: {round.daily_limit} vivas per examiner
-                </span>
-              ) : null}
-            </div>
-
-            {timetableQuery.isLoading ? <Waiting label="Loading timetable bookings." /> : null}
-            {timetableQuery.error ? <ErrorNote error={toError(timetableQuery.error)} /> : null}
-
-            {timetable ? (
-              <>
-                <div className={styles.metricsRow}>
-                  <div className={styles.metricCell}>
-                    <span className={styles.metricValue}>{examiners.length}</span>
-                    <span className={styles.metricLabel}>Active examiners</span>
-                  </div>
-                  <div className={styles.metricCell}>
-                    <span className={styles.metricValue}>{timetable.metrics.scheduled * 2}</span>
-                    <span className={styles.metricLabel}>Examiner seats</span>
-                  </div>
-                  <div className={styles.metricCell}>
-                    <span className={styles.metricValue}>{timetable.metrics.load_spread}</span>
-                    <span className={styles.metricLabel}>Load spread</span>
-                  </div>
-                  <div className={styles.metricCell}>
-                    <span className={styles.metricValue}>{timetable.metrics.examiner_days}</span>
-                    <span className={styles.metricLabel}>Examiner days</span>
-                  </div>
-                </div>
-
-                {rows.length === 0 ? (
-                  <Empty
-                    title="No active examiners"
-                    description="Add examiners on the People page to see their vivas."
-                  />
-                ) : (
-                  <div className={styles.tableWrap}>
-                    <table className={styles.table}>
-                      <thead>
-                        <tr>
-                          <th scope="col">
-                            <button
-                              type="button"
-                              className={styles.sortButton}
-                              onClick={() => toggleSort('name')}
-                            >
-                              Examiner{sortIndicator('name')}
-                            </button>
-                          </th>
-                          <th scope="col">Subjects</th>
-                          <th scope="col" className={styles.numCol}>
-                            Limit
-                          </th>
-                          {days.map((day) => (
-                            <th key={day.key} scope="col" className={styles.numCol}>
-                              {day.label}
-                            </th>
-                          ))}
-                          <th scope="col" className={styles.numCol}>
-                            <button
-                              type="button"
-                              className={styles.sortButton}
-                              onClick={() => toggleSort('days')}
-                            >
-                              Days{sortIndicator('days')}
-                            </button>
-                          </th>
-                          <th scope="col" className={styles.numCol}>
-                            <button
-                              type="button"
-                              className={styles.sortButton}
-                              onClick={() => toggleSort('total')}
-                            >
-                              Total{sortIndicator('total')}
-                            </button>
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {rows.map((row) => (
-                          <tr key={row.examiner.id}>
-                            <td>
-                              <div className={styles.personMeta}>
-                                <span>{row.examiner.name}</span>
-                                <span className={[styles.subtle, styles.mono].join(' ')}>
-                                  {row.examiner.code}
-                                </span>
-                              </div>
-                            </td>
-                            <td className={styles.subtle}>
-                              {row.examiner.subjects.length > 0
-                                ? row.examiner.subjects.join(', ')
-                                : 'None'}
-                            </td>
-                            <td className={styles.numCol}>{row.limit}</td>
-                            {days.map((day) => {
-                              const count = row.dayCounts.get(day.key) ?? 0;
-                              const isOver = row.limit > 0 && count > row.limit;
-                              return (
-                                <td
-                                  key={day.key}
-                                  className={[
-                                    styles.numCol,
-                                    count === 0 ? styles.zeroCell : '',
-                                    isOver ? styles.overLimit : '',
-                                  ]
-                                    .filter(Boolean)
-                                    .join(' ')}
-                                  title={
-                                    isOver
-                                      ? `${count} vivas exceeds the daily limit of ${row.limit}`
-                                      : undefined
-                                  }
-                                >
-                                  {count === 0 ? '0' : isOver ? `${count} (over)` : count}
-                                </td>
-                              );
-                            })}
-                            <td className={styles.numCol}>{row.daysUsed}</td>
-                            <td className={styles.numCol}>
-                              <div className={styles.totalCell}>
-                                <div className={styles.barTrack} aria-hidden="true">
-                                  <div
-                                    className={styles.barFill}
-                                    style={{
-                                      width:
-                                        maxTotal > 0
-                                          ? `${Math.round((row.total / maxTotal) * 100)}%`
-                                          : '0%',
-                                    }}
-                                  />
-                                </div>
-                                <span className={styles.totalValue}>{row.total}</span>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </>
-            ) : null}
-          </>
-        ) : null}
+        <p className={styles.soft}>
+          {metrics.scheduled} {metrics.scheduled === 1 ? 'viva needs' : 'vivas need'} {metrics.scheduled * 2} examiner
+          seats, shared by {active.length} active {active.length === 1 ? 'examiner' : 'examiners'} over{' '}
+          {metrics.examiner_days} examiner {metrics.examiner_days === 1 ? 'day' : 'days'}.{' '}
+          {metrics.load_spread > 0 ? `The busiest has ${metrics.load_spread} more than the least busy. ` : ''}The daily limit is {round.daily_limit} unless a row says
+          otherwise.
+        </p>
       </div>
     </>
   );
