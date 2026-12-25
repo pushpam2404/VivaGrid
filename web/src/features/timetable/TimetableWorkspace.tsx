@@ -36,6 +36,7 @@ import {
   formatHighlightSummary,
   groupSlotsByDay,
   isSlotStarted,
+  countByDay,
 } from './helpers';
 import type { PreviewFilter } from './helpers';
 import styles from './timetable.module.css';
@@ -97,16 +98,10 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
   const slotsMap = useMemo(() => buildSlotMap(round?.slots ?? []), [round?.slots]);
   const days = useMemo(() => groupSlotsByDay(round?.slots ?? []), [round?.slots]);
 
-  const bookingsByDay = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const booking of timetable?.bookings ?? []) {
-      const slot = slotsMap.get(booking.slot_id);
-      if (!slot) {continue;}
-      const key = formatIstDayKey(slot.start_at);
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-    return counts;
-  }, [slotsMap, timetable?.bookings]);
+  const bookingsByDay = useMemo(
+    () => countByDay(timetable?.bookings ?? [], slotsMap),
+    [slotsMap, timetable?.bookings],
+  );
 
   const people = useMemo(
     () => ({ students: studentsMap, examiners: examinersMap, rooms: roomsMap, slots: slotsMap }),
@@ -247,6 +242,11 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
     requestAnimationFrame(() => document.querySelector('h1')?.focus());
   }
 
+  function placeByHand(studentId: number) {
+    setRailOpen(false);
+    void actions.startPlaceByHand(studentId);
+  }
+
   function showConflict() {
     const studentId = timetable?.conflicts[0]?.student_id;
     const booking = timetable?.bookings.find((item) => item.student_id === studentId);
@@ -358,7 +358,9 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
             <span>
               {isReview
                 ? 'Coral blocks changed. Green blocks stayed exactly where they were. All times IST.'
-                : 'Select a booking for its details. All times IST.'}
+                : timetable.moves.some((move) => move.before)
+                  ? 'Coral blocks changed in this version. Select a booking for its details. All times IST.'
+                  : 'Select a booking for its details. All times IST.'}
             </span>
           )}
           {isReview ? <ReviewFilter filter={previewFilter} onChange={setPreviewFilter} /> : null}
@@ -407,8 +409,11 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
               started={isSlotStarted(slotsMap.get(selectedBooking.slot_id), nowMs)}
               busy={actions.actionBusy || actions.solvingKind !== null}
               open={railOpen}
-              onBack={() => setSelectedStudentId(null)}
-              onPlaceByHand={(id) => void actions.startPlaceByHand(id)}
+              onBack={() => {
+                setSelectedStudentId(null);
+                setRailOpen(false);
+              }}
+              onPlaceByHand={placeByHand}
               onChangeExaminer={(id) => void actions.handleChangeExaminer(id)}
               onTakeOff={(id) => void actions.handleTakeOff(id)}
               onRecordWithdraw={(id) => void repair({ type: 'withdrawn', student_id: id })}
@@ -423,7 +428,8 @@ export function TimetableWorkspace({ roundId }: TimetableWorkspaceProps) {
               placingLoading={actions.placingLoading}
               open={railOpen}
               onToggleNearMiss={handleToggleNearMiss}
-              onPlaceByHand={(id) => void actions.startPlaceByHand(id)}
+              onPlaceByHand={placeByHand}
+              onClose={() => setRailOpen(false)}
             />
           )}
         </div>

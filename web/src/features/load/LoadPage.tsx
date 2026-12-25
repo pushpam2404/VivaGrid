@@ -162,7 +162,7 @@ export function LoadPage({ roundId }: { roundId: string }) {
   return (
     <>
       <PageTitle
-        title="Load"
+        title="Each examiner's share"
         subtitle={
           timetable
             ? `Timetable ${timetable.number}, ${examiners.length} active examiner${examiners.length === 1 ? '' : 's'}`

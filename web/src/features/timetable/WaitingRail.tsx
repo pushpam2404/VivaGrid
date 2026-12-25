@@ -17,6 +17,7 @@ export interface WaitingRailProps {
   open: boolean;
   onToggleNearMiss: (item: Unscheduled) => void;
   onPlaceByHand: (studentId: number) => void;
+  onClose: () => void;
 }
 
 function formatFactValue(value: unknown): string {
@@ -36,6 +37,7 @@ export function WaitingRail({
   open,
   onToggleNearMiss,
   onPlaceByHand,
+  onClose,
 }: WaitingRailProps) {
   const [openFacts, setOpenFacts] = useState<Record<number, boolean>>({});
 
@@ -44,9 +46,14 @@ export function WaitingRail({
       className={`${styles.rail} ${open ? styles.railOpen : ''}`}
       aria-label="Unscheduled students"
     >
-      <h2 className={styles.title}>
-        {unscheduled.length === 0 ? 'Everyone has a slot' : 'No slot yet'}
-      </h2>
+      <div className={styles.titleRow}>
+        <h2 className={styles.title}>
+          {unscheduled.length === 0 ? 'Everyone has a slot' : 'No slot yet'}
+        </h2>
+        <Button variant="quiet" size="compact" className={styles.close} onClick={onClose}>
+          Close
+        </Button>
+      </div>
       {unscheduled.length === 0 ? (
         <p className={styles.quiet}>Students who can&apos;t be placed would wait here.</p>
       ) : null}

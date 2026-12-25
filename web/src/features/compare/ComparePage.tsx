@@ -188,7 +188,7 @@ export function ComparePage({ roundId }: { roundId: string }) {
   return (
     <>
       <PageTitle
-        title="Compare"
+        title="Compare two timetables"
         subtitle={
           compare
             ? `${compare.changes.length} booking${compare.changes.length === 1 ? '' : 's'} differ between Timetable ${compare.a} and Timetable ${compare.b}`

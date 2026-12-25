@@ -16,9 +16,9 @@ export interface MissingPeopleProps {
 /** What a timetable is made from, and which of it the round still lacks. */
 export function MissingPeople({ roundId, students, examiners, rooms }: MissingPeopleProps) {
   const parts = [
-    { label: 'Students', count: students, need: 'Each needs a subject and a guide.' },
-    { label: 'Examiners', count: examiners, need: 'Each needs the subjects they can examine.' },
+    { label: 'Examiners', count: examiners, need: 'Each viva needs two of them.' },
     { label: 'Rooms', count: rooms, need: 'One is enough to start.' },
+    { label: 'Students', count: students, need: 'Each needs a subject, and an examiner as their guide.' },
   ];
   return (
     <>

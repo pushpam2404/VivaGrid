@@ -128,11 +128,27 @@
   font-weight: 600;
 }
 
+.close {
+  display: none;
+}
+
 @media (max-width: 1279px) {
+  .close {
+    display: inline-flex;
+  }
+
   .rail {
-    position: static;
+    position: fixed;
+    top: var(--app-header-h);
+    right: 0;
+    bottom: 0;
+    z-index: 25;
     display: none;
+    width: 340px;
     max-height: none;
+    padding: 20px 24px;
+    background: var(--desk);
+    box-shadow: -14px 0 32px -8px rgb(6 38 26 / 40%);
   }
 
   .railOpen {

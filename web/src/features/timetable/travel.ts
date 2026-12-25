@@ -71,7 +71,8 @@ function planFlights(
   const flights: Array<Flight> = [];
   for (const [id, now] of after.blocks) {
     const was = before.blocks.get(id);
-    if (was?.place === now.place) {
+    const waitedOutOfSight = !was && now.place === 'waiting' && !dayBefore.has(id);
+    if (was?.place === now.place || waitedOutOfSight) {
       continue;
     }
     const cameFrom = was?.box ?? before.tabs.get(dayBefore.get(id) ?? '');
@@ -153,6 +154,31 @@ function fly({ source, from, to, landing, fade }: Flight, layer: HTMLElement, de
   return land;
 }
 
+/** People still waiting close up, or make room, when someone leaves or joins them. */
+function slideQueue(before: BoardPicture, after: BoardPicture): Array<() => void> {
+  return [...after.blocks].flatMap(([id, now]) => {
+    const was = before.blocks.get(id);
+    const item = now.node.closest('li');
+    if (!item || was?.place !== 'waiting' || now.place !== 'waiting') {
+      return [];
+    }
+    const distance = was.box.top - now.box.top;
+    if (Math.abs(distance) < 1) {
+      return [];
+    }
+    const slide = item.animate(
+      [{ transform: `translateY(${distance}px)` }, { transform: 'none' }],
+      {
+        duration: TRAVEL_MS,
+        delay: LIFT_MS,
+        easing: 'cubic-bezier(0.65, 0, 0.2, 1)',
+        fill: 'backwards',
+      },
+    );
+    return [() => slide.cancel()];
+  });
+}
+
 /** Starts every flight and returns a function that ends them all at once. */
 export function travel(
   layer: HTMLElement,
@@ -164,6 +190,7 @@ export function travel(
   const landings = planFlights(before, after, dayBefore, dayAfter).map((flight, index) =>
     fly(flight, layer, Math.min(index * STAGGER_MS, MAX_STAGGER_MS)),
   );
+  landings.push(...slideQueue(before, after));
   return () => {
     for (const land of landings) {
       land();

@@ -372,3 +372,17 @@ export function busiestExaminer(
   const [busiest] = [...counts].toSorted((a, b) => b[1] - a[1]);
   return busiest ? `examiner:${busiest[0]}` : '';
 }
+
+export function countByDay(
+  bookings: ReadonlyArray<Booking>,
+  slots: ReadonlyMap<number, Slot>,
+): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const booking of bookings) {
+    const slot = slots.get(booking.slot_id);
+    if (!slot) {continue;}
+    const key = formatIstDayKey(slot.start_at);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return counts;
+}

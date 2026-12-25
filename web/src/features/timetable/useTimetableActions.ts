@@ -196,12 +196,21 @@ export function useTimetableActions({
     if (!timetable || timetable.status !== 'draft') {return;}
     setActionBusy(true);
     setActionError(null);
+    const returnTo = timetable.copied_from ?? liveSummary?.number ?? null;
     try {
+      if (returnTo !== null) {
+        await mutate<Timetable>(
+          apiKeys.timetable(roundId, returnTo),
+          async (stored) =>
+            stored ?? api<Timetable>(`/rounds/${roundId}/timetables/${returnTo}`),
+          false,
+        );
+      }
       await api(`/rounds/${roundId}/timetables/${timetable.number}`, {
         method: 'DELETE',
       });
       onBeforeChange();
-      onSelectNumber(timetable.copied_from ?? liveSummary?.number ?? null);
+      onSelectNumber(returnTo);
       onClearSelection();
       clearPlacing();
       await mutate(apiKeys.timetables(roundId));

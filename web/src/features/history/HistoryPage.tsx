@@ -100,7 +100,7 @@ export function HistoryPage({ roundId }: { roundId: string }) {
   return (
     <>
       <PageTitle
-        title="History"
+        title="Earlier timetables"
         subtitle={
           timetables.length > 0
             ? `${timetables.length} timetable${timetables.length === 1 ? '' : 's'}${live ? `, Timetable ${live.number} is live` : ''}`

@@ -200,7 +200,7 @@ export function NoticesPage({ roundId }: { roundId: string }) {
   return (
     <>
       <PageTitle
-        title="Notices"
+        title="Messages"
         subtitle={
           emails
             ? `${emails.waiting} waiting, ${emails.sent} sent, ${openCount} open request${openCount === 1 ? '' : 's'}`

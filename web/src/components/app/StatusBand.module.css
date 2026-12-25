@@ -85,6 +85,13 @@
   }
 }
 
+@media (max-width: 1099px) {
+  .title,
+  .detail {
+    font-size: 1.5rem;
+  }
+}
+
 @media (max-width: 767px) {
   .band {
     padding: 20px 0 14px;
