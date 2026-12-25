@@ -80,7 +80,7 @@ export function NoticesPage({ roundId }: { roundId: string }) {
     action = shareLinks;
   } else if (waiting > 0) {
     title = `${plural(waiting)} waiting to be sent.`;
-    detail = sent > 0 ? `${plural(sent)} already sent.` : 'Nobody has been emailed yet.';
+    detail = failed > 0 ? `${plural(failed)} failed to send.` : sent > 0 ? `${plural(sent)} already sent.` : 'Nobody has been emailed yet.';
     action = (
       <Button variant="primary" onClick={() => void mail.send(false)}>
         Send {plural(waiting)}
