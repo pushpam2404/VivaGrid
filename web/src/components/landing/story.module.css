@@ -55,10 +55,8 @@
   margin-top: 20px;
 }
 
-/* What just happened: one card, with the colour that means it everywhere else in VivaGrid on its label. */
+/* What just happened. */
 .note {
-  --label: var(--viva-wash);
-  --label-ink: var(--viva-text);
   position: absolute;
   bottom: 40px;
   left: var(--side);
@@ -68,16 +66,6 @@
   background: var(--sheet);
   color: var(--ink);
   box-shadow: var(--float);
-}
-
-.label {
-  display: inline-block;
-  margin-bottom: 12px;
-  padding: 3px 11px 4px;
-  border-radius: 99px;
-  background: var(--label);
-  color: var(--label-ink);
-  font-weight: 600;
 }
 
 .note h2 {
@@ -93,16 +81,6 @@
   color: var(--ink-soft);
   font-size: 1.125rem;
   line-height: 1.4;
-}
-
-.away {
-  --label: var(--correction);
-  --label-ink: #fff;
-}
-
-.move {
-  --label: var(--marker);
-  --label-ink: var(--ink-deep);
 }
 
 /*

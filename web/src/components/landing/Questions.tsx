@@ -6,37 +6,37 @@ const QUESTIONS = [
   {
     ask: 'Do students and examiners need an account?',
     answer:
-      'No. Each person gets a private link that opens their own page. Only the coordinator signs in.',
+      'No, they get a private link to their own page. Only the coordinator signs in.',
   },
   {
     ask: 'What if a student can’t make their time?',
     answer:
-      'They say so on their private page, and it shows up as a request in Messages. You see what would move before you decide.',
+      'They can say so on their private page, and you’ll get a request in Messages.',
   },
   {
     ask: 'Can I place someone by hand?',
     answer:
-      'Yes, in a draft. It shows which times and rooms work for that student. A viva you place yourself is pinned, so later runs leave it alone.',
+      'Yes, in a draft. It shows the times and rooms that work for that student. A viva you place yourself gets pinned, so it won’t be moved later.',
   },
   {
     ask: 'Can I go back to an earlier timetable?',
-    answer: 'Yes. Every published timetable is kept, and you can return to one from the history.',
+    answer: 'Yes. They’re saved under Earlier timetables, and you can bring one back as a draft.',
   },
   {
     ask: 'How big can a round be?',
-    answer: 'Up to 150 students. My 150-student test round took 11.7 seconds and everyone got a slot.',
+    answer: 'Up to 150 students. I tested one that size and everyone got a slot.',
   },
   {
     ask: 'Does the demo email anyone?',
     answer:
-      'No. Sending is off in the demo, and the people in it are made up. You can still read every message it would have sent.',
+      'No, but you can read the messages it would have sent.',
   },
 ];
 
 export function Questions() {
   return (
     <section className={`${shared.section} ${styles.split}`}>
-      <h2>Questions you might have</h2>
+      <h2>Questions</h2>
       <div className={styles.list}>
         {QUESTIONS.map(({ ask, answer }) => (
           <details key={ask} name="question">

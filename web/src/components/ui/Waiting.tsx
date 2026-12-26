@@ -8,7 +8,7 @@ export interface WaitingProps {
 }
 
 export function Waiting({
-  label = 'Starting the server. The first request after a quiet period can take a few seconds.',
+  label = 'Starting the server. This can take a few seconds.',
 }: WaitingProps) {
   const [slow, setSlow] = useState(false);
 

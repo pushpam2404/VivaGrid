@@ -70,7 +70,7 @@ export function describeRepair(timetable: Timetable, people: People): Statement 
 
   return {
     tone: 'changes',
-    title: `${parts.length > 0 ? parts.join(', ') : 'Nothing has to change'}. ${stay} stay put.`,
+    title: `${parts.length > 0 ? parts.join(', ') : 'Nothing has to change'}. ${stay} stay the same.`,
     detail: reasons.length > 1 ? `${reason} And ${reasons.length - 1} more.` : reason,
   };
 }
@@ -90,7 +90,7 @@ export function describeTimetable(
     return {
       tone: 'calm',
       title: `Timetable ${timetable.number} was replaced.`,
-      detail: 'You’re looking at how it was. Nobody else sees it now.',
+      detail: 'Only you can see this old one.',
     };
   }
 
@@ -105,13 +105,13 @@ export function describeTimetable(
       : {
           tone: 'calm',
           title: 'Every student has a slot.',
-          detail: "It’s still a draft. Publish it when it looks right.",
+          detail: "This is a draft.",
         };
   }
 
   let detail = 'Every student has a slot.';
   if (invite) {
-    detail = 'Try it: say an examiner is away, and watch what moves.';
+    detail = 'Press “Someone can’t make it” and pick an examiner to see what would move.';
   } else if (unscheduled > 0) {
     detail = `${countOf(unscheduled, 'student has', 'students have')} no slot yet.`;
   }

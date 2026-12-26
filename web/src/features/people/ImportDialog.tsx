@@ -241,7 +241,7 @@ export function ImportDialog({ roundId, hasExaminers, onClose, onImported }: Imp
                 <span className={styles.limit}>{item.file.name}</span>
                 <p className={!item.kind || item.result?.errors.length ? styles.problem : undefined}>{verdict(item)}</p>
                 <Issues title="Problems" issues={item.result?.errors ?? []} />
-                <Issues title="Worth knowing" issues={item.result?.warnings ?? []} />
+                <Issues title="Warnings" issues={item.result?.warnings ?? []} />
               </li>
             ))}
           </ul>

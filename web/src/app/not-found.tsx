@@ -25,8 +25,8 @@ export default function NotFound() {
       }
     >
       <StatusBand
-        title="This page isn’t here."
-        detail="The address may be wrong, or the link may have ended."
+        title="Page not found."
+        detail="Check the address."
         actions={
           <>
             <ButtonLink href="/rounds">Go to rounds</ButtonLink>
@@ -40,8 +40,7 @@ export default function NotFound() {
       <BesideBoard rows={NOT_FOUND} bleed>
         <div className={styles.statusBody}>
           <p className={styles.note}>
-            If you opened a private link for a viva, ask the coordinator for a new one. Demo
-            rounds delete themselves after 24 hours.
+            If it was your private viva link, ask the coordinator for a new one. Demo rounds are deleted after 24 hours.
           </p>
         </div>
       </BesideBoard>

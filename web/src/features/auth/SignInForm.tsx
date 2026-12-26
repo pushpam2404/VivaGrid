@@ -64,8 +64,8 @@ export function SignInForm() {
         title={alreadySignedIn ? "You’re already signed in." : 'Coordinator sign in.'}
         detail={
           alreadySignedIn
-            ? 'Open your rounds to keep working on a timetable.'
-            : 'Enter the password to manage your rounds.'
+            ? 'This browser has coordinator access.'
+            : 'You need the coordinator password.'
         }
         actions={
           alreadySignedIn ? (
@@ -79,8 +79,7 @@ export function SignInForm() {
           <div className={styles.formColumn}>
             {alreadySignedIn ? (
               <p className={styles.note}>
-                You have coordinator access for this browser. Use the button above to open your
-                rounds, or try a separate fictional demo round alongside it.
+                You can also open a demo. It’s separate from your own rounds.
               </p>
             ) : (
               <form
@@ -118,11 +117,10 @@ export function SignInForm() {
 
           <section className={styles.secondChoice} aria-labelledby="demo-choice-heading">
             <h2 className={styles.secondHeading} id="demo-choice-heading">
-              Just looking around?
+              No password?
             </h2>
             <p className={styles.note}>
-              Open a demo round with fictional students, examiners and rooms. It needs no
-              password and deletes itself after 24 hours.
+              You can open a demo round without one. The people in it are made up, and it’s deleted after 24 hours.
             </p>
             <DemoButton label="Try the demo" variant="secondary" inlineStatus />
           </section>

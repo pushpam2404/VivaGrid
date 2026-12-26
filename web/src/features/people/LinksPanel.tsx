@@ -105,7 +105,7 @@ export function LinksPanel({ roundId, search }: LinksPanelProps) {
         ))}
       </div>
       <p className={styles.note}>
-        Each link opens one person’s own page without a password. Send it only to them.
+        Anyone with a link can open that person’s page, so send it only to them.
       </p>
 
       <ErrorNote error={toErrorLike(error ?? actionError)} />

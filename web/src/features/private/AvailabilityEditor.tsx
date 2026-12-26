@@ -79,25 +79,25 @@ export function AvailabilityEditor({
   return (
     <section className={styles.section} aria-labelledby="availability-heading">
       <h2 className={styles.sectionTitle} id="availability-heading">
-        Your availability
+        When you’re free
       </h2>
 
       {!writable ? (
         <p className={styles.sectionSubtitle}>
-          Availability is closed. Ask the coordinator if you need to change a time.
+          You can’t change these any more. Ask the coordinator if a time is wrong.
         </p>
       ) : !submittedAt ? (
         <p className={styles.sectionSubtitle}>
-          Tap every time you can attend, then save.
+          Tap every time you’re free, then save.
         </p>
       ) : (
         <p className={styles.sectionSubtitle}>
-          Tap any time to switch whether you can attend, then save.
+          Tap a time to change it, then save.
         </p>
       )}
 
       {slots.length === 0 ? (
-        <p className={styles.stateText}>This round does not have any slots yet.</p>
+        <p className={styles.stateText}>This round has no times yet.</p>
       ) : (
         <>
           <div className={styles.availabilityLegend} aria-label="Availability key">
@@ -164,7 +164,7 @@ export function AvailabilityEditor({
               void onSave(Array.from(selected));
             }}
           >
-            {saving ? 'Saving availability' : 'Save availability'}
+            {saving ? 'Saving' : 'Save free times'}
           </Button>
           {isDirty ? (
             <Button

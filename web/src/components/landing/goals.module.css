@@ -54,9 +54,6 @@
 
 .result {
   margin: 0;
-  padding: clamp(16px, 1.9vw, 32px);
-  border-radius: 16px;
-  background: var(--sheet);
 }
 
 .result figcaption {
@@ -140,45 +137,14 @@
 }
 
 .timings {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 24px clamp(32px, 4.4vw, 88px);
-  align-items: end;
-  margin-top: clamp(48px, 5vw, 88px);
-}
-
-.timings p {
-  max-width: 46ch;
+  max-width: 62ch;
+  margin-top: clamp(40px, 4vw, 72px);
   color: var(--ink-soft);
   font-size: 1.0625rem;
 }
 
-.timings dl {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0;
-}
-
-.timings dl > div {
-  padding-left: 18px;
-  border-left: 1px solid var(--rule-strong);
-}
-
-.timings dt {
-  color: var(--ink-soft);
-}
-
-.timings dd {
-  margin: 2px 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.2vw, 2.5rem);
-  font-weight: 600;
-  line-height: 1.15;
-}
-
 @media (max-width: 999px) {
-  .split,
-  .timings {
+  .split {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -190,10 +156,5 @@
 
   .facts dd {
     font-size: 1.25rem;
-  }
-
-  .timings dl {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 0;
   }
 }

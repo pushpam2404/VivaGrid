@@ -33,8 +33,7 @@ export function MakeDialog({ open, goal: initialGoal, onClose, onMake }: MakeDia
     >
       <div className={styles.dialogBodyStack}>
         <p>
-          This starts again and may move anyone who isn’t pinned. If only one person
-          can’t make it, use &ldquo;Someone can’t make it&rdquo; instead.
+          This starts from scratch and can move anyone who isn’t pinned. If one person can’t make it, use &ldquo;Someone can’t make it&rdquo; instead.
         </p>
         <GoalChoice value={goal} onChange={setGoal} />
       </div>

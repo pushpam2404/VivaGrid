@@ -5,9 +5,7 @@ import styles from './studentPage.module.css';
 export function StudentPage({ ref }: { ref: Ref<HTMLDivElement> }) {
   return (
     <div ref={ref} className={styles.page} role="group" aria-label="Example of a student’s private page">
-      <p className={styles.person}>
-        Rohan Joshi <span>23CS003</span>
-      </p>
+      <p className={styles.person}>Rohan Joshi</p>
       <p className={styles.time}>09:30</p>
       <p className={styles.place}>Room 301, with Patel and Iyer</p>
       <dl className={styles.change}>

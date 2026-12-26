@@ -32,16 +32,16 @@ function roundStateLine(round: Round, nowMs: number | null): string {
   if (round.is_demo) {
     const expiry =
       round.expires_at && nowMs !== null
-        ? ` Deletes itself in ${formatExpiry(round.expires_at, nowMs)}.`
-        : ' Deletes itself after 24 hours.';
+        ? ` It’s deleted in ${formatExpiry(round.expires_at, nowMs)}.`
+        : ' It’s deleted after 24 hours.';
     return round.live_timetable_id !== null
-      ? `Fictional demo data, published.${expiry}`
-      : `Fictional demo data, not published yet.${expiry}`;
+      ? `Published.${expiry}`
+      : `Not published yet.${expiry}`;
   }
 
   return round.live_timetable_id !== null
-    ? 'Published. Open it to see the timetable or make changes.'
-    : 'Not published yet. Open it to see the next step.';
+    ? 'Published'
+    : 'Not published yet';
 }
 
 function getRoundsBand({
@@ -60,13 +60,13 @@ function getRoundsBand({
   demoCount: number;
 }): { tone: 'calm' | 'broken'; title: string; detail: string } {
   if (isLoading) {
-    return { tone: 'calm', title: 'Loading your rounds.', detail: 'One moment.' };
+    return { tone: 'calm', title: 'Loading your rounds.', detail: '' };
   }
   if (isAuthError) {
     return {
       tone: 'calm',
       title: 'Sign in to open your rounds.',
-      detail: 'Or try the demo with fictional data.',
+      detail: 'Or try the demo.',
     };
   }
   if (hasError) {
@@ -76,14 +76,14 @@ function getRoundsBand({
     return {
       tone: 'calm',
       title: 'No rounds yet.',
-      detail: 'Start with a name and dates to build a timetable.',
+      detail: 'Press “New round” to make one.',
     };
   }
   if (realRounds.length === 0 && demoCount > 0) {
     return {
       tone: 'calm',
       title: 'No coordinator rounds yet.',
-      detail: 'Try the demo below, or create your first round.',
+      detail: 'You have a demo open below.',
     };
   }
   if (realRounds.length === 1) {
@@ -93,18 +93,18 @@ function getRoundsBand({
       title: '1 round.',
       detail:
         only && only.live_timetable_id !== null
-          ? 'It is published and ready for changes.'
-          : 'It still needs setup before publishing.',
+          ? 'It’s published.'
+          : 'It isn’t published yet.',
     };
   }
   const publishedCount = realRounds.filter((round) => round.live_timetable_id !== null).length;
   const draftCount = realRounds.length - publishedCount;
   const detail =
     draftCount === 0
-      ? 'All published and ready for changes.'
+      ? 'All of them are published.'
       : publishedCount === 0
         ? 'None are published yet.'
-        : `${publishedCount} published. ${draftCount} still being set up.`;
+        : `${publishedCount} published, ${draftCount} not yet.`;
   return { tone: 'calm', title: `${realRounds.length} rounds.`, detail };
 }
 
@@ -132,7 +132,7 @@ function RoundRow({ round, nowMs }: RoundRowProps) {
           {roundStateLine(round, nowMs)}
         </p>
         <p className={styles.rowMeta}>
-          {`${dateRange} · ${round.day_start.slice(0, 5)} to ${round.day_end.slice(0, 5)} IST · ${round.viva_minutes} min vivas`}
+          {`${dateRange}, ${round.day_start.slice(0, 5)} to ${round.day_end.slice(0, 5)} IST, ${round.viva_minutes} min vivas`}
         </p>
       </div>
       <Link href={`/rounds/${round.id}`} className={styles.rowAction}>
@@ -249,7 +249,7 @@ export function RoundsListView() {
       <div className={`${styles.content} ${realRounds.length > 0 ? styles.both : ''}`}>
         {me && !me.is_coordinator && me.demo_round_id ? (
           <div className={styles.noticeRow}>
-            <span>A demo has one fictional round. Sign in as coordinator to create your own.</span>
+            <span>Sign in as coordinator to make your own rounds.</span>
             <Link href="/sign-in" className={styles.inlineLink}>
               Coordinator sign in
             </Link>
@@ -260,22 +260,21 @@ export function RoundsListView() {
           <Waiting label="Loading your rounds." />
         ) : isAuthError ? (
           <Empty
-            title="Coordinator access needed"
-            description="Sign in with the coordinator password to open or create your own rounds, or try a fictional demo round without signing in."
+            title="Only the coordinator can open rounds"
+            description="You can try the demo without signing in."
           />
         ) : error ? (
           <ErrorNote error={error} />
         ) : !rounds || rounds.length === 0 ? (
           <section className={styles.section} aria-labelledby="demo-heading">
             <h2 className={styles.sectionHeading} id="demo-heading">
-              Try the demo (fictional data)
+              Demo
             </h2>
             <p className={styles.sectionNote}>
-              Want to see a full timetable first? Start a demo filled with fictional students,
-              examiners and rooms. It deletes itself after 24 hours.
+              A finished timetable for 40 made-up students. It’s deleted after 24 hours.
             </p>
             <div className={styles.demoFooter}>
-              <DemoButton label="Start a fictional demo" variant="secondary" inlineStatus />
+              <DemoButton label="Try the demo" variant="secondary" inlineStatus />
             </div>
           </section>
         ) : (
@@ -295,11 +294,10 @@ export function RoundsListView() {
 
             <section className={styles.section} aria-labelledby="demo-heading">
               <h2 className={styles.sectionHeading} id="demo-heading">
-                Demo (fictional data)
+                Demo
               </h2>
               <p className={styles.sectionNote}>
-                Fictional students, examiners and rooms for testing repairs. Real rounds are never
-                touched.
+                The students, examiners and rooms in it are made up.
               </p>
               {demoRounds.length > 0 ? (
                 <ul className={styles.list}>
@@ -310,7 +308,7 @@ export function RoundsListView() {
               ) : null}
               <div className={styles.demoFooter}>
                 <DemoButton
-                  label={demoRounds.length > 0 ? 'Start a fresh demo' : 'Try the demo'}
+                  label={demoRounds.length > 0 ? 'Start another demo' : 'Try the demo'}
                   variant="secondary"
                   inlineStatus
                 />

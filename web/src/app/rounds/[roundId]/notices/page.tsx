@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { NoticesPage } from '@/features/notices/NoticesPage';
 
-export const metadata = { title: "Messages · VivaGrid" };
+export const metadata = { title: "Messages | VivaGrid" };
 
 async function NoticesRouteInner({
   params,

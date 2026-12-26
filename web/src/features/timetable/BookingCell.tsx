@@ -49,9 +49,9 @@ export function BookingCell({
   }
 
   const hints = [
-    booking.pinned ? 'Pinned. Repairs and new runs leave it alone.' : '',
+    booking.pinned ? 'Pinned, so it won’t be moved.' : '',
     booking.frozen
-      ? `Starts within the notice period (${noticeHours} h). Repairs never move it.`
+      ? `Starts within the notice period (${noticeHours} h), so it won’t be moved.`
       : '',
     hasConflict ? conflicts[0].message : '',
   ].filter(Boolean);

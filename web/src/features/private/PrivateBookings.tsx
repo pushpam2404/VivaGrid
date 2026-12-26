@@ -49,8 +49,7 @@ export function CalendarActions({
         ) : null}
       </div>
       <p className={styles.calendarNote}>
-        Paste the link into your calendar app so changes follow automatically. The
-        downloaded file stays as it is today.
+        If you paste the link into your calendar app, it updates when your viva changes. The downloaded file doesn’t.
       </p>
     </div>
   );
@@ -161,7 +160,7 @@ export function PrivateBookings({
               {removed.subject ? `${removed.subject} on ${removed.was}` : removed.was}
             </span>
             <span className={styles.emptySocketText}>
-              The coordinator will send a message when a new time is published.
+              You’ll get a message here when there’s a new time.
             </span>
           </div>
         </section>
@@ -175,12 +174,12 @@ export function PrivateBookings({
         </h2>
         <div className={styles.emptySocket}>
           <p className={styles.emptySocketTitle}>
-            {isStudent ? 'No slot yet' : 'No vivas scheduled yet'}
+            {isStudent ? 'No slot yet' : 'No vivas yet'}
           </p>
           <p className={styles.emptySocketText}>
             {isStudent
-              ? 'Your viva has not been published yet. Make sure your availability below is saved.'
-              : 'No vivas are assigned to you in the published timetable yet.'}
+              ? 'Your viva isn’t published yet. Check that your free times below are saved.'
+              : 'You have no vivas in the published timetable.'}
           </p>
         </div>
       </section>
@@ -297,7 +296,7 @@ export function PrivateBookings({
                   (name) => name !== personName,
                 );
                 const changed = changedByStudent.get(booking.student_name) ?? null;
-                const slotDetail = `${formatIstTime(booking.start_at)} to ${formatIstTime(booking.end_at)} · ${booking.room_name}`;
+                const slotDetail = `${formatIstTime(booking.start_at)} to ${formatIstTime(booking.end_at)}, ${booking.room_name}`;
                 const note = changed
                   ? `was ${changed.was.when}`
                   : otherExaminers.length > 0

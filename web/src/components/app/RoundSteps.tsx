@@ -24,7 +24,7 @@ export function RoundSteps({ roundId }: { roundId: string }) {
   const steps = [
     { label: 'Add people and rooms', href: `${home}/people`, done: hasPeople },
     { label: 'Make a timetable', href: home, done: Boolean(draft) },
-    { label: 'Fix what is left', href: home, done: draft?.metrics.unscheduled === 0 },
+    { label: 'Fix what’s left', href: home, done: draft?.metrics.unscheduled === 0 },
     { label: 'Publish and tell people', href: home, done: false },
   ];
   const currentIndex = steps.findIndex((step) => !step.done);

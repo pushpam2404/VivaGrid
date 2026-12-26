@@ -209,7 +209,7 @@ export function TimetableWorkspace({ roundId, panel, comparing }: TimetableWorks
   if (comparison.pair) {
     hint = `Yellow blocks differ from Timetable ${comparison.a}. Lines start where they were. All times IST.`;
   } else if (isReview) {
-    hint = 'Yellow blocks changed. Blue blocks stayed exactly where they were. All times IST.';
+    hint = 'Yellow blocks changed. All times IST.';
   } else if (moves.some((move) => move.before)) {
     hint = 'Yellow blocks changed in this version. Press a viva to see it. All times IST.';
   }

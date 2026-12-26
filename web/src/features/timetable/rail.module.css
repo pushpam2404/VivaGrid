@@ -46,7 +46,6 @@
 
 .list > li {
   padding: 14px 16px;
-  border-left: 3px solid transparent;
 }
 
 .list > li + li {
@@ -54,7 +53,6 @@
 }
 
 .list > li[data-active] {
-  border-left-color: var(--viva-top);
   background: var(--viva-wash);
 }
 

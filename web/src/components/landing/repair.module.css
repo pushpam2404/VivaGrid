@@ -7,9 +7,6 @@
 
 .board {
   min-width: 0;
-  padding: clamp(12px, 1.5vw, 26px);
-  border-radius: 16px;
-  background: var(--sheet);
 }
 
 .bar {
@@ -116,7 +113,6 @@
   position: relative;
   max-width: 50ch;
   padding-left: 2.5rem;
-  color: var(--ink-soft);
   font-size: 1.125rem;
   line-height: 1.5;
   counter-increment: point;
@@ -136,11 +132,6 @@
   font-size: 0.8125rem;
   font-weight: 600;
   content: counter(point);
-}
-
-.points b {
-  color: var(--ink);
-  font-weight: 600;
 }
 
 @media (max-width: 999px) {

@@ -1,36 +1,34 @@
-import { Check } from 'lucide-react';
 import styles from './rules.module.css';
 import shared from './sections.module.css';
 
 const RULES = [
-  'A student is free then, and has one viva at a time.',
+  'The student is free then, and has one viva at a time.',
   'The room is open, and holds one viva at a time.',
   'Both examiners are free, and in one room at a time.',
-  'Every viva has two different examiners.',
-  'A guide never examines their own student.',
+  'There are two different examiners.',
+  'The student’s own guide isn’t one of them.',
   'At least one examiner knows the subject.',
   'Nobody goes over their daily limit.',
-  'Vivas about to happen stay where they are.',
+  'Vivas about to start don’t get moved.',
 ];
 
 export function Rules() {
   return (
     <section className={`${shared.section} ${shared.night}`}>
-      <header className={shared.head}>
-        <h2>Eight rules, checked on every viva</h2>
-        <p>
-          A timetable that breaks one can’t be published. Double bookings are also blocked by the
-          database itself, in case my code ever gets it wrong.
-        </p>
-      </header>
-      <ul className={styles.rules}>
-        {RULES.map((rule) => (
-          <li key={rule}>
-            <Check size={18} strokeWidth={2} aria-hidden="true" />
-            {rule}
-          </li>
-        ))}
-      </ul>
+      <div className={styles.split}>
+        <div className={styles.words}>
+          <h2>Rules every viva has to pass</h2>
+          <p>
+            You can’t publish a timetable that breaks one. The database also blocks double bookings,
+            in case my code gets it wrong.
+          </p>
+        </div>
+        <ul className={styles.rules}>
+          {RULES.map((rule) => (
+            <li key={rule}>{rule}</li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

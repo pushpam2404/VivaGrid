@@ -39,7 +39,7 @@ export const GOAL_OPTIONS: ReadonlyArray<{
   {
     value: 'earliest',
     label: 'Finish earliest',
-    description: 'The last viva is over as soon as possible, so days are fuller.',
+    description: 'The last viva is as early as possible, so the days are fuller.',
   },
 ];
 
@@ -149,9 +149,9 @@ export function moveKindLabels(
 }
 
 export function formatGoalProgress(goal: Goal): string {
-  if (goal === 'fewest_days') {return 'Optimising for the fewest examiner days';}
-  if (goal === 'earliest') {return 'Optimising to finish earliest';}
-  return 'Optimising for the fairest load';
+  if (goal === 'fewest_days') {return 'Looking for the fewest examiner days';}
+  if (goal === 'earliest') {return 'Looking for the earliest finish';}
+  return 'Sharing vivas out evenly';
 }
 
 export function slugifyRoundName(name: string): string {
@@ -228,7 +228,7 @@ const RULE_DEFS: ReadonlyArray<{
 }> = [
   {
     id: 'student',
-    label: 'Student is available and not double-booked.',
+    label: 'The student is free and has no other viva then.',
     codes: ['STUDENT_UNAVAILABLE', 'STUDENT_BUSY'],
   },
   {
@@ -238,12 +238,12 @@ const RULE_DEFS: ReadonlyArray<{
   },
   {
     id: 'examiner',
-    label: 'Both examiners are available and not double-booked.',
+    label: 'Both examiners are free and have no other viva then.',
     codes: ['EXAMINER_UNAVAILABLE', 'EXAMINER_BUSY'],
   },
   {
     id: 'guide',
-    label: 'The student guide is not an examiner.',
+    label: 'The student’s guide isn’t an examiner.',
     codes: ['GUIDE_AS_EXAMINER'],
   },
   {
@@ -258,12 +258,12 @@ const RULE_DEFS: ReadonlyArray<{
   },
   {
     id: 'notice',
-    label: 'Frozen bookings inside the notice period stay put.',
+    label: 'Vivas starting within the notice period haven’t moved.',
     codes: ['VIVA_STARTED'],
   },
   {
     id: 'pair',
-    label: 'Two distinct active examiners sit on the viva.',
+    label: 'It has two different examiners.',
     codes: ['MISSING_EXAMINER', 'DUPLICATE_EXAMINER'],
   },
 ];

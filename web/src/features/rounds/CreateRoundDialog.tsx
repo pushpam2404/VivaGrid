@@ -243,7 +243,7 @@ export function CreateRoundDialog({ open, onClose, onCreated }: CreateRoundDialo
               max={20}
               value={dailyLimit}
               onChange={(event) => setDailyLimit(event.target.value)}
-              hint="0 means guide only."
+              hint="Set 0 for someone who only guides."
               required
               error={fields.daily_limit ?? null}
             />
@@ -255,7 +255,7 @@ export function CreateRoundDialog({ open, onClose, onCreated }: CreateRoundDialo
               max={10_080}
               value={noticeMinutes}
               onChange={(event) => setNoticeMinutes(event.target.value)}
-              hint="360 is 6 hours. Bookings starting sooner stay frozen during repairs."
+              hint="360 is 6 hours. Vivas starting sooner than this won’t be moved."
               required
               error={fields.notice_minutes ?? null}
             />
@@ -268,7 +268,7 @@ export function CreateRoundDialog({ open, onClose, onCreated }: CreateRoundDialo
                 </Button>
               </div>
               {breaks.length === 0 ? (
-                <p className={styles.defaultsNote}>No breaks scheduled.</p>
+                <p className={styles.defaultsNote}>No breaks.</p>
               ) : (
                 breaks.map((brk, index) => (
                   <div key={index} className={styles.breakRow}>
@@ -308,7 +308,7 @@ export function CreateRoundDialog({ open, onClose, onCreated }: CreateRoundDialo
                 checked={availabilityOpen}
                 onChange={(event) => setAvailabilityOpen(event.target.checked)}
               />
-              <span>Allow students and examiners to update their availability</span>
+              <span>Let students and examiners change their free times</span>
             </label>
           </div>
         </details>

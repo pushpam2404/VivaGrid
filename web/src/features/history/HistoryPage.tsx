@@ -107,7 +107,7 @@ export function HistoryPage({ roundId }: { roundId: string }) {
         {!loading && !loadError && timetables.length === 0 ? (
           <Empty
             title="No timetables yet"
-            description="Each one you make is kept here, so you can see what changed and go back."
+            description="Every timetable you make is saved here."
             actions={<ButtonLink href={`/rounds/${roundId}`}>Go to the timetable</ButtonLink>}
           />
         ) : null}

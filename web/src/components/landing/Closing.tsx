@@ -16,10 +16,10 @@ export function Closing() {
           alt=""
         />
         <div className={styles.words}>
-          <h2>Send an examiner home and see what happens</h2>
+          <h2>Try it on a department I made up</h2>
           <p>
-            The demo is a made-up department with 40 students, 12 examiners and 4 rooms. You get
-            your own copy, and it’s deleted after 24 hours.
+            It has 40 students, 12 examiners and 4 rooms. You get your own copy, and it’s deleted after
+            24 hours.
           </p>
           <DemoButton variant="secondary" size="large" inlineStatus />
         </div>

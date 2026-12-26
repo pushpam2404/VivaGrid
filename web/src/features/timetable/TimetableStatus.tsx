@@ -44,8 +44,8 @@ export interface TimetableStatusProps {
 
 function proofSentence({ metrics }: Timetable): string {
   return metrics.proven_best
-    ? 'Every possibility was checked: nothing better exists.'
-    : 'Time ran out before every possibility was checked, so a better one may exist.';
+    ? 'It checked every possible timetable, and this is the best one.'
+    : 'It ran out of time, so there may be a better one.';
 }
 
 function MoveSentence({ timetable, people }: { timetable: Timetable; people: People }) {
@@ -108,10 +108,10 @@ export function TimetableStatus({
         detail={
           <span role="status">
             {!solvingKind
-              ? 'Nothing changes for anyone until you publish.'
+              ? 'You’ll see what moves before you publish.'
               : isRepair
-                ? 'Looking for the fewest changes that work.'
-                : 'Trying to give every student a slot.'}
+                ? 'Looking for the fewest changes.'
+                : 'Finding a slot for every student.'}
           </span>
         }
         actions={
@@ -122,7 +122,7 @@ export function TimetableStatus({
           )
         }
       >
-        {awayForm ?? <span className={styles.facts}>The one on the board stays until this is ready.</span>}
+        {awayForm ?? <span className={styles.facts}>The board still shows the old one.</span>}
       </StatusBand>
     );
   }
@@ -227,7 +227,7 @@ export function TimetableStatus({
               <dd>{metrics.load_spread}</dd>
               <dt>Days in, added up over examiners</dt>
               <dd>{metrics.examiner_days}</dd>
-              <dt>Time to work it out</dt>
+              <dt>Time taken</dt>
               <dd>{formatSolveSeconds(metrics.solve_ms)}</dd>
             </dl>
           </div>

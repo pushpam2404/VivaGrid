@@ -51,12 +51,11 @@ export function PublishDialog({
           <p className={styles.dialogMuted}>
             {timetable.moves.length}{' '}
             {timetable.moves.length === 1 ? 'booking changes' : 'bookings change'}{' '}
-            compared with Timetable {timetable.copied_from}. Messages are written only for the people
-            whose vivas changed. You send them afterwards.
+            compared with Timetable {timetable.copied_from}. Only the people whose vivas changed get a message. You send those from Messages.
           </p>
         ) : (
           <p className={styles.dialogMuted}>
-            A message is written for every placed student and examiner. You send them afterwards.
+            Every placed student and examiner gets a message. You send those from Messages.
           </p>
         )}
         {noEmailCount > 0 ? (

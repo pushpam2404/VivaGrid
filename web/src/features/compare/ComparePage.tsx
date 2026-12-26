@@ -70,14 +70,14 @@ export function ComparePage({ roundId }: { roundId: string }) {
     const none = timetables.length === 0;
     return (
       <>
-        <PageTitle title="There is nothing to compare yet." />
+        <PageTitle title="Compare timetables" />
         <div className={styles.content}>
           <Empty
             title={none ? 'Make a timetable first' : 'There is only one timetable'}
             description={
               none
-                ? 'Once there are two, the differences between them show up here.'
-                : "Say someone can’t make it, or make a new timetable. Then you can compare it with this one."
+                ? 'You need two timetables to compare.'
+                : "Make another one, or use “Someone can’t make it”, and you can compare the two here."
             }
             actions={<ButtonLink href={`/rounds/${roundId}`}>Go to the timetable</ButtonLink>}
           />
@@ -151,7 +151,7 @@ export function ComparePage({ roundId }: { roundId: string }) {
             )}
 
             <section className={styles.measures} aria-labelledby="measures-heading">
-              <h2 id="measures-heading">How they measure up</h2>
+              <h2 id="measures-heading">The numbers</h2>
               <table>
                 <thead>
                   <tr>

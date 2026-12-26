@@ -28,16 +28,6 @@
   text-wrap: balance;
 }
 
-/* Heading on the left, what it means on the right, along one baseline. */
-.head {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  align-items: end;
-  gap: 16px 64px;
-  margin-bottom: clamp(32px, 3.6vw, 64px);
-}
-
-.head p,
 .lead {
   max-width: 48ch;
   color: var(--ink-soft);
@@ -50,20 +40,12 @@
   margin-top: 16px;
 }
 
-.night .head p {
-  color: var(--on-ink-soft);
-}
-
 .panel {
   display: grid;
   align-items: center;
   min-width: 0;
   padding: clamp(16px, 3.4vw, 64px);
   border-radius: 24px;
-}
-
-.blue {
-  background: var(--viva-top);
 }
 
 .yellow {
@@ -97,10 +79,6 @@
 
   .last {
     padding-bottom: 18px;
-  }
-
-  .head {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .panel {

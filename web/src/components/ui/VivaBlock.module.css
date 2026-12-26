@@ -1,4 +1,4 @@
-/* A booking: a light card with its colour on the left edge. */
+/* A booking: a flat block, and its colour says what happened to it. */
 .block {
   --lift: 0px;
   position: relative;
@@ -24,12 +24,10 @@
   flex-direction: column;
   justify-content: center;
   height: 100%;
-  padding: 0 var(--block-pad, 12px) 0 calc(var(--block-pad, 12px) + 4px);
+  padding: 0 var(--block-pad, 12px);
   overflow: hidden;
   border-radius: var(--r-cell);
-  background:
-    linear-gradient(var(--face-edge), var(--face-edge)) 5px 50% / 3px calc(100% - 12px) no-repeat,
-    var(--face);
+  background: var(--face);
   transition: background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
 }
 
@@ -120,6 +118,10 @@
   --face-ink: var(--ink);
 }
 
+.waiting .face {
+  box-shadow: inset 0 0 0 1px var(--rule-strong);
+}
+
 .quiet {
   --face: var(--desk-deep);
   --face-edge: var(--block-front);
@@ -140,7 +142,7 @@
   align-content: center;
   align-items: baseline;
   column-gap: 8px;
-  padding: 0 10px 0 15px;
+  padding: 0 10px;
 }
 
 .slim .note {

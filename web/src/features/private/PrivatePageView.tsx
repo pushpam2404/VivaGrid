@@ -197,13 +197,13 @@ export function PrivatePageView() {
       });
       setData(updated);
       setAvailabilityVersion((value) => value + 1);
-      toast.push({ message: 'Availability saved.' });
+      toast.push({ message: 'Free times saved.' });
     } catch (error: unknown) {
       if (error instanceof ApiError) {
         setAvailabilityError(error);
       } else {
         setAvailabilityError(
-          new ApiError(0, 'SAVE_FAILED', 'Your availability could not be saved. Try again.'),
+          new ApiError(0, 'SAVE_FAILED', 'Your free times weren’t saved. Try again.'),
         );
       }
     } finally {
@@ -246,9 +246,9 @@ export function PrivatePageView() {
   if (loading) {
     return (
       <PrivateShell>
-        <StatusBand title="Loading your page." detail="One moment." />
+        <StatusBand title="Loading your page." />
         <div className={styles.stateBlock}>
-          <Waiting label="Loading your viva details." />
+          <Waiting label="Loading." />
         </div>
       </PrivateShell>
     );
@@ -265,8 +265,7 @@ export function PrivatePageView() {
         />
         <div className={styles.stateBlock}>
           <p className={styles.stateText}>
-            Private links stop working if the coordinator replaces them or the round is
-            removed. Ask them to send your current link.
+            A link stops working when the coordinator replaces it or removes the round.
           </p>
         </div>
       </PrivateShell>
@@ -283,7 +282,7 @@ export function PrivatePageView() {
         />
         <div className={styles.stateBlock}>
           <p className={styles.stateText}>
-            Start a new demo from the home page if you want to explore again.
+            You can start a new one from the home page.
           </p>
         </div>
       </PrivateShell>
@@ -336,15 +335,15 @@ export function PrivatePageView() {
         ? isStudent
           ? 'Your viva is set.'
           : data.bookings.length === 1
-            ? '1 viva scheduled.'
-            : `${data.bookings.length} vivas scheduled.`
-        : 'No viva scheduled yet.';
+            ? '1 viva.'
+            : `${data.bookings.length} vivas.`
+        : 'No viva yet.';
   const bandDetail = hasChanges
-    ? 'Check the new time and room below.'
+    ? 'The new time and room are below.'
     : hasRemoved
-      ? 'The coordinator will share a new time.'
+      ? 'You don’t have a new time yet.'
       : !hasBookings && data.writable && !data.submitted_at
-        ? 'Save when you are free below.'
+        ? 'Mark when you’re free below.'
         : data.name;
 
   return (

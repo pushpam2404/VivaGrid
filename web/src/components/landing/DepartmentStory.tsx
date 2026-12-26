@@ -93,39 +93,36 @@ export function DepartmentStory() {
         </div>
 
         <div className={styles.hero} onFocusCapture={bringBack}>
-          <h1>Viva timetables for college departments.</h1>
-          <p>When someone can’t make it, only what has to move, moves.</p>
+          <h1>Viva timetables for college departments</h1>
+          <p>If an examiner drops out, it moves as few vivas as it can.</p>
           <Button size="large" variant="primary" onClick={playNairLeaving}>
             Nair can’t make it
           </Button>
         </div>
 
         <div className={`${styles.note} ${styles.viva}`}>
-          <p className={styles.label}>Booked</p>
-          <h2>09:00 in Lab 5</h2>
-          <p>Rohan’s viva needs two examiners: Patel and Nair. (All names here are made up.)</p>
+          <h2>Rohan’s viva is at 09:00 in Lab 5</h2>
+          <p>The examiners are Patel and Nair. All the names here are made up.</p>
         </div>
         <div className={`${styles.note} ${styles.away}`}>
-          <p className={styles.label}>One examiner short</p>
           <h2>Nair can’t make it</h2>
-          <p>Now Rohan has one examiner, and nobody else is free at 09:00.</p>
+          <p>Nobody else is free at 09:00, so the viva has to move.</p>
         </div>
         <div className={`${styles.note} ${styles.move}`}>
-          <p className={styles.label}>Moved</p>
-          <h2>Rohan’s viva moves to Room 301</h2>
-          <p>09:30, with Patel and Iyer. Both are free then, and so is the room.</p>
+          <h2>It moves to Room 301 at 09:30</h2>
+          <p>Patel is still an examiner, and Iyer takes Nair’s place.</p>
         </div>
 
         <div className={styles.others}>
-          <h2>Everyone else keeps their place.</h2>
-          <p>Aarav and Diya have the same time, room and examiners as before.</p>
+          <h2>Nobody else’s viva changes</h2>
+          <p>Aarav and Diya keep their times, rooms and examiners.</p>
         </div>
 
         <div className={styles.message}>
-          <h2>Rohan gets one message.</h2>
+          <h2>Rohan gets a message</h2>
           <p>
-            It links to a private page like this one, with no account or password. Rohan can add the
-            viva to a calendar there, or say the new time doesn’t work.
+            It has a private link to this page. Rohan can add the viva to a calendar there, or say
+            the new time doesn’t work.
           </p>
         </div>
         <StudentPage ref={page} />

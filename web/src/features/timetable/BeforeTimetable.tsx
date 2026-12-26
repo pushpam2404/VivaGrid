@@ -71,17 +71,17 @@ export function FirstTimetable({
     <>
       <StatusBand
         title="Ready to make the timetable."
-        detail="Every student gets a time, a room and two examiners."
+        detail="It can take up to 10 seconds."
       />
       {children}
       <BesideBoard>
         <div className={styles.first}>
           <GoalChoice value={goal} onChange={onGoalChange} />
           <Button variant="primary" size="large" busy={solving} onClick={onMake}>
-            {solving ? 'Making it, up to 10 seconds' : 'Make a timetable'}
+            {solving ? 'Making it' : 'Make a timetable'}
           </Button>
           <p className={styles.dialogMuted}>
-            Nobody sees it until you publish, and you can make another.
+            You’ll get a draft that only you can see.
           </p>
         </div>
       </BesideBoard>

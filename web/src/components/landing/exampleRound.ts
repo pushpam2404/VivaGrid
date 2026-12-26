@@ -23,7 +23,7 @@ export const GOALS: Array<Goal> = [
   },
   {
     name: 'Fewest days in',
-    says: 'Examiners make as few trips as possible. A few of them take most of the vivas.',
+    says: 'Examiners come in on fewer days, but a few of them take most of the vivas.',
     days: ['1101010100', '2111111111', '1110112011', '0101110111', '1110111000'],
     perExaminer: '0 to 22',
     visits: 17,
@@ -31,19 +31,12 @@ export const GOALS: Array<Goal> = [
   },
   {
     name: 'Finish earliest',
-    says: 'All four rooms run side by side, so it’s over by Tuesday.',
+    says: 'All four rooms are used at once, and the last viva is on Tuesday.',
     days: ['4444441000', '4441000000', '0000000000', '0000000000', '0000000000'],
     perExaminer: '6 or 7',
     visits: 24,
     lastViva: 'Tuesday',
   },
-];
-
-export const TIMINGS = [
-  { students: 30, seconds: 0.9 },
-  { students: 60, seconds: 10.2 },
-  { students: 100, seconds: 10.8 },
-  { students: 150, seconds: 11.7 },
 ];
 
 export interface ExampleViva {
@@ -79,6 +72,19 @@ const CHANGES: Record<string, Omit<ExampleViva, 'student'>> = {
 };
 
 export const AFTER = BEFORE.map((viva) => ({ ...viva, ...CHANGES[viva.student] }));
+
+export const TUESDAY = BEFORE.filter((viva) => viva.day === 1);
+
+/** Three of the forty rows, as they are in the demo's students.csv. */
+export const STUDENT_ROWS = [
+  'code,name,subject,guide_code',
+  '23CS001,Aarav Sharma,Databases,EX01',
+  '23CS003,Rohan Kulkarni,Computer Networks,EX03',
+  '23CS004,Ishita Banerjee,Operating Systems,EX04',
+];
+
+/** Rohan Kulkarni's answers, Monday to Friday, at each of REPAIR_TIMES. */
+export const ROHAN_IS_FREE = ['01010', '11010', '10000', '11110'];
 
 export const REASONS = [
   {

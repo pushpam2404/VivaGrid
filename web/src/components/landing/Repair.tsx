@@ -80,27 +80,12 @@ export function Repair() {
         </div>
 
         <div>
-          <h2>One examiner drops out. 33 of 38 vivas don’t move.</h2>
-          <p className={shared.lead}>
-            Starting over could give almost everyone a new time. VivaGrid looks for the timetable with the
-            fewest changes instead.
-          </p>
+          <h2>When Kaur can’t come on Tuesday, 33 of 38 vivas stay as they were</h2>
           <ol className={styles.points}>
-            <li>
-              <b>Say who, and when.</b> Dr. Kaur can’t come on Tuesday from 10:00 to 16:00.
-            </li>
-            <li>
-              <b>Two keep their time.</b> Aarav and Raghavendra get another examiner instead of
-              Kaur.
-            </li>
-            <li>
-              <b>Three move.</b> Simran and Aisha go to Monday. Nikhil, later on Tuesday, goes to
-              Wednesday.
-            </li>
-            <li>
-              <b>Everyone else stays.</b> Same time, same room, same examiners, and no message to
-              read.
-            </li>
+            <li>Dr. Kaur is away on Tuesday from 10:00 to 16:00.</li>
+            <li>Aarav and Raghavendra keep their times but get different examiners.</li>
+            <li>Simran and Aisha move to Monday. Nikhil, later on Tuesday, moves to Wednesday.</li>
+            <li>Diya and the other 32 keep the same time, room and examiners.</li>
           </ol>
         </div>
       </div>

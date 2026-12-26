@@ -5,7 +5,7 @@ export function SiteFooter() {
   return (
     <footer className={styles.footer}>
       <div className={styles.footerTop}>
-        <p>Built with Next.js, FastAPI, PostgreSQL and OR-Tools CP-SAT. All times in IST.</p>
+        <p>A student project, built with Next.js, FastAPI, PostgreSQL and OR-Tools CP-SAT. All times are in IST.</p>
         <div className={styles.footerLinks}>
           <a href="https://github.com/pushpam2404/VivaGrid" target="_blank" rel="noreferrer">
             Source on GitHub

@@ -37,7 +37,7 @@ export function CantMakeDialog({
     }
     const trimmed = reason.trim();
     if (!trimmed) {
-      setLocalError('Write a short reason so the coordinator can repair the timetable.');
+      setLocalError('Write a short reason for the coordinator.');
       return;
     }
     setLocalError(null);
@@ -73,8 +73,7 @@ export function CantMakeDialog({
             {`${formatIstDay(booking.start_at)}, ${formatIstTime(booking.start_at)} to ${formatIstTime(booking.end_at)} IST, ${booking.room_name}`}
           </p>
           <p className={styles.dialogCopy}>
-            This marks you unavailable for this slot and sends a message to the coordinator.
-            Your viva stays as it is until the coordinator repairs the timetable.
+            You’ll be marked as not free at this time, and the coordinator gets your reason. Your viva stays here until they move it.
           </p>
           <TextareaField
             label="Reason"
@@ -89,7 +88,7 @@ export function CantMakeDialog({
             maxLength={500}
             required
             error={localError}
-            placeholder="For example: travelling out of town or another obligation"
+            placeholder="For example: I have an exam that morning"
           />
           {error ? (
             <div className={styles.errorSpacer}>

@@ -20,7 +20,7 @@ const tell = (count: number) => `Tell ${count === 1 ? 'one person' : `${count} p
 function previewWords({ waiting, sent, failed }: EmailStatus, blocked: boolean) {
   if (sent === 0 && failed.length === 0 && waiting > 0) {
     return {
-      heading: 'Who hasn’t been emailed, and what they’ll read',
+      heading: 'People who haven’t been emailed',
       note: blocked
         ? 'These are the messages from the latest publish. None has been emailed.'
         : 'These are the messages from the latest publish. None has been sent yet. Unsent invitations go out with them, and so does earlier news that someone missed.',
@@ -32,7 +32,7 @@ function previewWords({ waiting, sent, failed }: EmailStatus, blocked: boolean) 
   }
   return {
     heading: 'What the latest publish wrote',
-    note: `${plural(sent)} sent so far. The app counts them but doesn’t show which of these are still waiting.`,
+    note: `${plural(sent)} sent so far. This page can’t show which of these are still waiting.`,
   };
 }
 

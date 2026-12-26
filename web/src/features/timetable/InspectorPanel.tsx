@@ -90,11 +90,10 @@ export function InspectorPanel({
           <dd>{student ? `${student.code}, ${student.subject}` : `#${booking.student_id}`}</dd>
         </dl>
 
-        {booking.pinned ? <p>Pinned. Repairs and new runs leave it alone.</p> : null}
+        {booking.pinned ? <p>Pinned, so it won’t be moved.</p> : null}
         {booking.frozen ? (
           <p>
-            Frozen. It starts within {Math.round(round.notice_minutes / 60)} hours, so repairs
-            never move it.
+            It starts within {Math.round(round.notice_minutes / 60)} hours, so it won’t be moved.
           </p>
         ) : null}
         {cannotMove ? <p>This viva has started, so it cannot move or be taken off.</p> : null}
@@ -110,7 +109,7 @@ export function InspectorPanel({
             <Button disabled={busy} onClick={() => onAway('student', booking.student_id)}>
               {student?.name ?? 'The student'}
             </Button>
-            <p>You’ll see what moves first. Nothing changes until you publish.</p>
+            <p>You’ll see what moves before you publish.</p>
           </section>
         ) : null}
 

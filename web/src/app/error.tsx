@@ -25,7 +25,7 @@ export default function GlobalError({
     >
       <StatusBand
         tone="broken"
-        title="Something stopped this page."
+        title="This page crashed."
         detail="Your saved timetables weren’t changed."
         actions={
           <>
@@ -43,12 +43,12 @@ export default function GlobalError({
         <div className={styles.statusBody}>
           <ErrorNote
             error={{
-              message: error.message || 'An unexpected error stopped this page from loading.',
+              message: error.message || 'No error message was given.',
               requestId: error.digest ?? null,
             }}
           />
           <p className={styles.note}>
-            If this keeps happening, go back to{' '}
+            If it happens again, go to{' '}
             <Link href="/rounds" className={styles.inlineLink}>
               your rounds
             </Link>{' '}
