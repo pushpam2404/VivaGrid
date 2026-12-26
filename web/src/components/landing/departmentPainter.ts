@@ -36,8 +36,49 @@ function contextOf(canvas: HTMLCanvasElement) {
   return context;
 }
 
-/** Draws the department on a canvas and calls `onLoad` each time another picture is ready. */
-export function createPainter(canvas: HTMLCanvasElement, onLoad: () => void) {
+/** Resolves once the first words are on screen, so getting ready for the scroll never holds them up. */
+function firstPaint() {
+  return new Promise<void>((resolve) => {
+    new PerformanceObserver((_, observer) => {
+      observer.disconnect();
+      resolve();
+    }).observe({ type: 'paint', buffered: true });
+  });
+}
+
+/**
+ * Draws every picture once, and every way the story draws them: shrunk or enlarged, with an edge in view or
+ * not, solid or fading. The graphics card prepares each of these on first use, which would otherwise freeze
+ * the scroll for 100 ms or more at a time.
+ */
+function rehearse(pictures: Iterable<ImageBitmap>, stage: CanvasRenderingContext2D) {
+  const side = 512;
+  const backstage = document.createElement('canvas');
+  backstage.width = side;
+  backstage.height = side;
+  const context = contextOf(backstage);
+  context.imageSmoothingQuality = 'high';
+  for (const picture of pictures) {
+    context.drawImage(picture, 0, 0, side / 2, side / 2);
+    for (const zoom of [0.9, 1.5]) {
+      for (const start of [-1.5, side / 2 + 0.5]) {
+        for (const blend of ['source-over', 'lighter'] as const) {
+          for (const alpha of [1, 0.5]) {
+            context.globalCompositeOperation = blend;
+            context.globalAlpha = alpha;
+            context.drawImage(picture, start, start, picture.width * zoom, picture.height * zoom);
+          }
+        }
+      }
+    }
+  }
+  // A browser skips drawing what nobody uses, so one invisible pixel of it goes on the real canvas.
+  stage.globalAlpha = 0.004;
+  stage.drawImage(backstage, 0, 0, 1, 1, 0, 0, 1, 1);
+}
+
+/** Draws the department on a canvas. Calls `onLoad` for each picture that is ready, and `onReady` after the last. */
+export function createPainter(canvas: HTMLCanvasElement, onLoad: () => void, onReady: () => void) {
   const context = contextOf(canvas);
   const pictures = new Map<PictureName, ImageBitmap>();
   let stopped = false;
@@ -55,6 +96,11 @@ export function createPainter(canvas: HTMLCanvasElement, onLoad: () => void) {
     };
     await Promise.all(FIRST.map(add));
     await Promise.all(REST.map(add));
+    await firstPaint();
+    if (!stopped) {
+      rehearse(pictures.values(), context);
+      onReady();
+    }
   }
   void loadAll();
 

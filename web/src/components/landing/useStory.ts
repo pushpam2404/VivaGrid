@@ -34,22 +34,32 @@ function placeTags(stage: HTMLElement, frame: Frame, w: number, h: number) {
   }
 }
 
+function boxOf(page: HTMLElement) {
+  return {
+    left: page.offsetLeft,
+    top: page.offsetTop,
+    width: page.offsetWidth,
+    height: page.offsetHeight,
+  };
+}
+type Box = ReturnType<typeof boxOf>;
+
 /** Lays the student's page exactly over the report on the table, then opens it out to full size. */
-function openPage(page: HTMLElement, frame: Frame, w: number, h: number) {
+function openPage(page: HTMLElement, box: Box, frame: Frame, w: number, h: number) {
   const k = frame.page;
-  page.style.visibility = k > 0 ? 'visible' : 'hidden';
+  page.style.opacity = k > 0 ? '1' : '';
   const [topLeft, topRight, bottomLeft] = REPORT_CORNERS.map((corner) =>
     onStage(frame.camera, corner, w, h),
   );
-  const across = (to: Point, axis: 0 | 1) => (to[axis] - topLeft[axis]) / page.offsetWidth;
-  const down = (to: Point, axis: 0 | 1) => (to[axis] - topLeft[axis]) / page.offsetHeight;
+  const across = (to: Point, axis: 0 | 1) => (to[axis] - topLeft[axis]) / box.width;
+  const down = (to: Point, axis: 0 | 1) => (to[axis] - topLeft[axis]) / box.height;
   const matrix = [
     mix(across(topRight, 0), 1, k),
     mix(across(topRight, 1), 0, k),
     mix(down(bottomLeft, 0), 0, k),
     mix(down(bottomLeft, 1), 1, k),
-    mix(topLeft[0] - page.offsetLeft, 0, k),
-    mix(topLeft[1] - page.offsetTop, 0, k),
+    mix(topLeft[0] - box.left, 0, k),
+    mix(topLeft[1] - box.top, 0, k),
   ];
   page.style.transform = `matrix(${matrix.join(',')})`;
   page.style.setProperty('--open', String(Math.max(0, (k - 0.45) / 0.55)));
@@ -64,8 +74,9 @@ export function useStory() {
   const { scrollYProgress } = useScroll({ target: track, offset: ['start 64px', 'end end'] });
 
   useEffect(() => {
+    const trackNode = track.current;
     const [stageNode, canvasNode, pageNode] = [stage.current, canvas.current, page.current];
-    if (!stageNode || !canvasNode || !pageNode) {
+    if (!trackNode || !stageNode || !canvasNode || !pageNode) {
       return;
     }
     const still = prefersReducedMotion();
@@ -74,25 +85,30 @@ export function useStory() {
     const show = () => {
       waiting = 0;
       const { clientWidth: w, clientHeight: h } = stageNode;
+      const box = boxOf(pageNode);
       const frame = frameAt(scrollYProgress.get(), w, h, still);
       stageNode.dataset.step = String(frame.step);
       stageNode.dataset.gone = String(frame.left > 0.4);
       stageNode.dataset.arrived = String(frame.travel > 0.97);
       stageNode.dataset.dark = String(frame.hour > 1.4);
-      stageNode.style.backgroundColor = skyAt(frame.hour);
+      // On the track, so the strip a phone uncovers when its address bar hides has the same sky.
+      trackNode.style.backgroundColor = skyAt(frame.hour);
       canvasNode.style.opacity = String(1 - 0.72 * frame.page);
       painter.paint(frame, w, h);
       placeTags(stageNode, frame, w, h);
-      openPage(pageNode, frame, w, h);
+      openPage(pageNode, box, frame, w, h);
     };
     const showSoon = () => {
       waiting ||= requestAnimationFrame(show);
     };
 
-    const painter = createPainter(canvasNode, showSoon);
+    const painter = createPainter(canvasNode, showSoon, () =>
+      stageNode.style.setProperty('--resting', '0.001'),
+    );
     const resized = new ResizeObserver(showSoon);
     resized.observe(stageNode);
-    const unsubscribe = scrollYProgress.on('change', showSoon);
+    // Motion reports a scroll inside the frame it happened in, so drawing now keeps up with the finger.
+    const unsubscribe = scrollYProgress.on('change', show);
     return () => {
       cancelAnimationFrame(waiting);
       unsubscribe();

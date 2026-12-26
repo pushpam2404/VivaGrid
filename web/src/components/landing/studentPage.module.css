@@ -6,7 +6,8 @@
   width: min(30rem, 42vw);
   margin-top: -17rem;
   padding: 36px 40px 40px;
-  visibility: hidden;
+  opacity: var(--resting);
+  will-change: transform, opacity;
   border-radius: 16px;
   background: var(--sheet);
   color: var(--ink);

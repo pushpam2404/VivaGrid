@@ -3,15 +3,16 @@
   position: relative;
   z-index: 1;
   height: 700svh;
+  background: var(--desk);
 }
 
 .stage {
   --side: 40px;
+  --resting: 0;
   position: sticky;
   top: var(--header-h);
   height: calc(100svh - var(--header-h));
   overflow: hidden;
-  background: var(--desk);
 }
 
 .canvas {
@@ -104,17 +105,22 @@
   --label-ink: var(--ink-deep);
 }
 
-/* Only the words for this moment show. All of them stay readable to a screen reader. */
+/*
+ * Only the words for this moment show. All of them stay readable to a screen reader.
+ * useStory lifts --resting just above 0 once the pictures are in: at 0 the browser puts off drawing
+ * these until they fade in, and the scroll stalls there.
+ */
 .hero,
 .note,
 .others,
 .message,
-.rooms,
-.seatsInLab,
-.seatsIn301 {
-  opacity: 0;
+.rooms p,
+.seatsInLab p,
+.seatsIn301 p {
+  opacity: var(--resting);
   pointer-events: none;
   transition: opacity 220ms var(--ease-out);
+  will-change: opacity;
 }
 
 .stage[data-step='0'] .hero {
@@ -127,11 +133,11 @@
 .stage[data-step='3'] .move,
 .stage[data-step='4'] .others,
 .stage[data-step='5'] .message,
-.stage[data-step='0'] .rooms,
-.stage[data-step='4'] .rooms,
-.stage[data-step='1'] .seatsInLab,
-.stage[data-step='2'] .seatsInLab,
-.stage[data-step='3'][data-arrived='true'] .seatsIn301 {
+.stage[data-step='0'] .rooms p,
+.stage[data-step='4'] .rooms p,
+.stage[data-step='1'] .seatsInLab p,
+.stage[data-step='2'] .seatsInLab p,
+.stage[data-step='3'][data-arrived='true'] .seatsIn301 p {
   opacity: 1;
 }
 
