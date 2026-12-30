@@ -5,6 +5,7 @@ import { RoundsListView } from '@/features/rounds/RoundsListView';
 
 export const metadata: Metadata = {
   title: 'Rounds | VivaGrid',
+  robots: { index: false },
 };
 
 export default function RoundsPage() {

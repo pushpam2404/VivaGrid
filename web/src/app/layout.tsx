@@ -5,6 +5,7 @@ import { signFont, slabFont } from './fonts';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://vivagrid.vercel.app'),
   description:
     'Makes a project viva timetable from everyone’s free times. If an examiner drops out, it moves as few vivas as it can.',
   title: 'VivaGrid',

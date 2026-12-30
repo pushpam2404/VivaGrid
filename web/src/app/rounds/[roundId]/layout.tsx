@@ -1,6 +1,11 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import type { ReactNode } from 'react';
 import { RoundShell } from '@/components/app/RoundShell';
+
+export const metadata: Metadata = {
+  robots: { index: false },
+};
 
 async function RoundLayoutInner({
   children,
